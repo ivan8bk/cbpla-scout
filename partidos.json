@@ -1,6 +1,8 @@
 {
-  "version": 1,
-  "updatedAt": "2026-11-29T19:04:22.113Z",
+  "version": 2,
+  "updatedAt": "2026-12-02T23:53:19.032Z",
+  "adminPin": "2026",
+  "protectEditsWithPin": true,
   "addedGames": [
     {
       "teamId": "scd_hispania",
@@ -8552,6 +8554,19 @@
       "num": "#23"
     }
   ],
+  "addedExternalTeams": [],
+  "gameOverrides": {
+    "base::cb_pla::3": {
+      "rival": "BC Santanyí",
+      "loc": "C",
+      "j": "J5",
+      "date": "09/10",
+      "comp": true,
+      "noMissFG": false,
+      "noMissFT": false,
+      "customNote": ""
+    }
+  },
   "customNotes": {
     "teams": {},
     "players": {}
