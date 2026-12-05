@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-02T23:53:19.032Z",
+  "updatedAt": "2026-12-05T00:15:05.178Z",
   "adminPin": "2026",
   "protectEditsWithPin": true,
   "addedGames": [
@@ -8562,6 +8562,16 @@
       "j": "J5",
       "date": "09/10",
       "comp": true,
+      "noMissFG": false,
+      "noMissFT": false,
+      "customNote": ""
+    },
+    "custom::cg_1795903979168_B_2et7": {
+      "rival": "CB Son Cotoner",
+      "loc": "F",
+      "j": "J10",
+      "date": "22/11",
+      "comp": false,
       "noMissFG": false,
       "noMissFT": false,
       "customNote": ""
