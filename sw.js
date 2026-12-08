@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cbpla-scout-v3-1-1';
+const CACHE_NAME = 'cbpla-scout-v3-2';
 const CORE_ASSETS = ['./', './index.html', './datos_base.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
