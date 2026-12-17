@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cbpla-scout-v3-3';
+const CACHE_NAME = 'cbpla-scout-v4-0-final';
 const CORE_ASSETS = ['./', './index.html', './datos_base.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname === 'api.github.com') return;
-  if (url.pathname.endsWith('partidos.json') || url.pathname.endsWith('index.html') || url.pathname.endsWith('datos_base.js') || req.mode === 'navigate') {
+  if (url.pathname.endsWith('partidos.json') || url.pathname.endsWith('partidos_balear.json') || url.pathname.endsWith('index.html') || url.pathname.endsWith('datos_base.js') || req.mode === 'navigate') {
     e.respondWith(
       fetch(req, { cache: 'no-store' }).then(res => {
         if (res && res.ok) { const cl = res.clone(); caches.open(CACHE_NAME).then(c => c.put(req, cl)); }

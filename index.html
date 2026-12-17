@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Súper Grupo A · Scouting Táctico v3.3 (CB Pla)</title>
+  <title>Scouting Táctico Baleares v4.0 · Insular & Balear</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
@@ -43,27 +43,28 @@
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200 min-h-screen flex flex-col">
-  <header class="sticky top-0 z-40 bg-slate-950/92 backdrop-blur-xl border-b border-slate-800/90 safe-top">
+  <header id="app-header" class="sticky top-0 z-40 bg-slate-950/92 backdrop-blur-xl border-b border-slate-800/90 safe-top">
     <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
       <div class="py-2.5 sm:py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <img id="header-pla-crest" src="" alt="CB Pla" class="w-9 h-9 sm:w-10 sm:h-10 crest-ring p-0.5 border-2 border-amber-400/75 shadow-lg shadow-amber-500/20 shrink-0" />
+          <div id="header-club-crest" onclick="openLauncher('team')" class="cursor-pointer shrink-0" title="Cambiar Club o Liga"></div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
-                SÚPER GRUPO A <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING TÁCTICO</span>
-                <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v3.3</span>
+              <h1 id="header-main-title" class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
+                SCOUTING TÁCTICO <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.0</span>
               </h1>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">CB PLA · STAFF</span>
+              <span id="header-club-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">CB PLA</span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-400 truncate">
-              <span class="sm:hidden" id="mobile-header-subtitle">CB Pla · Lliga Insular 2026</span>
-              <span class="hidden sm:inline">Scouting Vivo · +/- ON/OFF & Imp. Real · Etiquetas Dinámicas · Glosario >1s · Estrategia 5v5</span>
+              <span class="sm:hidden" id="mobile-header-subtitle">Scouting Baleares · v4.0</span>
+              <span class="hidden sm:inline" id="desktop-header-subtitle">Multi-Liga (Insular & Balear) · Club Actual · Histórico & Doblados · ON/OFF · Estrategia 5v5</span>
             </p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm">⬇ Instalar App</button>
+          <div id="header-season-wrap" class="hidden sm:flex items-center"></div>
+          <button id="header-switch-btn" type="button" onclick="openLauncher('league')" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-blue-300 transition-colors" title="Cambiar Liga o Equipo">⇄ <span class="hidden sm:inline">Liga / Club</span></button>
+          <button id="pwa-install-btn" type="button" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] font-extrabold shadow-sm">⬇ Instalar</button>
           <div id="header-status-pill" class="flex items-center gap-1.5"></div>
           <button type="button" onclick="openMoreSheet(true)" class="md:hidden w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-amber-300 flex items-center justify-center active:scale-95" aria-label="Más opciones">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M20 21H4"/></svg>
@@ -74,15 +75,15 @@
     </div>
   </header>
   <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 pb-28 md:pb-8"></main>
-  <footer class="hidden md:block border-t border-slate-800/80 bg-slate-950/90 mt-8">
+  <footer id="app-footer" class="hidden md:block border-t border-slate-800/80 bg-slate-950/90 mt-8">
     <div class="max-w-7xl mx-auto px-6 lg:px-8 py-4 flex items-center justify-between gap-2 text-xs text-slate-500">
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Club Bàsquet Pla</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> <span id="footer-club-name">Club Actual</span></span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Análisis</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ventaja</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Alerta</span>
       </div>
-      <div class="font-mono text-[11px] text-slate-500">v3.3 Pro · +/- ON/OFF & Imp. Real · Etiquetas y Sliders Dinámicos · Tooltips >1s · Estrategia 5v5</div>
+      <div class="font-mono text-[11px] text-slate-500">v4.0 Multi-Liga · Insular & Balear · Selector Club & Temporadas · Doblados · ON/OFF · Estrategia 5v5</div>
     </div>
   </footer>
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 safe-bottom"></nav>
@@ -138,11 +139,10 @@
     // =========================================================================
     // 2. PERSISTENCIA, PIN ADMIN, SYNC GITHUB, OVERRIDES, EXTERNOS Y QUÍMICA PRO
     // =========================================================================
-    const STORAGE_KEY = 'supergrupoA_v3_state';
     const LEGACY_V2_KEY = 'supergrupoA_v2_custom_data_v1';
     const SYNC_CFG_KEY = 'supergrupoA_v3_gh_cfg';
-    const DIRTY_KEY = 'supergrupoA_v3_dirty';
     const ADMIN_SESSION_KEY = 'supergrupoA_v31_admin_unlocked';
+    const LAST_SESSION_KEY = 'cbpla_v4_last_session';
 
     let LIVE_TEAMS_RAW = [];
     let LIVE_EXT_RAW = [];
@@ -151,12 +151,32 @@
     let ALL_TEAMS = [];
     let ALL_PLAYERS = [];
     let ALL_PLAYERS_WITH_EXT = [];
+    let ALL_LEAGUES_BUILT = {};       // { insular: { teams, extTeams, allTeams }, balear: { ... } }
+    let CROSS_LEAGUE_INDEX = {};      // normPlayerName -> [{ leagueId, leagueShort, teamId, teamShort, clubId, pj, minPg, ptsPg, t2Pct, t3Pct, tlPct, pmTot }]
     let LEAGUE_DYN = { maxJornada: 9, maxTeamPj: 8, elitePmCompPg: 7.5, vulnPmCompPg: -1.5, eliteImpReal: 2.5 };
-    let syncMeta = { status: 'local', updatedAt: null, message: '' };
+    let syncMetaByLeague = {
+      insular: { status: 'local', updatedAt: null, message: '' },
+      balear:  { status: 'local', updatedAt: null, message: '' }
+    };
 
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
     function normStr(s) {
       return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+    }
+    function getLeagueCfg(leagueId) {
+      const id = leagueId || (typeof state !== 'undefined' ? state.activeLeagueId : 'insular');
+      return (typeof LEAGUES_CATALOG !== 'undefined' && LEAGUES_CATALOG.find(l => l.id === id)) || LEAGUES_CATALOG[0];
+    }
+    function getSyncMeta(leagueId) {
+      const id = leagueId || state.activeLeagueId;
+      if (!syncMetaByLeague[id]) syncMetaByLeague[id] = { status: 'local', updatedAt: null, message: '' };
+      return syncMetaByLeague[id];
+    }
+    function saveLastSession(leagueId, teamId) {
+      try { localStorage.setItem(LAST_SESSION_KEY, JSON.stringify({ leagueId, teamId, at: Date.now() })); } catch (e) {}
+    }
+    function loadLastSession() {
+      try { const raw = localStorage.getItem(LAST_SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
     function loadGhConfig() {
       const def = { owner: 'ivan8bk', repo: 'cbpla-scout', branch: 'main', path: 'partidos.json', token: '' };
@@ -164,10 +184,14 @@
       catch (e) { return def; }
     }
     function saveGhConfig(cfg) { try { localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
-    function isLocalDirty() { try { return localStorage.getItem(DIRTY_KEY) === '1'; } catch (e) { return false; } }
-    function setLocalDirty(flag) {
-      try { localStorage.setItem(DIRTY_KEY, flag ? '1' : '0'); } catch (e) {}
-      if (flag) syncMeta.status = 'dirty';
+    function isLocalDirty(leagueId) {
+      const lg = getLeagueCfg(leagueId);
+      try { return localStorage.getItem(lg.dirtyKey) === '1'; } catch (e) { return false; }
+    }
+    function setLocalDirty(flag, leagueId) {
+      const lg = getLeagueCfg(leagueId);
+      try { localStorage.setItem(lg.dirtyKey, flag ? '1' : '0'); } catch (e) {}
+      if (flag) getSyncMeta(lg.id).status = 'dirty';
     }
     function isAdminUnlocked() {
       try { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; } catch (e) { return false; }
@@ -176,14 +200,88 @@
       try { if (val) sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); else sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
     }
 
-    function normalizeCustomState(parsed) {
+    function detectClubIdFromName(name) {
+      const nn = normStr(name);
+      if (!nn || typeof CLUB_REGISTRY === 'undefined') return null;
+      let bestId = null, bestScore = 0;
+      Object.entries(CLUB_REGISTRY).forEach(([cid, c]) => {
+        const cands = [normStr(c.name), ...(c.aliases || []).map(normStr)];
+        for (const a of cands) {
+          if (!a) continue;
+          if (nn === a) { bestId = cid; bestScore = 200; return; }
+          if (nn.includes(a) && a.length >= 4 && a.length * 3 > bestScore) { bestId = cid; bestScore = a.length * 3; }
+          else if (a.includes(nn) && nn.length >= 4 && nn.length * 2 > bestScore) { bestId = cid; bestScore = nn.length * 2; }
+        }
+      });
+      return bestScore >= 10 ? bestId : null;
+    }
+
+    function getClubInfoForTeam(teamObjOrId) {
+      const tm = typeof teamObjOrId === 'string'
+        ? (ALL_TEAMS.find(t => t.id === teamObjOrId)
+           || (ALL_LEAGUES_BUILT.insular && ALL_LEAGUES_BUILT.insular.allTeams.find(t => t.id === teamObjOrId))
+           || (ALL_LEAGUES_BUILT.balear && ALL_LEAGUES_BUILT.balear.allTeams.find(t => t.id === teamObjOrId)))
+        : teamObjOrId;
+      const cid = (tm && tm.clubId) || (tm ? detectClubIdFromName(tm.name || tm.shortName) : null);
+      return cid && CLUB_REGISTRY[cid] ? { id: cid, ...CLUB_REGISTRY[cid] } : null;
+    }
+
+    function getSisterTeams(team) {
+      if (!team) return [];
+      const cid = team.clubId || detectClubIdFromName(team.name || team.shortName);
+      if (!cid) return [];
+      const res = [];
+      Object.entries(ALL_LEAGUES_BUILT).forEach(([lid, built]) => {
+        (built.allTeams || []).forEach(ot => {
+          if (ot.id === team.id && lid === state.activeLeagueId) return;
+          const ocid = ot.clubId || detectClubIdFromName(ot.name || ot.shortName);
+          if (ocid === cid) res.push({ leagueId: lid, leagueShort: getLeagueCfg(lid).shortName, team: ot });
+        });
+      });
+      return res;
+    }
+
+    function getDefaultPhaseConfig(leagueId) {
+      const lg = getLeagueCfg(leagueId);
+      const def = (lg && lg.defaultPhaseConfig) || {
+        activePhase: '1',
+        phase1Groups: ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo 5'],
+        phase2Groups: ['Grupo A', 'Grupo B', 'Grupo C', 'Grupo D', 'Grupo E']
+      };
+      return {
+        activePhase: def.activePhase || '1',
+        phase1Groups: [...(def.phase1Groups || ['Grupo 1'])],
+        phase2Groups: [...(def.phase2Groups || ['Grupo A'])],
+        teamGroups: {}
+      };
+    }
+
+    function normalizePhaseConfig(pc, leagueId) {
+      const def = getDefaultPhaseConfig(leagueId);
+      const src = pc && typeof pc === 'object' ? pc : {};
+      const p1 = Array.isArray(src.phase1Groups) && src.phase1Groups.length ? src.phase1Groups.map(x => String(x || '').trim()).filter(Boolean) : def.phase1Groups;
+      const p2 = Array.isArray(src.phase2Groups) && src.phase2Groups.length ? src.phase2Groups.map(x => String(x || '').trim()).filter(Boolean) : def.phase2Groups;
+      const ap = ['1', '2', 'all'].includes(String(src.activePhase)) ? String(src.activePhase) : def.activePhase;
+      return {
+        activePhase: ap,
+        phase1Groups: p1,
+        phase2Groups: p2,
+        teamGroups: src.teamGroups && typeof src.teamGroups === 'object' ? src.teamGroups : {}
+      };
+    }
+
+    function normalizeCustomState(parsed, leagueId) {
       const p = parsed && typeof parsed === 'object' ? parsed : {};
       const cn = p.customNotes && typeof p.customNotes === 'object' ? p.customNotes : {};
+      const lid = p.leagueId || leagueId || 'insular';
       return {
-        version: 2,
+        version: 3,
+        leagueId: lid,
+        season: p.season || '2026-27',
         updatedAt: p.updatedAt || null,
         adminPin: /^\d{4}$/.test(String(p.adminPin || '')) ? String(p.adminPin) : '2026',
         protectEditsWithPin: p.protectEditsWithPin === undefined ? true : !!p.protectEditsWithPin,
+        phaseConfig: normalizePhaseConfig(p.phaseConfig, lid),
         addedGames: Array.isArray(p.addedGames) ? p.addedGames : [],
         addedPlayers: Array.isArray(p.addedPlayers) ? p.addedPlayers : [],
         addedExternalTeams: Array.isArray(p.addedExternalTeams) ? p.addedExternalTeams : [],
@@ -191,33 +289,48 @@
         customNotes: {
           teams: cn.teams && typeof cn.teams === 'object' ? cn.teams : {},
           players: cn.players && typeof cn.players === 'object' ? cn.players : {}
-        }
+        },
+        archivedSeasons: Array.isArray(p.archivedSeasons) ? p.archivedSeasons : []
       };
     }
-    function loadCustomState() {
+
+    function loadCustomState(leagueId) {
+      const lg = getLeagueCfg(leagueId);
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(lg.storageKey);
         if (!raw) {
-          const leg = localStorage.getItem(LEGACY_V2_KEY);
-          if (leg) {
-            const mig = normalizeCustomState(JSON.parse(leg));
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(mig));
-            return mig;
+          if (lg.id === 'insular') {
+            const leg = localStorage.getItem(LEGACY_V2_KEY);
+            if (leg) {
+              const mig = normalizeCustomState(JSON.parse(leg), 'insular');
+              localStorage.setItem(lg.storageKey, JSON.stringify(mig));
+              return mig;
+            }
           }
-          return normalizeCustomState(null);
+          return normalizeCustomState(null, lg.id);
         }
-        return normalizeCustomState(JSON.parse(raw));
-      } catch (e) { return normalizeCustomState(null); }
+        return normalizeCustomState(JSON.parse(raw), lg.id);
+      } catch (e) { return normalizeCustomState(null, lg.id); }
     }
-    function saveCustomState(cs, markDirty = true) {
-      const clean = normalizeCustomState(cs);
+
+    function saveCustomState(cs, markDirty = true, leagueId) {
+      const lg = getLeagueCfg(leagueId);
+      const clean = normalizeCustomState(cs, lg.id);
       clean.updatedAt = new Date().toISOString();
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clean)); } catch (e) {}
-      if (markDirty) setLocalDirty(true);
+      try { localStorage.setItem(lg.storageKey, JSON.stringify(clean)); } catch (e) {}
+      if (markDirty) setLocalDirty(true, lg.id);
+    }
+
+    function getGlobalAdminPin() {
+      // El PIN maestro se comparte con Insular para que el usuario no tenga que cambiarlo dos veces
+      return loadCustomState('insular').adminPin || loadCustomState().adminPin || '2026';
     }
     function canEditProtected() {
-      const cs = loadCustomState();
+      const cs = loadCustomState('insular');
       return !cs.protectEditsWithPin || isAdminUnlocked();
+    }
+    function isViewingArchivedSeason() {
+      return state.activeSeasonView && state.activeSeasonView !== 'active';
     }
 
     function groupCustomGames(addedGames) {
@@ -226,20 +339,14 @@
       const unbatched = [];
       list.forEach(ag => {
         const bid = ag && ag.game && ag.game.batchId;
-        if (bid) {
-          if (!byBatch.has(bid)) byBatch.set(bid, []);
-          byBatch.get(bid).push(ag);
-        } else if (ag && ag.game) {
-          unbatched.push(ag);
-        }
+        if (bid) { if (!byBatch.has(bid)) byBatch.set(bid, []); byBatch.get(bid).push(ag); }
+        else if (ag && ag.game) unbatched.push(ag);
       });
-      const used = new Set();
-      const groups = [];
+      const used = new Set(), groups = [];
       byBatch.forEach((items, bid) => groups.push({ batchId: bid, items }));
       for (let i = 0; i < unbatched.length; i++) {
         if (used.has(i)) continue;
-        const a = unbatched[i];
-        let matchIdx = -1;
+        const a = unbatched[i]; let matchIdx = -1;
         for (let j = i + 1; j < unbatched.length; j++) {
           if (used.has(j)) continue;
           const b = unbatched[j];
@@ -247,21 +354,16 @@
             matchIdx = j; break;
           }
         }
-        if (matchIdx >= 0) {
-          used.add(i); used.add(matchIdx);
-          groups.push({ batchId: null, items: [a, unbatched[matchIdx]] });
-        } else {
-          used.add(i);
-          groups.push({ batchId: null, items: [a] });
-        }
+        if (matchIdx >= 0) { used.add(i); used.add(matchIdx); groups.push({ batchId: null, items: [a, unbatched[matchIdx]] }); }
+        else { used.add(i); groups.push({ batchId: null, items: [a] }); }
       }
       return groups.map(gr => {
         const items = gr.items;
         const homeSide = items.find(x => x.game.loc === 'C') || items[0];
         const awaySide = items.find(x => x !== homeSide) || null;
-        const sgaSides = items.filter(x => TEAMS.some(t => t.id === x.teamId));
-        const primary = sgaSides[0] || homeSide;
-        const kind = sgaSides.length >= 2 ? 'dual' : (items.length >= 2 ? 'sga_ext' : 'single');
+        const mainSides = items.filter(x => TEAMS.some(t => t.id === x.teamId));
+        const primary = mainSides[0] || homeSide;
+        const kind = mainSides.length >= 2 ? 'dual' : (items.length >= 2 ? 'sga_ext' : 'single');
         return {
           key: gr.batchId || primary.game.customId, batchId: gr.batchId, kind, items,
           customIds: items.map(x => x.game.customId).filter(Boolean),
@@ -270,29 +372,31 @@
       });
     }
 
-    async function syncFromCloud(forceOverwrite = false) {
+    async function syncFromCloud(forceOverwrite = false, leagueId = null) {
+      const lg = getLeagueCfg(leagueId);
+      const sm = getSyncMeta(lg.id);
       if (!location.protocol.startsWith('http')) {
-        syncMeta = { status: isLocalDirty() ? 'dirty' : 'local', updatedAt: loadCustomState().updatedAt, message: 'Archivo local' };
-        updateHeaderStatus();
+        syncMetaByLeague[lg.id] = { status: isLocalDirty(lg.id) ? 'dirty' : 'local', updatedAt: loadCustomState(lg.id).updatedAt, message: 'Archivo local' };
+        if (lg.id === state.activeLeagueId) updateHeaderStatus();
         return { ok: false, reason: 'local-file' };
       }
       try {
-        const res = await fetch(`./partidos.json?t=${Date.now()}`, { cache: 'no-store' });
+        const res = await fetch(`./${lg.livePath}?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const remote = normalizeCustomState(await res.json());
-        if (!isLocalDirty() || forceOverwrite) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remote)); } catch (e) {}
-          setLocalDirty(false);
-          syncMeta = { status: 'synced', updatedAt: remote.updatedAt, message: 'Sincronizado con GitHub' };
+        const remote = normalizeCustomState(await res.json(), lg.id);
+        if (!isLocalDirty(lg.id) || forceOverwrite) {
+          try { localStorage.setItem(lg.storageKey, JSON.stringify(remote)); } catch (e) {}
+          setLocalDirty(false, lg.id);
+          syncMetaByLeague[lg.id] = { status: 'synced', updatedAt: remote.updatedAt, message: `Sincronizado (${lg.livePath})` };
           rebuildData();
           return { ok: true, applied: true, remoteCount: groupCustomGames(remote.addedGames).length };
         }
-        syncMeta = { status: 'dirty', updatedAt: loadCustomState().updatedAt, message: 'Cambios locales sin publicar' };
-        updateHeaderStatus();
+        syncMetaByLeague[lg.id] = { status: 'dirty', updatedAt: loadCustomState(lg.id).updatedAt, message: 'Cambios locales sin publicar' };
+        if (lg.id === state.activeLeagueId) updateHeaderStatus();
         return { ok: true, applied: false, remoteCount: groupCustomGames(remote.addedGames).length };
       } catch (e) {
-        syncMeta = { status: isLocalDirty() ? 'dirty' : 'offline', updatedAt: loadCustomState().updatedAt, message: 'Caché local' };
-        updateHeaderStatus();
+        syncMetaByLeague[lg.id] = { status: isLocalDirty(lg.id) ? 'dirty' : 'offline', updatedAt: loadCustomState(lg.id).updatedAt, message: 'Caché local' };
+        if (lg.id === state.activeLeagueId) updateHeaderStatus();
         return { ok: false, reason: e.message };
       }
     }
@@ -304,25 +408,26 @@
       return btoa(bin);
     }
 
-    async function publishToGitHub() {
+    async function publishToGitHub(leagueId = null) {
+      const lg = getLeagueCfg(leagueId);
       const cfg = loadGhConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
         showToast('Configura primero tu Token de GitHub en la Pestaña 7.');
         return { ok: false, error: 'Falta token' };
       }
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${cfg.path}`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${lg.livePath}`;
       const headers = { 'Authorization': `Bearer ${cfg.token.trim()}`, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-      syncMeta.status = 'syncing';
+      getSyncMeta(lg.id).status = 'syncing';
       updateHeaderStatus();
       try {
         let sha = null;
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
         if (getRes.ok) { sha = (await getRes.json()).sha || null; }
         else if (getRes.status !== 404) { throw new Error(`GitHub GET ${getRes.status}`); }
-        const payload = loadCustomState();
+        const payload = loadCustomState(lg.id);
         payload.updatedAt = new Date().toISOString();
         const body = {
-          message: `Sync scouting v3.3 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
+          message: `Sync ${lg.shortName} v4.0 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
           content: utf8ToBase64(JSON.stringify(payload, null, 2)),
           branch: cfg.branch
         };
@@ -332,14 +437,14 @@
           const errJ = await putRes.json().catch(() => ({}));
           throw new Error(errJ.message || `HTTP ${putRes.status}`);
         }
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
-        setLocalDirty(false);
-        syncMeta = { status: 'synced', updatedAt: payload.updatedAt, message: 'Publicado en GitHub' };
+        try { localStorage.setItem(lg.storageKey, JSON.stringify(payload)); } catch (e) {}
+        setLocalDirty(false, lg.id);
+        syncMetaByLeague[lg.id] = { status: 'synced', updatedAt: payload.updatedAt, message: `Publicado en ${lg.livePath}` };
         updateHeaderStatus();
-        showToast('¡Publicado en GitHub! En ~1 min todos los móviles y ordenadores tendrán la actualización.');
+        showToast(`¡Publicado ${lg.livePath} en GitHub! En ~1 min todos los dispositivos verán la actualización.`);
         return { ok: true };
       } catch (err) {
-        syncMeta.status = isLocalDirty() ? 'dirty' : 'local';
+        getSyncMeta(lg.id).status = isLocalDirty(lg.id) ? 'dirty' : 'local';
         updateHeaderStatus();
         showToast(`Error al publicar: ${err.message}`);
         return { ok: false, error: err.message };
@@ -651,9 +756,18 @@
       return g.customId ? `custom::${g.customId}` : `base::${teamId}::${baseIdx}`;
     }
 
-    function buildTeamFromRaw(raw, customNotes, gameOverrides) {
-      const games = raw.games || [];
-      const pj = games.length;
+    function buildTeamFromRaw(raw, customNotes, gameOverrides, phaseFilter = 'all') {
+      const allRawGames = (raw.games || []).map((origG, gIdx) => {
+        const ovKey = gameOverrideKey(raw.id, origG, gIdx);
+        const ov = (gameOverrides && gameOverrides[ovKey]) || {};
+        const merged = { ...origG, ...ov, ovKey, origIdx: gIdx };
+        merged.phase = Number(merged.phase) === 2 ? 2 : 1;
+        return { merged, hasOverride: Object.keys(ov).length > 0 };
+      });
+      const gamesWrapped = phaseFilter === '1'
+        ? allRawGames.filter(x => x.merged.phase === 1)
+        : (phaseFilter === '2' ? allRawGames.filter(x => x.merged.phase === 2) : allRawGames);
+      const pj = gamesWrapped.length;
       let w = 0, l = 0, wComp = 0, lComp = 0, pf = 0, pc = 0, difComp = 0, pjComp = 0;
       const mkSide = () => ({ pj: 0, w: 0, l: 0, pf: 0, pc: 0, dif: 0, tlm: 0, tla: 0, t2m: 0, t2a: 0, t3m: 0, t3a: 0, fgPts: 0, fgTla: 0, noMissFgGames: 0 });
       const home = mkSide(), away = mkSide();
@@ -664,10 +778,9 @@
       const pAway = raw.roster.map(() => emptySplitAcc());
       const pGameLogs = raw.roster.map(() => []);
 
-      const enrichedGames = games.map((origG, gIdx) => {
-        const ovKey = gameOverrideKey(raw.id, origG, gIdx);
-        const ov = (gameOverrides && gameOverrides[ovKey]) || {};
-        const g = { ...origG, ...ov, ovKey };
+      const enrichedGames = gamesWrapped.map((wrap, gIdx) => {
+        const g = wrap.merged;
+        const hasOv = wrap.hasOverride;
         const isW = g.pf > g.pc;
         g.res = isW ? 'W' : 'L';
         const dif = g.pf - g.pc;
@@ -719,7 +832,7 @@
             }
           });
         });
-        return { ...g, gameIdx: gIdx, hasOverride: Object.keys(ov).length > 0, key: generateDynamicGameHeadline(g, raw.roster) };
+        return { ...g, gameIdx: gIdx, hasOverride: hasOv, key: generateDynamicGameHeadline(g, raw.roster) };
       });
 
       const finS = (s) => { s.rec = `${s.w}-${s.l}`; s.tlPct = calcPct(s.tlm, s.tla); s.t2Pct = calcPct(s.t2m, s.t2a); s.t3Pct = calcPct(s.t3m, s.t3a); s.efg = calcEFG(s.t2m, s.t2a, s.t3m, s.t3a); };
@@ -787,8 +900,9 @@
       });
 
       const teamObj = {
-        id: raw.id, name: raw.name, shortName: raw.shortName, isUserTeam: !!raw.isUserTeam, isExternal: !!raw.isExternal, group: raw.group,
-        logo: TEAM_LOGOS[raw.id] || '', pj, pjComp, record: `${w}-${l}`, recordComp: `${wComp}-${lComp}`,
+        id: raw.id, clubId: raw.clubId || detectClubIdFromName(raw.name || raw.shortName), leagueId: raw.leagueId || state.activeLeagueId, name: raw.name, shortName: raw.shortName, isUserTeam: !!raw.isUserTeam, isExternal: !!raw.isExternal, group: raw.group || 'Sin grupo', phase1Group: raw.phase1Group || '', phase2Group: raw.phase2Group || '', allPhaseGamesCount: allRawGames.length,
+        hasInsularLink: !!raw.hasInsularLink, febLink: raw.febLink || (raw.clubId && CLUB_REGISTRY[raw.clubId] ? CLUB_REGISTRY[raw.clubId].feb : null), febDirect: raw.febDirect !== undefined ? !!raw.febDirect : !!(raw.clubId && CLUB_REGISTRY[raw.clubId] && CLUB_REGISTRY[raw.clubId].febDirect),
+        logo: TEAM_LOGOS[raw.id] || (raw.clubId && CLUB_REGISTRY[raw.clubId] && CLUB_REGISTRY[raw.clubId].logo) || '', pj, pjComp, record: `${w}-${l}`, recordComp: `${wComp}-${lComp}`,
         pf, pc, difTotal, difComp, home, away, shooting, defense, quarters, metrics,
         games: enrichedGames, roster: raw.roster, players,
         staffNote: (customNotes.teams && customNotes.teams[raw.id]) || ''
@@ -797,19 +911,48 @@
       return teamObj;
     }
 
-    function rebuildData() {
-      const custom = loadCustomState();
-      LIVE_TEAMS_RAW = deepClone(BASE_TEAMS_RAW);
-      LIVE_EXT_RAW = deepClone(BASE_EXT_TEAMS_RAW);
+    function buildLeagueBundle(leagueId, userTeamIdForLeague, seasonOverride = 'active', phaseFilter = 'all') {
+      const custom = loadCustomState(leagueId);
+      const isInsular = leagueId === 'insular';
+      const activeSeasonLabel = custom.season || '2026-27';
+
+      // Si estamos consultando una temporada archivada, reconstruir desde su snapshot guardado
+      if (seasonOverride !== 'active') {
+        const snap = (custom.archivedSeasons || []).find(a => a.season === seasonOverride);
+        if (snap && Array.isArray(snap.teamsRaw)) {
+          const liveMain = deepClone(snap.teamsRaw);
+          const liveExt = deepClone(snap.extTeamsRaw || []);
+          const archPc = normalizePhaseConfig(snap.phaseConfig, leagueId);
+          const applyGrp = (t) => {
+            t.isUserTeam = (t.id === userTeamIdForLeague);
+            const tg = archPc.teamGroups[t.id] || {};
+            t.phase1Group = tg.p1 !== undefined ? tg.p1 : (t.phase1Group || '');
+            t.phase2Group = tg.p2 !== undefined ? tg.p2 : (t.phase2Group || '');
+            t.group = phaseFilter === '2' ? (t.phase2Group || 'Sin grupo') : (phaseFilter === '1' ? (t.phase1Group || 'Sin grupo') : (t.phase2Group || t.phase1Group || 'Sin grupo'));
+          };
+          liveMain.forEach(applyGrp); liveExt.forEach(applyGrp);
+          const mainT = liveMain.map(raw => buildTeamFromRaw(raw, snap.customNotes || { teams: {}, players: {} }, snap.gameOverrides || {}, phaseFilter));
+          const extT = liveExt.map(raw => buildTeamFromRaw(raw, snap.customNotes || { teams: {}, players: {} }, snap.gameOverrides || {}, phaseFilter));
+          return { liveMain, liveExt, teams: mainT, extTeams: extT, allTeams: [...mainT, ...extT], season: snap.season, phaseConfig: archPc, isArchived: true };
+        }
+      }
+
+      // Base de datos inicial según liga (si se ha iniciado una nueva temporada != 2026-27, empieza vacía conservando clubes y plantillas)
+      let liveMain = deepClone(isInsular ? BASE_TEAMS_RAW : BASE_BALEAR_TEAMS_RAW);
+      let liveExt = deepClone(isInsular ? BASE_EXT_TEAMS_RAW : []);
+      if (activeSeasonLabel !== '2026-27') {
+        liveMain.forEach(t => { t.games = []; });
+        liveExt.forEach(t => { t.games = []; });
+      }
 
       (custom.addedExternalTeams || []).forEach(nt => {
-        if (!LIVE_EXT_RAW.some(x => x.id === nt.id || normStr(x.shortName) === normStr(nt.shortName))) {
-          LIVE_EXT_RAW.push({ ...deepClone(nt), isExternal: true, isUserTeam: false, roster: nt.roster || [], games: nt.games || [] });
+        if (!liveExt.some(x => x.id === nt.id || normStr(x.shortName) === normStr(nt.shortName))) {
+          const cid = nt.clubId || detectClubIdFromName(nt.name || nt.shortName);
+          liveExt.push({ ...deepClone(nt), clubId: cid, leagueId, isExternal: true, isUserTeam: false, roster: nt.roster || [], games: nt.games || [] });
         }
       });
 
-      const findAnyRaw = (tid) => LIVE_TEAMS_RAW.find(x => x.id === tid) || LIVE_EXT_RAW.find(x => x.id === tid);
-
+      const findAnyRaw = (tid) => liveMain.find(x => x.id === tid) || liveExt.find(x => x.id === tid);
       (custom.addedPlayers || []).forEach(ap => {
         const t = findAnyRaw(ap.teamId);
         if (t && !t.roster.some(r => normStr(r.name) === normStr(ap.name) || (r.aliases || []).includes(normStr(ap.name)))) {
@@ -821,15 +964,194 @@
         if (t) t.games.push(ag.game);
       });
 
-      TEAMS = LIVE_TEAMS_RAW.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides));
-      EXT_TEAMS = LIVE_EXT_RAW.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides));
-      ALL_TEAMS = [...TEAMS, ...EXT_TEAMS];
+      const pc = normalizePhaseConfig(custom.phaseConfig, leagueId);
+      const applyGrp = (t) => {
+        t.isUserTeam = (t.id === userTeamIdForLeague);
+        const tg = pc.teamGroups[t.id] || {};
+        t.phase1Group = tg.p1 !== undefined ? tg.p1 : (t.phase1Group || '');
+        t.phase2Group = tg.p2 !== undefined ? tg.p2 : (t.phase2Group || '');
+        t.group = phaseFilter === '2' ? (t.phase2Group || 'Sin grupo') : (phaseFilter === '1' ? (t.phase1Group || 'Sin grupo') : (t.phase2Group || t.phase1Group || 'Sin grupo'));
+      };
+      liveMain.forEach(applyGrp); liveExt.forEach(applyGrp);
 
-      const maxJ = Math.max(9, ...ALL_TEAMS.map(t => getTeamMaxJornada(t)));
-      const maxPj = Math.max(7, ...ALL_TEAMS.map(t => t.pj || 0));
+      const mainT = liveMain.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides, phaseFilter));
+      const extT = liveExt.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides, phaseFilter));
+      return { liveMain, liveExt, teams: mainT, extTeams: extT, allTeams: [...mainT, ...extT], season: activeSeasonLabel, phaseConfig: pc, isArchived: false };
+    }
+
+    function getCanonicalPlayerKeys(p) {
+      const s = new Set([normStr(p.name)]);
+      (p.aliases || []).forEach(a => { const na = normStr(a); if (na) s.add(na); });
+      return [...s];
+    }
+
+    function getPlayerCrossLeagueEntries(p) {
+      const keys = getCanonicalPlayerKeys(p);
+      const found = [];
+      const seen = new Set();
+      keys.forEach(k => {
+        (CROSS_LEAGUE_INDEX[k] || []).forEach(entry => {
+          const sig = `${entry.leagueId}::${entry.teamId}::${entry.name}`;
+          if (entry.leagueId !== state.activeLeagueId && !seen.has(sig)) {
+            seen.add(sig);
+            found.push(entry);
+          }
+        });
+      });
+      return found;
+    }
+
+    function getPlayerHistoricalSeasons(p) {
+      const keys = new Set(getCanonicalPlayerKeys(p));
+      const rows = [];
+      LEAGUES_CATALOG.forEach(lg => {
+        const cs = loadCustomState(lg.id);
+        (cs.archivedSeasons || []).forEach(arch => {
+          (arch.playerHistory || []).forEach(ph => {
+            const pKeys = [normStr(ph.name), ...(ph.aliases || []).map(normStr)];
+            if (pKeys.some(k => keys.has(k))) {
+              rows.push({ ...ph, season: arch.season, leagueId: lg.id, leagueShort: lg.shortName });
+            }
+          });
+        });
+      });
+      return rows;
+    }
+
+    function getActiveUserTeam() {
+      return ALL_TEAMS.find(t => t.id === state.activeTeamId) || TEAMS[0] || ALL_TEAMS[0];
+    }
+
+    function getActivePhaseConfig(leagueId) {
+      const lid = leagueId || state.activeLeagueId;
+      const built = ALL_LEAGUES_BUILT[lid];
+      if (built && built.phaseConfig) return built.phaseConfig;
+      return normalizePhaseConfig(loadCustomState(lid).phaseConfig, lid);
+    }
+
+    function getPhaseGroupList(phase, leagueId) {
+      const pc = getActivePhaseConfig(leagueId);
+      if (phase === '2') return pc.phase2Groups;
+      if (phase === '1') return pc.phase1Groups;
+      // En vista Completa (F1+F2), ofrecer los grupos de la fase más avanzada que tenga equipos asignados (o F1)
+      const hasP2 = ALL_TEAMS.some(t => t.phase2Group && pc.phase2Groups.includes(t.phase2Group));
+      return hasP2 ? pc.phase2Groups : pc.phase1Groups;
+    }
+
+    function getTeamGroupForPhase(team, phase) {
+      if (!team) return '';
+      if (phase === '2') return team.phase2Group || '';
+      if (phase === '1') return team.phase1Group || '';
+      return team.phase2Group || team.phase1Group || '';
+    }
+
+    function resolveActiveGroupName() {
+      const gf = state.activeGroupFilter || 'MY_GROUP';
+      if (gf === 'ALL') return null;
+      if (gf === 'MY_GROUP') {
+        const ut = getActiveUserTeam();
+        const myG = getTeamGroupForPhase(ut, state.activePhase);
+        return myG || null; // Si el club no tiene grupo asignado en esta fase, mostrar toda la liga
+      }
+      return gf;
+    }
+
+    function getVisibleTeamsForGroup() {
+      const grp = resolveActiveGroupName();
+      if (!grp) return TEAMS;
+      const inG = TEAMS.filter(t => getTeamGroupForPhase(t, state.activePhase) === grp);
+      return inG.length ? inG : TEAMS;
+    }
+
+    function renderPhaseGroupContextBar() {
+      const pc = getActivePhaseConfig();
+      const ut = getActiveUserTeam();
+      const myGrp = getTeamGroupForPhase(ut, state.activePhase);
+      const grpList = getPhaseGroupList(state.activePhase);
+      const resolvedGrp = resolveActiveGroupName();
+      const visTeams = getVisibleTeamsForGroup();
+      const phaseLbl = state.activePhase === '1' ? 'Fase 1' : (state.activePhase === '2' ? 'Fase 2' : 'F1 + F2');
+      const noGrpHint = (state.activeGroupFilter === 'MY_GROUP' && !myGrp)
+        ? `<span class="text-[10px] text-amber-300/90 hidden sm:inline">(${escapeHtml(ut.shortName)} sin grupo en ${phaseLbl} · asígnalo en Admin)</span>`
+        : '';
+
+      return `
+        <div class="mb-4 p-2.5 sm:px-4 sm:py-2.5 rounded-2xl bg-slate-900/95 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-mono uppercase font-bold text-slate-400">Fase:</span>
+            <div class="inline-flex rounded-xl bg-slate-950 p-0.5 border border-slate-800 text-[11px] font-bold">
+              <button type="button" onclick="setActivePhase('1')" class="px-2.5 py-1 rounded-lg ${state.activePhase === '1' ? 'bg-blue-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}">Fase 1</button>
+              <button type="button" onclick="setActivePhase('2')" class="px-2.5 py-1 rounded-lg ${state.activePhase === '2' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}">Fase 2</button>
+              <button type="button" onclick="setActivePhase('all')" class="px-2.5 py-1 rounded-lg ${state.activePhase === 'all' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}">F1 + F2</button>
+            </div>
+            ${noGrpHint}
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[10px] font-mono uppercase font-bold text-slate-400">Grupo:</span>
+            <select onchange="setActiveGroupFilter(this.value)" class="bg-slate-950 border ${resolvedGrp ? 'border-amber-500/45 text-amber-200' : 'border-slate-700 text-slate-200'} rounded-xl px-2.5 py-1.5 text-xs font-bold">
+              <option value="MY_GROUP" ${state.activeGroupFilter === 'MY_GROUP' ? 'selected' : ''}>${myGrp ? `Mi Grupo (${escapeHtml(myGrp)})` : `Mi Grupo (Todos · sin asignar)`}</option>
+              <option value="ALL" ${state.activeGroupFilter === 'ALL' ? 'selected' : ''}>Toda la Liga (${TEAMS.length} eq)</option>
+              ${grpList.map(g => {
+                const cnt = TEAMS.filter(t => getTeamGroupForPhase(t, state.activePhase) === g).length;
+                return `<option value="${escapeAttr(g)}" ${state.activeGroupFilter === g ? 'selected' : ''}>${escapeHtml(g)} (${cnt} eq)</option>`;
+              }).join('')}
+            </select>
+            <span class="text-[10px] font-mono text-slate-500 hidden md:inline">${visTeams.length} eq visibles</span>
+          </div>
+        </div>`;
+    }
+
+    function rebuildData() {
+      // Construir ambas ligas (Insular y Balear) para cruce en vivo de clubes y jugadores doblados
+      const insPhase = state.activeLeagueId === 'insular' ? state.activePhase : 'all';
+      const balPhase = state.activeLeagueId === 'balear' ? state.activePhase : 'all';
+      const insBundle = buildLeagueBundle('insular', state.activeLeagueId === 'insular' ? state.activeTeamId : null, state.activeLeagueId === 'insular' ? state.activeSeasonView : 'active', insPhase);
+      const balBundle = buildLeagueBundle('balear', state.activeLeagueId === 'balear' ? state.activeTeamId : null, state.activeLeagueId === 'balear' ? state.activeSeasonView : 'active', balPhase);
+      ALL_LEAGUES_BUILT = { insular: insBundle, balear: balBundle };
+
+      // Índice cruzado de jugadores entre ligas (para detectar jugadores que suben de Insular al Balear o viceversa)
+      CROSS_LEAGUE_INDEX = {};
+      Object.entries(ALL_LEAGUES_BUILT).forEach(([lid, b]) => {
+        const lShort = getLeagueCfg(lid).shortName;
+        b.allTeams.forEach(t => {
+          t.players.forEach(p => {
+            if (p.pj <= 0) return;
+            const entry = {
+              leagueId: lid, leagueShort: lShort, teamId: t.id, teamShort: t.shortName, clubId: t.clubId,
+              name: p.name, num: p.num, pj: p.pj, minPg: p.minPg, ptsPg: p.ptsPg,
+              t2Pct: p.t2Pct, t3Pct: p.t3Pct, tlPct: p.tlPct, efg: p.efg, pmTot: p.pmTot
+            };
+            getCanonicalPlayerKeys(p).forEach(k => {
+              if (!CROSS_LEAGUE_INDEX[k]) CROSS_LEAGUE_INDEX[k] = [];
+              CROSS_LEAGUE_INDEX[k].push(entry);
+            });
+          });
+        });
+      });
+
+      const cur = ALL_LEAGUES_BUILT[state.activeLeagueId] || insBundle;
+      LIVE_TEAMS_RAW = cur.liveMain;
+      LIVE_EXT_RAW = cur.liveExt;
+      TEAMS = cur.teams;
+      EXT_TEAMS = cur.extTeams;
+      ALL_TEAMS = cur.allTeams;
+
+      // Garantizar que activeTeamId existe en la liga actual
+      if (!ALL_TEAMS.some(t => t.id === state.activeTeamId)) {
+        state.activeTeamId = getLeagueCfg(state.activeLeagueId).defaultTeamId;
+      }
+      ALL_TEAMS.forEach(t => { t.isUserTeam = (t.id === state.activeTeamId); });
+      // Si el usuario eligió un equipo externo en Insular como Club Actual, lo promovemos a vista principal para que tenga Plan & Expediente completo
+      const userTm = ALL_TEAMS.find(t => t.id === state.activeTeamId);
+      if (userTm && userTm.isExternal && !TEAMS.some(t => t.id === userTm.id)) {
+        TEAMS = [userTm, ...TEAMS];
+      }
+
+      const maxJ = Math.max(1, ...ALL_TEAMS.map(t => getTeamMaxJornada(t)));
+      const maxPj = Math.max(1, ...ALL_TEAMS.map(t => t.pj || 0));
       const qualPmPg = [], qualImpReal = [];
       TEAMS.forEach(t => {
-        const minReq = Math.max(2, Math.ceil(t.pjComp * 0.45));
+        const minReq = Math.max(2, Math.ceil((t.pjComp || 0) * 0.45));
         t.players.forEach(p => {
           if (p.pmCompGames >= minReq && (p.minPg || 0) >= 12) {
             if (p.pmCompPg !== null) qualPmPg.push(p.pmCompPg);
@@ -840,7 +1162,7 @@
       qualPmPg.sort((a, b) => a - b);
       qualImpReal.sort((a, b) => a - b);
       LEAGUE_DYN = {
-        maxJornada: maxJ,
+        maxJornada: Math.max(maxJ, state.activeLeagueId === 'insular' ? 9 : 1),
         maxTeamPj: maxPj,
         elitePmCompPg: Math.max(6.5, calcPercentile(qualPmPg, 0.85) ?? 7.5),
         vulnPmCompPg: Math.min(-1.5, calcPercentile(qualPmPg, 0.15) ?? -1.5),
@@ -849,7 +1171,18 @@
 
       ALL_TEAMS.forEach(t => {
         t.players.forEach(p => {
-          p.badges = computePlayerBadges(p, t.pj, t.pjComp, LEAGUE_DYN);
+          const cross = getPlayerCrossLeagueEntries(p);
+          p.crossLeague = cross;
+          p.isDoubled = cross.length > 0;
+          const bList = computePlayerBadges(p, t.pj, t.pjComp, LEAGUE_DYN);
+          if (cross.length > 0) {
+            const other = cross[0];
+            bList.unshift({
+              label: other.leagueId === 'balear' ? `⬆ Doblado Balear (${other.pj} PJ)` : `⬇ Doblado Insular (${other.pj} PJ)`,
+              tone: 'blue'
+            });
+          }
+          p.badges = bList;
         });
       });
 
@@ -1221,10 +1554,24 @@
       let best = { teamId: null, score: 0, isExternal: false };
       pool.forEach(t => {
         let hits = 0;
-        rows.forEach(r => { if (Math.max(0, ...t.roster.map(ri => scoreNameMatch(r.name, ri))) >= 24) hits++; });
+        rows.forEach(r => { if (Math.max(0, ...(t.roster || []).map(ri => scoreNameMatch(r.name, ri))) >= 24) hits++; });
         if (hits > best.score) best = { teamId: t.id, score: hits, isExternal: !!t.isExternal };
       });
       return best;
+    }
+    function detectTeamsByHeaderText(rawText, pool) {
+      // Extrae nombres de equipos de la cabecera o tiempos muertos cuando aún no hay plantillas cargadas (p. ej. Balear J1)
+      const head = normStr(String(rawText || '').slice(0, 1500));
+      const hits = [];
+      pool.forEach(t => {
+        const club = getClubInfoForTeam(t);
+        const cands = [normStr(t.shortName), normStr(t.name), ...(club ? (club.aliases || []).map(normStr) : [])].filter(a => a && a.length >= 4);
+        let firstPos = Infinity;
+        cands.forEach(a => { const p = head.indexOf(a); if (p >= 0 && p < firstPos) firstPos = p; });
+        if (firstPos < Infinity) hits.push({ teamId: t.id, pos: firstPos });
+      });
+      hits.sort((a, b) => a.pos - b.pos);
+      return hits.map(h => h.teamId);
     }
 
     function isFoulActJS(act) {
@@ -1418,6 +1765,10 @@
     function isMobileViewport() { return window.innerWidth < 768; }
 
     const state = {
+      viewScreen: 'launcher', // 'launcher' | 'app'
+      launcherStep: 'league', // 'league' | 'team'
+      launcherLeagueId: 'insular', launcherSearch: '', launcherFilter: 'all',
+      activeLeagueId: 'insular', activeTeamId: 'cb_pla', activeSeasonView: 'active', activePhase: '1', activeGroupFilter: 'MY_GROUP',
       activeTab: 'panorama',
       panMobileMode: 'cards', expMobileMode: 'cards', chemMobileMode: 'cards', exMobileMode: 'cards',
       modalSubTab: 'resumen', modalOpenCtx: null, modalEditingNote: false,
@@ -1441,33 +1792,58 @@
       // Pestaña 7: Carga Dual + Rivales Externos + Sync GitHub + Seguridad PIN
       impMode: 'single', impTeamIdA: 'cb_pla', impTeamIdB: 'cb_nord_b', impSide: 'A',
       impExtTeamId: 'AUTO', impSaveExt: true,
-      impJ: 'J10', impDate: '', impRival: '', impComp: true, impKey: '', impRawText: '',
+      impJ: 'J10', impDate: '', impRival: '', impComp: true, impPhase: 1, impKey: '', impRawText: '',
       impManualMapA: {}, impManualMapB: {}, impOverrideNoMissA: {}, impOverrideNoMissB: {},
-      impPreview: null, ghShowToken: false, ghShowPanel: false, secShowPanel: false
+      impPreview: null, ghShowToken: false, ghShowPanel: false, secShowPanel: false, seasonsShowPanel: false, groupsShowPanel: false, grpAdminSearch: '', planShowAllRivals: false, expShowAllLeague: false
     };
 
     function updateHeaderStatus() {
-      const plaCrest = document.getElementById('header-pla-crest');
-      if (plaCrest && TEAM_LOGOS.cb_pla) plaCrest.src = TEAM_LOGOS.cb_pla;
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const userTm = getActiveUserTeam();
+      const cs = loadCustomState(lg.id);
+      const sm = getSyncMeta(lg.id);
+      const crestEl = document.getElementById('header-club-crest');
+      if (crestEl && userTm) crestEl.innerHTML = crestImg(userTm.id, 'w-9 h-9 sm:w-10 sm:h-10 border-2 border-amber-400/80 shadow-lg shadow-amber-500/20');
+      const titleEl = document.getElementById('header-main-title');
+      if (titleEl) {
+        titleEl.innerHTML = `${escapeHtml(lg.shortName.toUpperCase())} <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING</span> <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.0</span>`;
+      }
+      const badgeEl = document.getElementById('header-club-badge');
+      if (badgeEl && userTm) badgeEl.textContent = `${userTm.shortName.toUpperCase()} · STAFF`;
+      const footClub = document.getElementById('footer-club-name');
+      if (footClub && userTm) footClub.textContent = userTm.name;
+
+      // Selector de temporada en cabecera
+      const sWrap = document.getElementById('header-season-wrap');
+      if (sWrap) {
+        const archs = cs.archivedSeasons || [];
+        const curS = cs.season || '2026-27';
+        sWrap.innerHTML = `
+          <select onchange="setActiveSeasonView(this.value)" title="Cambiar Temporada / Histórico" class="bg-slate-900 border ${isViewingArchivedSeason() ? 'border-amber-500/70 text-amber-300' : 'border-slate-800 text-slate-300'} rounded-xl px-2.5 py-1.5 text-[11px] font-mono font-bold">
+            <option value="active" ${!isViewingArchivedSeason() ? 'selected' : ''}>Temp ${escapeHtml(curS)}</option>
+            ${archs.map(a => `<option value="${escapeAttr(a.season)}" ${state.activeSeasonView === a.season ? 'selected' : ''}>📦 ${escapeHtml(a.season)} (Archivo)</option>`).join('')}
+          </select>`;
+      }
+
       const pill = document.getElementById('header-status-pill');
       if (!pill) return;
       const totalGames = TEAMS.reduce((a, t) => a + t.pj, 0);
-      const customCnt = groupCustomGames(loadCustomState().addedGames).length;
-      const dirty = isLocalDirty();
+      const customCnt = groupCustomGames(cs.addedGames).length;
+      const dirty = isLocalDirty(lg.id);
       const unlocked = isAdminUnlocked();
       let syncBadge = '';
-      if (syncMeta.status === 'syncing') syncBadge = `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 animate-pulse">☁ Sync...</span>`;
+      if (sm.status === 'syncing') syncBadge = `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 animate-pulse">☁ Sync...</span>`;
       else if (dirty) syncBadge = `<button type="button" onclick="setTab('carga')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/45 font-bold hover:bg-amber-500 hover:text-slate-950">● Sin publicar</button>`;
-      else if (syncMeta.status === 'synced') syncBadge = `<span class="hidden sm:inline px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">☁ Sync OK</span>`;
+      else if (sm.status === 'synced') syncBadge = `<span class="hidden lg:inline px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">☁ Sync OK</span>`;
 
       pill.innerHTML = `
-        <div class="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-[10px] sm:text-[11px] font-mono font-semibold text-slate-300">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-[10px] sm:text-[11px] font-mono font-semibold text-slate-300">
           <span class="relative flex h-2 w-2 shrink-0">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${dirty ? 'bg-amber-400' : 'bg-emerald-400'} opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 ${dirty ? 'bg-amber-500' : 'bg-emerald-500'}"></span>
           </span>
-          <span class="sm:hidden">${totalGames} PJ${customCnt > 0 ? ` (+${customCnt})` : ''}</span>
-          <span class="hidden sm:inline">9+${EXT_TEAMS.length} EQ · ${totalGames} PJ</span>
+          <span class="sm:hidden">${totalGames} PJ</span>
+          <span class="hidden sm:inline">${TEAMS.length}${EXT_TEAMS.length ? `+${EXT_TEAMS.length}` : ''} EQ · ${totalGames} PJ</span>
           ${unlocked ? `<button type="button" onclick="lockAdminSession()" title="Sesión Admin activa (pulsar para bloquear)" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">🔓</button>` : ''}
           ${syncBadge}
         </div>
@@ -1497,11 +1873,15 @@
     function escapeAttr(str) { return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
     function getTeamById(id) { return ALL_TEAMS.find(t => t.id === id) || TEAMS[0]; }
     function crestImg(teamId, cls = 'w-6 h-6') {
-      const src = TEAM_LOGOS[teamId];
-      if (src) return `<img src="${src}" alt="" class="${cls} crest-ring p-[1px] border border-slate-700/80 shrink-0" />`;
-      const tm = ALL_TEAMS.find(t => t.id === teamId);
-      const init = (tm ? tm.shortName : 'EX').replace(/^(CB|BC|SCD|Bàsquet|Basquet)\s+/i, '').slice(0, 2).toUpperCase();
-      return `<span class="${cls} rounded-full bg-slate-800 border border-amber-500/45 text-amber-300 font-mono font-extrabold text-[9px] inline-flex items-center justify-center shrink-0">${escapeHtml(init)}</span>`;
+      const club = getClubInfoForTeam(teamId);
+      const src = TEAM_LOGOS[teamId] || (club && club.logo);
+      if (src) return `<img src="${src}" alt="" loading="lazy" class="${cls} crest-ring p-[1px] border border-slate-700/80 shrink-0" />`;
+      const tm = ALL_TEAMS.find(t => t.id === teamId)
+        || (ALL_LEAGUES_BUILT.insular && ALL_LEAGUES_BUILT.insular.allTeams.find(t => t.id === teamId))
+        || (ALL_LEAGUES_BUILT.balear && ALL_LEAGUES_BUILT.balear.allTeams.find(t => t.id === teamId));
+      const init = (club && club.initials) || (tm ? tm.shortName : 'EQ').replace(/^(CB|BC|SCD|CD|Bàsquet|Basquet)\s+/i, '').slice(0, 3).toUpperCase();
+      const txtSize = cls.includes('w-16') || cls.includes('w-20') ? 'text-lg' : (cls.includes('w-12') || cls.includes('w-14') ? 'text-sm' : (cls.includes('w-9') || cls.includes('w-10') || cls.includes('w-11') ? 'text-xs' : 'text-[9px]'));
+      return `<span class="${cls} rounded-full bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-amber-400/65 text-amber-300 font-mono font-black ${txtSize} tracking-tight inline-flex items-center justify-center shrink-0 shadow-inner">${escapeHtml(init)}</span>`;
     }
     function getPlayerView(p, split) { return split === 'home' ? { ...p, ...p.home } : (split === 'away' ? { ...p, ...p.away } : p); }
     function renderDivergingBar(val, maxAbs) {
@@ -1671,15 +2051,173 @@
     document.addEventListener('touchcancel', () => { if (_tipTimer) { clearTimeout(_tipTimer); _tipTimer = null; } });
     window.addEventListener('scroll', () => { window.hideMetricTooltip(); }, true);
 
+    // =========================================================================
+    // PANTALLA DE INICIO (LAUNCHER): 1. ELEGIR LIGA -> 2. ELEGIR CLUB CON LOGOS
+    // =========================================================================
+    function renderLauncher() {
+      const last = loadLastSession();
+      const lastLg = last ? getLeagueCfg(last.leagueId) : null;
+      const lastBuilt = last && ALL_LEAGUES_BUILT[last.leagueId] ? ALL_LEAGUES_BUILT[last.leagueId] : null;
+      const lastTeam = lastBuilt ? lastBuilt.allTeams.find(t => t.id === last.teamId) : null;
+
+      if (state.launcherStep === 'league') {
+        const insBuilt = ALL_LEAGUES_BUILT.insular || { teams: [], extTeams: [], allTeams: [] };
+        const balBuilt = ALL_LEAGUES_BUILT.balear || { teams: [], extTeams: [], allTeams: [] };
+        const insGames = insBuilt.teams.reduce((a, t) => a + t.pj, 0);
+        const balGames = Math.round(balBuilt.teams.reduce((a, t) => a + t.pj, 0) / 2);
+
+        return `
+          <div class="min-h-[82vh] flex flex-col justify-center max-w-4xl mx-auto py-4 sm:py-8 space-y-6">
+            <div class="text-center space-y-2.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono font-bold">
+                <span>🏀 SCOUTING TÁCTICO BALEARES</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px]">v4.0</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Selecciona Competición</h1>
+              <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">Elige la liga y después tu club para abrir el centro de scouting adaptado, con cruce automático de clubes y jugadores doblados entre Insular y Balear.</p>
+            </div>
+
+            ${lastTeam && lastLg ? `
+              <div class="max-w-lg mx-auto w-full">
+                <button type="button" onclick="enterAppWithSelection('${lastLg.id}', '${lastTeam.id}')" class="w-full p-3.5 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/45 flex items-center justify-between gap-3 transition-all shadow-lg shadow-amber-500/5 group">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${crestImg(lastTeam.id, 'w-11 h-11')}
+                    <div class="text-left min-w-0">
+                      <div class="text-[10px] font-mono uppercase font-bold text-amber-400">⚡ Continuar última sesión</div>
+                      <div class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(lastTeam.name)}</div>
+                      <div class="text-[11px] text-slate-400">${escapeHtml(lastLg.name)} · ${lastTeam.pj} PJ (${lastTeam.record})</div>
+                    </div>
+                  </div>
+                  <span class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold group-hover:scale-105 transition-transform shrink-0">Entrar →</span>
+                </button>
+              </div>
+            ` : ''}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+              <!-- Tarjeta Liga Insular -->
+              <button type="button" onclick="selectLauncherLeague('insular')" class="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 hover:from-slate-800/90 hover:to-slate-900 border-2 border-slate-800 hover:border-blue-500/70 text-left space-y-4 transition-all shadow-xl group">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/35">MALLORCA · FBIB</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-2 group-hover:text-blue-300 transition-colors">Lliga Insular Masculina</h2>
+                    <p class="text-xs text-slate-400 mt-1">34 equipos completos · Fase 1 (Grupos 1–5) y Fase 2 (Grupos A–E) configurables.</p>
+                  </div>
+                  <div class="flex -space-x-2 shrink-0 pt-1">
+                    ${['cb_pla', 'cb_nord_b', 'cb_binissalem'].map(id => crestImg(id, 'w-9 h-9')).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 font-mono text-center text-[11px] pt-2 border-t border-slate-800/80">
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Equipos</div><div class="font-extrabold text-white">${insBuilt.teams.length} clubes</div></div>
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Partidos SGA</div><div class="font-extrabold text-emerald-400">${insGames} PJ</div></div>
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Temporada</div><div class="font-extrabold text-blue-300">${escapeHtml(loadCustomState('insular').season || '2026-27')}</div></div>
+                </div>
+                <div class="flex items-center justify-between text-xs font-bold text-blue-400">
+                  <span>Elegir equipo de Insular</span><span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                </div>
+              </button>
+
+              <!-- Tarjeta Liga Balear -->
+              <button type="button" onclick="selectLauncherLeague('balear')" class="p-6 rounded-3xl bg-gradient-to-br from-slate-900 to-slate-950 hover:from-slate-800/90 hover:to-slate-900 border-2 border-slate-800 hover:border-amber-500/70 text-left space-y-4 transition-all shadow-xl group">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35">BALEARES · FBIB</span>
+                    <h2 class="text-xl sm:text-2xl font-black text-white mt-2 group-hover:text-amber-300 transition-colors">Lliga Balear Masculina</h2>
+                    <p class="text-xs text-slate-400 mt-1">Los 24 clubes de Mallorca, Menorca e Ibiza con vínculos Insular y categorías FEB.</p>
+                  </div>
+                  <div class="flex -space-x-2 shrink-0 pt-1">
+                    ${['bal_cb_pla', 'bal_bahia_san_agustin', 'bal_cd_alcazar'].map(id => crestImg(id, 'w-9 h-9')).join('')}
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 font-mono text-center text-[11px] pt-2 border-t border-slate-800/80">
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Equipos</div><div class="font-extrabold text-white">${balBuilt.teams.length} clubes</div></div>
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Partidos</div><div class="font-extrabold text-amber-300">${balGames} PJ</div></div>
+                  <div class="p-2 rounded-xl bg-slate-950/90 border border-slate-800"><div class="text-[9px] font-sans text-slate-500">Temporada</div><div class="font-extrabold text-amber-300">${escapeHtml(loadCustomState('balear').season || '2026-27')}</div></div>
+                </div>
+                <div class="flex items-center justify-between text-xs font-bold text-amber-400">
+                  <span>Elegir equipo de Balear</span><span class="text-base group-hover:translate-x-1 transition-transform">→</span>
+                </div>
+              </button>
+            </div>
+          </div>`;
+      }
+
+      // PASO 2: SELECTOR VISUAL DE EQUIPO CON LOGOS
+      const lg = getLeagueCfg(state.launcherLeagueId);
+      const built = ALL_LEAGUES_BUILT[lg.id] || { teams: [], extTeams: [], allTeams: [] };
+      const isBalear = lg.id === 'balear';
+      const pc = normalizePhaseConfig(loadCustomState(lg.id).phaseConfig, lg.id);
+      const defPh = pc.activePhase || '1';
+      let pool = [...built.teams];
+      if (state.launcherFilter === 'insular_link') pool = pool.filter(t => t.hasInsularLink);
+      else if (state.launcherFilter === 'feb_link') pool = pool.filter(t => !!t.febLink);
+      else if (state.launcherFilter && state.launcherFilter !== 'all') {
+        pool = pool.filter(t => getTeamGroupForPhase(t, defPh) === state.launcherFilter);
+      }
+      const q = (state.launcherSearch || '').trim().toLowerCase();
+      if (q) pool = pool.filter(t => t.name.toLowerCase().includes(q) || t.shortName.toLowerCase().includes(q) || (t.febLink && t.febLink.toLowerCase().includes(q)));
+
+      const activeGrps = (defPh === '2' ? pc.phase2Groups : pc.phase1Groups).filter(g => built.teams.some(t => getTeamGroupForPhase(t, defPh) === g));
+      const filterBtns = [['all', `Todos (${built.teams.length})`]];
+      activeGrps.forEach(g => filterBtns.push([g, `${g} (${built.teams.filter(t => getTeamGroupForPhase(t, defPh) === g).length})`]));
+      if (isBalear) {
+        filterBtns.push(['insular_link', `Con Insular (${built.teams.filter(t => t.hasInsularLink).length})`]);
+        filterBtns.push(['feb_link', `Con FEB (${built.teams.filter(t => t.febLink).length})`]);
+      }
+
+      return `
+        <div class="max-w-6xl mx-auto py-2 sm:py-5 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+            <div class="space-y-1">
+              <button type="button" onclick="setLauncherStep('league')" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300 mb-1">← Cambiar de Liga</button>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold ${isBalear ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35' : 'bg-blue-500/20 text-blue-300 border border-blue-500/35'}">${escapeHtml(lg.badge)}</span>
+                <h1 class="text-lg sm:text-2xl font-black text-white">${escapeHtml(lg.name)} · Elige tu Club</h1>
+              </div>
+              <p class="text-xs text-slate-400">Al seleccionar un equipo, toda la pizarra (Plan de Partido, H2H y cabecera) se enfocará en ese club.</p>
+            </div>
+            <div class="flex flex-col sm:items-end gap-2">
+              <input id="launcher-search-input" type="text" value="${escapeHtml(state.launcherSearch)}" oninput="onLauncherSearch(this.value)" placeholder="Buscar club..." class="w-full sm:w-56 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${filterBtns.map(([id, lbl]) => `<button type="button" onclick="setLauncherFilter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${state.launcherFilter === id ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-slate-950 text-slate-400 border-slate-800'}">${lbl}</button>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div id="launcher-teams-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            ${pool.map(t => {
+              const otherLeagueId = isBalear ? 'insular' : 'balear';
+              const hasSisterOther = ALL_LEAGUES_BUILT[otherLeagueId] && ALL_LEAGUES_BUILT[otherLeagueId].allTeams.some(ot => ot.clubId && ot.clubId === t.clubId);
+              return `
+              <button type="button" onclick="enterAppWithSelection('${lg.id}', '${t.id}')" class="p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800/90 border ${t.id === state.activeTeamId && lg.id === state.activeLeagueId ? 'border-amber-400 ring-1 ring-amber-400/40' : 'border-slate-800 hover:border-blue-500/60'} flex flex-col items-center text-center gap-2.5 transition-all active:scale-95 group">
+                ${crestImg(t.id, 'w-16 h-16 sm:w-18 sm:h-18 shadow-lg group-hover:scale-105 transition-transform')}
+                <div class="space-y-1 min-w-0 w-full">
+                  <div class="text-xs font-extrabold text-white leading-tight line-clamp-2">${escapeHtml(t.shortName)}</div>
+                  <div class="text-[10px] font-mono text-slate-400">${t.pj > 0 ? `${t.record} (${t.pj} PJ)` : 'Sin actas aún'}</div>
+                  <div class="flex items-center justify-center gap-1 flex-wrap pt-0.5">
+                    ${hasSisterOther ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[9px] font-mono font-bold">⇄ ${isBalear ? 'Insular' : 'Balear'}</span>` : ''}
+                    ${t.febLink ? `<span class="px-1.5 py-0.5 rounded ${t.febDirect ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-slate-800 text-slate-400 border-slate-700'} border text-[9px] font-mono" title="${escapeHtml(t.febLink)}">${escapeHtml(t.febLink.split('(')[0].trim())}${!t.febDirect ? '*' : ''}</span>` : ''}
+                  </div>
+                </div>
+              </button>`;
+            }).join('')}
+          </div>
+
+          ${isBalear ? `<p class="text-[11px] text-slate-500 text-center max-w-3xl mx-auto">* Nota: Los clubes marcados con Primera FEB* (CD Alcázar / Bàsquet Menorca, Bahía San Agustín / Fibwi Palma o CB CIDE / Palmer Basket) comparten estructura de club pero pueden no tener vinculación directa de jugadores con el equipo de Primera FEB.</p>` : ''}
+        </div>`;
+    }
+
     // NAVEGACIÓN
     function renderTabs() {
-      const customCnt = groupCustomGames(loadCustomState().addedGames).length, dirty = isLocalDirty(), unlocked = isAdminUnlocked();
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const userTm = getActiveUserTeam();
+      const clubLbl = userTm ? userTm.shortName : 'Club';
+      const customCnt = groupCustomGames(loadCustomState(lg.id).addedGames).length, dirty = isLocalDirty(lg.id), unlocked = isAdminUnlocked();
       const tabs = [
         { id: 'panorama', label: '1. Panorama & Inflación' },
         { id: 'expediente', label: '2. Expediente, Splits & Química' },
         { id: 'splits', label: '3. Casa vs Fuera & Cuartos' },
         { id: 'h2h', label: '4. Simulador H2H (5v5)' },
-        { id: 'plan', label: '5. Plan CB Pla & Quintetos' },
+        { id: 'plan', label: `5. Plan ${clubLbl} & Quintetos` },
         { id: 'explorador', label: '6. Explorador & Ranking' },
         { id: 'carga', label: `7. ${unlocked ? '🔓' : '🔒'} Admin & Carga${dirty ? ' ●' : (customCnt > 0 ? ` (+${customCnt})` : '')}` }
       ];
@@ -1693,16 +2231,16 @@
           }">${t.label}</button>`;
         }).join('');
       }
-      const subMap = { panorama: '1. Panorama & Fuerza Real', expediente: `2. ${getTeamById(state.expTeamId).shortName} · Ficha y Química`, splits: '3. Casa vs Fuera & Cuartos', h2h: '4. Simulador H2H (5v5)', plan: '5. Plan CB Pla & Quintetos', explorador: '6. Explorador & Ranking', carga: '7. Admin, Carga Dual & Sync' };
+      const subMap = { panorama: `${clubLbl} · ${lg.shortName}`, expediente: `${getTeamById(state.expTeamId).shortName} · Ficha y Química`, splits: 'Casa vs Fuera & Cuartos', h2h: 'Simulador H2H (5v5)', plan: `Plan ${clubLbl} & Quintetos`, explorador: 'Explorador & Ranking', carga: `Admin · ${lg.shortName}` };
       const mSub = document.getElementById('mobile-header-subtitle');
-      if (mSub) mSub.textContent = subMap[state.activeTab] || 'CB Pla · Lliga Insular';
+      if (mSub) mSub.textContent = subMap[state.activeTab] || `${clubLbl} · ${lg.shortName}`;
 
       const isMoreActive = ['splits', 'explorador', 'carga'].includes(state.activeTab);
       const mobileItems = [
         { id: 'panorama', label: 'Panorama', active: state.activeTab === 'panorama', action: "setTab('panorama')", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-8"/></svg>` },
         { id: 'expediente', label: 'Equipos', active: state.activeTab === 'expediente', action: "setTab('expediente')", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>` },
         { id: 'h2h', label: 'H2H 5v5', active: state.activeTab === 'h2h', action: "setTab('h2h')", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>` },
-        { id: 'plan', label: 'Plan Pla', active: state.activeTab === 'plan', action: "setTab('plan')", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>` },
+        { id: 'plan', label: 'Plan Club', active: state.activeTab === 'plan', action: "setTab('plan')", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M3 12h18"/></svg>` },
         { id: 'more', label: isMoreActive ? (state.activeTab === 'splits' ? 'Splits' : state.activeTab === 'carga' ? 'Admin' : 'Ranking') : 'Más', active: isMoreActive, badge: dirty ? '●' : (customCnt > 0 ? `+${customCnt}` : ''), action: "openMoreSheet(false)", icon: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>` }
       ];
       const bNav = document.getElementById('mobile-bottom-nav');
@@ -1727,6 +2265,16 @@
           <button type="button" onclick="closeMoreSheet()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 font-bold flex items-center justify-center">✕</button>
         </div>
         <div class="p-4 space-y-2.5 max-h-[75vh] overflow-y-auto">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeMoreSheet(); openLauncher('league');" class="p-3 rounded-2xl bg-blue-500/15 border border-blue-500/40 text-left">
+              <div class="text-xs font-extrabold text-blue-300">⇄ Cambiar Liga</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(getLeagueCfg(state.activeLeagueId).shortName)}</div>
+            </button>
+            <button type="button" onclick="closeMoreSheet(); openLauncher('team');" class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-left">
+              <div class="text-xs font-extrabold text-amber-300">🏀 Cambiar Club</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 truncate">${escapeHtml(getActiveUserTeam().shortName)}</div>
+            </button>
+          </div>
           <button type="button" onclick="closeMoreSheet(); setTab('splits');" class="w-full p-3.5 rounded-2xl border ${state.activeTab === 'splits' ? 'bg-blue-500/15 border-blue-500/50' : 'bg-slate-950 border-slate-800'} flex items-center justify-between text-left">
             <div><div class="text-sm font-extrabold text-white">3. Casa vs Fuera & Cuartos</div><div class="text-xs text-slate-400">Factor pista, splits colectivos y mapa de calor Q1–Q4</div></div>
             <span class="text-blue-400 font-bold text-lg">›</span>
@@ -1759,31 +2307,61 @@
 
     // PESTAÑA 1: PANORAMA
     function renderPanorama() {
-      const totalGames = TEAMS.reduce((a, t) => a + t.pj, 0);
-      const orderedTeams = [...TEAMS].sort((a, b) => b.metrics.difCompPg - a.metrics.difCompPg);
-      const leaderComp = orderedTeams[0];
-      const topPlayerComp = [...ALL_PLAYERS].filter(p => p.pmComp !== null).sort((a, b) => b.pmComp - a.pmComp)[0];
-      const pla = getTeamById('cb_pla');
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const scopeTeams = getVisibleTeamsForGroup();
+      const scopePlayers = scopeTeams.flatMap(t => t.players);
+      const grpLabel = resolveActiveGroupName() || lg.shortName;
+      const phaseLbl = state.activePhase === '1' ? 'Fase 1' : (state.activePhase === '2' ? 'Fase 2' : 'F1 + F2');
+      const totalGames = scopeTeams.reduce((a, t) => a + t.pj, 0);
+      const userTm = getActiveUserTeam();
+      if (totalGames === 0) {
+        return `
+          <div class="space-y-5">
+            <section class="bg-slate-900 border border-amber-500/40 rounded-3xl p-6 sm:p-8 text-center space-y-4">
+              <div class="flex justify-center">${crestImg(userTm.id, 'w-20 h-20 border-2 border-amber-400 shadow-xl')}</div>
+              <div class="space-y-1.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 text-[11px] font-mono font-bold">${escapeHtml(lg.name)} · Temp ${escapeHtml(loadCustomState(lg.id).season || '2026-27')}</span>
+                <h2 class="text-xl sm:text-2xl font-black text-white">Centro de Scouting preparado para ${escapeHtml(userTm.name)}</h2>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">No hay partidos registrados todavía en <strong>${escapeHtml(grpLabel)} · ${phaseLbl}</strong>. Puedes cambiar a otra fase arriba (p. ej. Fase 1 o F1 + F2), asignar grupos en Admin o cargar actas en la Pestaña 7.</p>
+              </div>
+              <div class="flex items-center justify-center gap-2.5 flex-wrap pt-2">
+                <button type="button" onclick="setTab('carga')" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg">➕ Cargar primer partido (${escapeHtml(lg.shortName)})</button>
+                <button type="button" onclick="openLauncher('team')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">⇄ Cambiar de Club o Liga</button>
+              </div>
+            </section>
+            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+              <h3 class="text-sm font-extrabold text-white">Equipos en ${escapeHtml(grpLabel)} (${scopeTeams.length})</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                ${scopeTeams.map(t => `<button type="button" onclick="openExpediente('${t.id}')" class="p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border ${t.isUserTeam ? 'border-amber-500/60' : 'border-slate-800'} flex flex-col items-center gap-1.5 text-center">${crestImg(t.id, 'w-11 h-11')}<div class="text-xs font-bold ${t.isUserTeam ? 'text-amber-300' : 'text-white'} truncate w-full">${escapeHtml(t.shortName)}</div><div class="text-[10px] font-mono text-slate-500">${t.hasInsularLink ? '⇄ Insular' : (t.febLink ? t.febLink.split('(')[0].trim() : t.group)}</div></button>`).join('')}
+              </div>
+            </section>
+          </div>`;
+      }
+      const teamsWithGames = scopeTeams.filter(t => t.pj > 0);
+      const orderedTeams = [...teamsWithGames].sort((a, b) => b.metrics.difCompPg - a.metrics.difCompPg);
+      const leaderComp = orderedTeams[0] || userTm;
+      const topPlayerComp = [...scopePlayers].filter(p => p.pmComp !== null).sort((a, b) => b.pmComp - a.pmComp)[0] || [...scopePlayers].sort((a, b) => (b.ptsPg ?? -1) - (a.ptsPg ?? -1))[0] || null;
+      const pla = userTm;
       return `
         <div class="space-y-4 sm:space-y-6">
           <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v3.3</span></div>
-              <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-400">${TEAMS.length}/9</span><span class="text-[11px] text-slate-400">+ ${EXT_TEAMS.length} ext</span></div>
-              <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500">${totalGames} PJ · ${ALL_PLAYERS.length} fichas SGA</p>
+              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v4.0</span></div>
+              <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-400">${teamsWithGames.length}/${scopeTeams.length}</span><span class="text-[11px] text-slate-400 truncate">${escapeHtml(grpLabel)}</span></div>
+              <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500">${phaseLbl} · ${totalGames} PJ · ${scopePlayers.length} fichas</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 cursor-pointer active:scale-[0.98]" onclick="openExpediente('${leaderComp.id}')">
               <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">Líder Comp</span>${crestImg(leaderComp.id, 'w-6 h-6 sm:w-7 sm:h-7')}</div>
               <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap"><span class="text-base sm:text-2xl font-extrabold text-white truncate">${leaderComp.shortName}</span><span class="text-sm sm:text-lg font-mono font-bold text-emerald-400">${fmtSigned(leaderComp.metrics.difCompPg, 1)}</span></div>
               <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500 truncate">${leaderComp.recordComp} comp</p>
             </div>
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-blue-500/40 active:scale-[0.98]" onclick="openPlayerModal('${topPlayerComp.teamId}','${escapeAttr(topPlayerComp.name)}')">
+            ${topPlayerComp ? `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-blue-500/40 active:scale-[0.98]" onclick="openPlayerModal('${topPlayerComp.teamId}','${escapeAttr(topPlayerComp.name)}')">
               <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400 truncate">MVP +/- Comp</span>${crestImg(topPlayerComp.teamId, 'w-6 h-6 sm:w-7 sm:h-7')}</div>
-              <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap"><span class="text-sm sm:text-xl font-extrabold text-white truncate">${topPlayerComp.name}</span><span class="text-sm sm:text-lg font-mono font-bold text-emerald-400">${fmtSigned(topPlayerComp.pmComp)}</span></div>
-              <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500 truncate">${topPlayerComp.teamShort} · ${fmtNum(topPlayerComp.ptsPg)} pts/p</p>
-            </div>
-            <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-amber-400/70 active:scale-[0.98]" onclick="openExpediente('cb_pla')">
-              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-amber-300 truncate">CB Pla</span>${crestImg('cb_pla', 'w-6 h-6 sm:w-7 sm:h-7')}</div>
+              <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap"><span class="text-sm sm:text-xl font-extrabold text-white truncate">${escapeHtml(topPlayerComp.name)}</span><span class="text-sm sm:text-lg font-mono font-bold text-emerald-400">${fmtSigned(topPlayerComp.pmComp)}</span></div>
+              <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500 truncate">${escapeHtml(topPlayerComp.teamShort)} · ${fmtNum(topPlayerComp.ptsPg)} pts/p</p>
+            </div>` : `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4"><span class="text-[10px] uppercase text-slate-400">MVP</span><div class="text-sm text-slate-500 mt-2">Sin PBP aún</div></div>`}
+            <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-3.5 sm:p-4 cursor-pointer hover:border-amber-400/70 active:scale-[0.98]" onclick="openExpediente('${pla.id}')">
+              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-amber-300 truncate">${escapeHtml(pla.shortName)}</span>${crestImg(pla.id, 'w-6 h-6 sm:w-7 sm:h-7')}</div>
               <div class="mt-1.5 flex items-baseline gap-1.5 flex-wrap"><span class="text-xl sm:text-2xl font-extrabold font-mono text-white">${pla.record}</span><span class="text-xs sm:text-sm font-mono font-bold text-amber-300">${fmtSigned(pla.metrics.difCompPg, 1)}/p</span></div>
               <p class="mt-1 text-[10px] sm:text-[11px] text-slate-400 truncate">Casa ${pla.home.rec} · Fuera ${pla.away.rec}</p>
             </div>
@@ -1799,7 +2377,7 @@
 
           <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
             <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between gap-2">
-              <div><h2 class="text-sm sm:text-base font-extrabold text-white">Clasificación por Fuerza Real (9/9)</h2><p class="text-[11px] sm:text-xs text-slate-400">Toca un equipo para abrir su expediente vivo, actas TIRS y química Pro.</p></div>
+              <div><h2 class="text-sm sm:text-base font-extrabold text-white">Clasificación · ${escapeHtml(grpLabel)} · ${phaseLbl} (${orderedTeams.length}/${scopeTeams.length})</h2><p class="text-[11px] sm:text-xs text-slate-400">Toca un equipo para abrir su expediente vivo, actas TIRS y química Pro.</p></div>
               ${renderMobileViewToggle('panMobileMode', state.panMobileMode)}
             </div>
             <div class="${state.panMobileMode === 'cards' ? 'block md:hidden' : 'hidden'} divide-y divide-slate-800/80">
@@ -1868,7 +2446,8 @@
 
     function initPanoramaCharts() {
       const ctx = document.getElementById('chart-panorama-inflation'); if (!ctx) return;
-      const ordered = [...TEAMS].sort((a, b) => b.metrics.difCompPg - a.metrics.difCompPg), mob = isMobileViewport();
+      const ordered = [...getVisibleTeamsForGroup()].filter(t => t.pj > 0).sort((a, b) => b.metrics.difCompPg - a.metrics.difCompPg), mob = isMobileViewport();
+      if (!ordered.length) return;
       charts.panoramaInflation = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -2335,8 +2914,8 @@
         state.simLineupByTeam[team.id] = getDefaultLineupForTeam(team, 'closing');
       }
 
-      const basePlayer = team.players[state.chemPlayerByTeam[team.id]] || team.players[0];
-      const chem = computePlayerChemistry(team, basePlayer.idx, state.chemSample);
+      const basePlayer = team.players[state.chemPlayerByTeam[team.id]] || team.players[0] || { idx: -1, name: 'Sin jugadores', num: '#—' };
+      const chem = basePlayer.idx >= 0 ? computePlayerChemistry(team, basePlayer.idx, state.chemSample) : { baseline: { dur: 0, pf: 0, pc: 0, pm: 0, pts: 0, pfc: 0, efg: null, ts: null, oppT2Pct: null, oppT3m: 0, oppT3a: 0, oppT3m10: null, oppEfg: null, pc10: null }, rows: [], gamesCount: 0, defGamesCount: 0 };
       const teamMaxJ = getTeamMaxJornada(team);
       const expMaxPjSlider = Math.max(1, split === 'home' ? team.home.pj : (split === 'away' ? team.away.pj : Math.max(team.pj, teamMaxJ)));
       if (state.expMinPj > expMaxPjSlider) state.expMinPj = expMaxPjSlider;
@@ -2354,30 +2933,35 @@
 
       return `
         <div class="space-y-4 sm:space-y-6">
-          <div class="flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar pb-1 -mx-3 px-3 md:mx-0 md:px-0 snap-x">
-            ${TEAMS.map(t => {
-              const active = t.id === team.id;
-              return `<button type="button" onclick="selectExpTeam('${t.id}')" class="snap-start shrink-0 pl-1.5 pr-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-2 ${active ? (t.isUserTeam ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md' : 'bg-blue-500 text-slate-950 border-blue-400 shadow-md') : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'}">${crestImg(t.id, 'w-6 h-6')}<span class="whitespace-nowrap">${t.shortName}</span><span class="font-mono text-[10px] opacity-80">${t.record}</span></button>`;
-            }).join('')}
-          </div>
+          ${(() => {
+            let stripTeams = state.expShowAllLeague ? [...TEAMS] : [...getVisibleTeamsForGroup()];
+            if (!stripTeams.some(t => t.id === team.id)) stripTeams = [team, ...stripTeams];
+            return `<div class="flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar pb-1 -mx-3 px-3 md:mx-0 md:px-0 snap-x">
+              ${stripTeams.map(t => {
+                const active = t.id === team.id;
+                return `<button type="button" onclick="selectExpTeam('${t.id}')" class="snap-start shrink-0 pl-1.5 pr-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-2 ${active ? (t.isUserTeam ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md' : 'bg-blue-500 text-slate-950 border-blue-400 shadow-md') : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'}">${crestImg(t.id, 'w-6 h-6')}<span class="whitespace-nowrap">${escapeHtml(t.shortName)}</span><span class="font-mono text-[10px] opacity-80">${t.record}</span></button>`;
+              }).join('')}
+              ${resolveActiveGroupName() ? `<button type="button" onclick="toggleExpShowAllLeague()" class="snap-start shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border border-slate-700 bg-slate-950 text-blue-300">${state.expShowAllLeague ? 'Solo grupo' : `+ Ver todos (${TEAMS.length})`}</button>` : ''}
+            </div>`;
+          })()}
 
           <section class="bg-slate-900 border ${team.isUserTeam ? 'border-amber-500/45' : 'border-slate-800'} rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
               <div class="flex items-start sm:items-center gap-3.5">
-                <img src="${team.logo}" alt="${escapeHtml(team.name)}" class="w-14 h-14 sm:w-20 sm:h-20 crest-ring p-1 border-2 ${team.isUserTeam ? 'border-amber-400' : 'border-blue-400/70'} shadow-xl shrink-0" />
+                ${crestImg(team.id, 'w-14 h-14 sm:w-20 sm:h-20 border-2 ' + (team.isUserTeam ? 'border-amber-400' : 'border-blue-400/70') + ' shadow-xl')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-300">${team.group}</span>
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${team.record} · ${team.recordComp} Comp</span>
                     ${team.shooting.noMissFgGames > 0 ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">T2/T3 excl. ${team.shooting.noMissFgGames} PJ sin fallos</span>` : ''}
-                    ${team.isUserTeam ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950">CB PLA</span>' : ''}
+                    ${team.isUserTeam ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950">CLUB ACTUAL</span>' : ''}${team.febLink ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-blue-300 border border-slate-700">${escapeHtml(team.febLink)}</span>` : ''}
                   </div>
                   <h2 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mt-1 leading-tight">${team.name}</h2>
                   <p class="text-xs text-slate-300 mt-1 leading-relaxed">${escapeHtml(team.identity)}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                ${!team.isUserTeam ? `<button type="button" onclick="openH2HVs('${team.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500 hover:text-slate-950 text-xs font-bold text-blue-300 border border-blue-500/35">Simular H2H</button><button type="button" onclick="openPlanVs('${team.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-amber-300 border border-amber-500/35">Plan CB Pla</button>` : `<button type="button" onclick="setTab('plan')" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500 text-xs font-bold text-slate-950">Abrir Pizarra CB Pla →</button>`}
+                ${!team.isUserTeam ? `<button type="button" onclick="openH2HVs('${team.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 rounded-xl bg-blue-500/15 hover:bg-blue-500 hover:text-slate-950 text-xs font-bold text-blue-300 border border-blue-500/35">Simular H2H</button><button type="button" onclick="openPlanVs('${team.id}')" class="flex-1 sm:flex-none px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold text-amber-300 border border-amber-500/35">Plan ${escapeHtml(getActiveUserTeam().shortName)}</button>` : `<button type="button" onclick="setTab('plan')" class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-500 text-xs font-bold text-slate-950">Abrir Pizarra ${escapeHtml(getActiveUserTeam().shortName)} →</button>`}
               </div>
             </div>
 
@@ -2393,9 +2977,23 @@
               ${team.keys.map(k => `<div class="flex items-start gap-2 text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2"><span class="text-blue-400 font-bold mt-0.5 shrink-0">▸</span><span>${escapeHtml(k)}</span></div>`).join('')}
             </div>
 
+            ${(() => {
+              const sisters = getSisterTeams(team);
+              const doubled = team.players.filter(p => p.isDoubled);
+              if (!sisters.length && !doubled.length) return '';
+              return `<div class="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-2">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">⇄ Vínculos de Club (${escapeHtml((getClubInfoForTeam(team) || { name: team.shortName }).name)})</span>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${sisters.map(s => `<button type="button" onclick="jumpToLeagueTeam('${s.leagueId}', '${s.team.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-blue-500 hover:text-slate-950 border border-blue-500/40 text-[11px] font-bold text-blue-200 transition-colors">Ver ${escapeHtml(s.leagueShort)}: ${escapeHtml(s.team.shortName)} (${s.team.pj} PJ) →</button>`).join('')}
+                  </div>
+                </div>
+                ${doubled.length ? `<div class="text-xs text-slate-200 flex items-center gap-1.5 flex-wrap"><span class="text-amber-300 font-bold">Jugadores doblados detectados:</span>${doubled.map(p => `<button type="button" onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="px-2 py-0.5 rounded-lg bg-slate-900 border border-amber-500/35 text-[11px] font-semibold text-amber-200 hover:bg-amber-500 hover:text-slate-950">${escapeHtml(p.name)} (${p.crossLeague[0].leagueShort}: ${p.crossLeague[0].pj} PJ)</button>`).join('')}</div>` : ''}
+              </div>`;
+            })()}
             <div class="p-3.5 rounded-xl bg-amber-500/5 border border-amber-500/25 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">✎ Apuntes Tácticos Propios (Staff CB Pla)</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">✎ Apuntes Tácticos Propios (Staff)</span>
                 <button type="button" onclick="requestTeamNoteEdit()" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] font-bold text-amber-200 hover:border-amber-400">${state.expEditingTeamNote ? 'Cancelar' : `${lockIcon}${team.staffNote ? 'Editar apunte' : '+ Añadir apunte'}`}</button>
               </div>
               ${state.expEditingTeamNote ? `
@@ -2630,7 +3228,7 @@
                     <div onclick="openGameBoxModal('${team.id}', ${g.gameIdx}, false)" class="cursor-pointer p-3.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 border ${g.hasOverride ? 'border-blue-500/45' : (g.customId ? 'border-emerald-500/45' : 'border-slate-800')} hover:border-blue-500/60 transition-all flex flex-col justify-between gap-2.5 group">
                       <div class="flex items-center justify-between gap-2 flex-wrap">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                          <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-200">${g.j}</span>
+                          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${Number(g.phase) === 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35' : 'bg-slate-800 text-slate-300'}">F${Number(g.phase) === 2 ? 2 : 1}</span><span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-800 text-slate-200">${g.j}</span>
                           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${g.loc === 'C' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${g.loc === 'C' ? 'CASA' : 'FUERA'}</span>
                           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${g.comp ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-amber-500/15 text-amber-300 border border-amber-500/25'}">${g.comp ? 'COMP' : 'BAJA'}</span>
                           ${g.noMissFG ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">100% FG</span>' : ''}
@@ -2663,7 +3261,7 @@
             <div><h2 class="text-sm sm:text-base font-extrabold text-white">Casa vs Fuera, Factor Pista & Splits de Tiro</h2><p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">Diferencial promedio y porcentajes de tiro reales como Local frente a Visitante.</p></div>
             <div class="relative h-60 sm:h-72 w-full"><canvas id="chart-home-away"></canvas></div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${TEAMS.map(t => {
+              ${getVisibleTeamsForGroup().filter(t => t.pj > 0).map(t => {
                 const m = t.metrics;
                 const hPf = fmtNum(t.home.pf / Math.max(1, t.home.pj)), hPc = fmtNum(t.home.pc / Math.max(1, t.home.pj));
                 const aPf = fmtNum(t.away.pf / Math.max(1, t.away.pj)), aPc = fmtNum(t.away.pc / Math.max(1, t.away.pj));
@@ -2680,7 +3278,7 @@
           </section>
           <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
             <div><h2 class="text-sm sm:text-base font-extrabold text-white">Mapa de Calor por Cuartos (Q1–Q4)</h2><p class="text-[11px] sm:text-xs text-slate-400">Promedio anotado, encajado y diferencial por cuarto.</p></div>
-            <div class="md:hidden space-y-2.5">${TEAMS.map(t => {
+            <div class="md:hidden space-y-2.5">${getVisibleTeamsForGroup().filter(t => t.pj > 0).map(t => {
               const sQ = [...t.quarters].sort((a, b) => b.diff - a.diff);
               return `<div class="p-3 rounded-xl bg-slate-950 border ${t.isUserTeam ? 'border-amber-500/40' : 'border-slate-800'} space-y-2">
                 <div class="flex items-center justify-between"><div class="flex items-center gap-2">${crestImg(t.id, 'w-6 h-6')}<span class="text-xs font-extrabold ${t.isUserTeam ? 'text-amber-300' : 'text-white'}">${t.shortName}</span></div><span class="text-[10px] font-mono text-slate-400">▲ <strong class="text-emerald-400">${sQ[0].q}</strong> · ▼ <strong class="${sQ[3].diff < 0 ? 'text-rose-400' : 'text-amber-300'}">${sQ[3].q}</strong></span></div>
@@ -2690,7 +3288,7 @@
             <div class="hidden md:block overflow-x-auto">
               <table class="w-full text-xs text-left">
                 <thead class="bg-slate-950 text-[11px] uppercase text-slate-400 border-b border-slate-800"><tr><th class="py-3 px-4">Equipo</th><th class="py-3 px-3 text-center">Q1</th><th class="py-3 px-3 text-center">Q2</th><th class="py-3 px-3 text-center">Q3</th><th class="py-3 px-3 text-center">Q4</th><th class="py-3 px-3 text-right">Mejor Cuarto</th><th class="py-3 px-3 text-right">Vulnerable</th></tr></thead>
-                <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">${TEAMS.map(t => {
+                <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">${getVisibleTeamsForGroup().filter(t => t.pj > 0).map(t => {
                   const sQ = [...t.quarters].sort((a, b) => b.diff - a.diff);
                   return `<tr class="${t.isUserTeam ? 'bg-amber-500/5' : ''}"><td class="py-3 px-4 font-sans"><div class="flex items-center gap-2">${crestImg(t.id, 'w-6 h-6')}<span class="font-bold ${t.isUserTeam ? 'text-amber-300' : 'text-white'}">${t.shortName}</span></div></td>${t.quarters.map(q => `<td class="py-2 px-2 text-center"><div class="rounded-xl border px-2.5 py-1.5 ${heatCellStyle(q.diff)}"><div class="text-xs font-extrabold">${fmtSigned(q.diff, 1)}</div><div class="text-[10px] opacity-80">${q.pf.toFixed(1)}–${q.pc.toFixed(1)}</div></div></td>`).join('')}<td class="py-3 px-3 text-right text-emerald-400 font-bold">${sQ[0].q} (${fmtSigned(sQ[0].diff, 1)})</td><td class="py-3 px-3 text-right ${sQ[3].diff < 0 ? 'text-rose-400 font-bold' : 'text-amber-300'}">${sQ[3].q} (${fmtSigned(sQ[3].diff, 1)})</td></tr>`;
                 }).join('')}</tbody>
@@ -2701,7 +3299,8 @@
     }
     function initSplitsCharts() {
       const ctx = document.getElementById('chart-home-away'); if (!ctx) return;
-      const ordered = [...TEAMS].sort((a, b) => b.metrics.homeDifPg - a.metrics.homeDifPg), mob = isMobileViewport();
+      const ordered = [...getVisibleTeamsForGroup()].filter(t => t.pj > 0).sort((a, b) => b.metrics.homeDifPg - a.metrics.homeDifPg), mob = isMobileViewport();
+      if (!ordered.length) return;
       charts.homeAway = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -2739,14 +3338,20 @@
     }
 
     function renderTeamSelectOptions(selectedId) {
-      return `
-        <optgroup label="Súper Grupo A (${TEAMS.length})">
-          ${TEAMS.map(t => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${escapeHtml(t.shortName)} (${t.group} · ${t.record})</option>`).join('')}
+      const grpList = getPhaseGroupList(state.activePhase);
+      const buckets = [];
+      const used = new Set();
+      grpList.forEach(g => {
+        const list = TEAMS.filter(t => getTeamGroupForPhase(t, state.activePhase) === g);
+        if (list.length) { list.forEach(t => used.add(t.id)); buckets.push({ label: `${g} (${list.length})`, list }); }
+      });
+      const rest = TEAMS.filter(t => !used.has(t.id));
+      if (rest.length) buckets.push({ label: `Otros / Sin grupo (${rest.length})`, list: rest });
+      return buckets.map(b => `
+        <optgroup label="${escapeHtml(b.label)}">
+          ${b.list.map(t => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>${escapeHtml(t.shortName)} (${t.record})</option>`).join('')}
         </optgroup>
-        <optgroup label="Rivales Externos · Muestra (${EXT_TEAMS.length})">
-          ${EXT_TEAMS.map(t => `<option value="${t.id}" ${t.id === selectedId ? 'selected' : ''}>[Ext] ${escapeHtml(t.shortName)} (${t.group} · ${t.pj} PJ)</option>`).join('')}
-        </optgroup>
-      `;
+      `).join('');
     }
 
     const LINEUP_STRATEGIES = [
@@ -2786,8 +3391,8 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
               <div><h2 class="text-sm sm:text-base font-extrabold text-white">Simulador Directo (H2H · 5v5 Estratégico)</h2><p class="text-[11px] sm:text-xs text-slate-400">Cruza cualquier pareja entre los 9 equipos SGA y los ${EXT_TEAMS.length} rivales externos, con buscador táctico y sinergias de 10 parejas.</p></div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onclick="quickH2HPla('home')" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">Pla Casa</button>
-                <button type="button" onclick="quickH2HPla('away')" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/35">Pla Fuera</button>
+                <button type="button" onclick="quickH2HPla('home')" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">${escapeHtml(getActiveUserTeam().shortName)} Casa</button>
+                <button type="button" onclick="quickH2HPla('away')" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/35">${escapeHtml(getActiveUserTeam().shortName)} Fuera</button>
                 <button type="button" onclick="swapH2HTeams()" class="px-2.5 py-2 sm:py-1.5 rounded-xl text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">⇄ Invertir</button>
                 <div class="inline-flex rounded-xl bg-slate-950 p-0.5 border border-slate-800 text-[11px] font-bold">
                   <button type="button" onclick="setH2HMode('comp')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.h2hMode === 'comp' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Comp</button>
@@ -2922,9 +3527,11 @@
 
     // PESTAÑA 5: PLAN CB PLA + BUSCADOR ESTRATÉGICO 10 PAREJAS + INFORME DE SCOUTING COMPLETO
     function renderPlan() {
-      const pla = getTeamById('cb_pla');
+      const pla = getActiveUserTeam();
       if (!state.plaLineup.length || state.plaLineup.some(n => !pla.players.some(p => p.name === n))) state.plaLineup = getDefaultLineupForTeam(pla, 'closing');
-      const rivals = TEAMS.filter(t => !t.isUserTeam), rival = rivals.find(r => r.id === state.planRivalId) || rivals[0];
+      const grpRivals = getVisibleTeamsForGroup().filter(t => !t.isUserTeam);
+      const rivals = (state.planShowAllRivals || grpRivals.length === 0) ? TEAMS.filter(t => !t.isUserTeam) : grpRivals;
+      const rival = rivals.find(r => r.id === state.planRivalId) || TEAMS.find(t => t.id === state.planRivalId && !t.isUserTeam) || rivals[0] || pla;
       const stats5 = aggregateLineupStats(pla, state.plaLineup);
       const plaProf = evaluateCustomLineupChemistry(pla, state.plaLineup, 'all');
       const optSearch = searchOptimalLineups(pla, 'all', state.planStrategy, { lockedNames: state.planLocked, excludedNames: state.planExcluded, rivalTeam: rival });
@@ -2946,18 +3553,19 @@
         <div class="space-y-4 sm:space-y-6">
           <section class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div class="flex items-center gap-3">${crestImg('cb_pla', 'w-11 h-11 sm:w-12 sm:h-12')}<div><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 uppercase">Sala de Pizarra · CB Pla</span><h2 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Plan de Partido, Buscador Estratégico & Scouting</h2></div></div>
+              <div class="flex items-center gap-3">${crestImg(pla.id, 'w-11 h-11 sm:w-12 sm:h-12')}<div><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500 text-slate-950 uppercase">Sala de Pizarra · ${escapeHtml(pla.shortName)}</span><h2 class="text-base sm:text-lg font-extrabold text-white mt-0.5">Plan de Partido, Buscador Estratégico & Scouting</h2></div></div>
               <span class="text-[11px] font-mono text-slate-400">Rival activo: <strong class="text-amber-300">${escapeHtml(rival.shortName)}</strong></span>
             </div>
             <div class="flex items-center gap-2 overflow-x-auto md:flex-wrap no-scrollbar pb-1 -mx-1 px-1 snap-x">
-              ${rivals.map(r => `<button type="button" onclick="selectPlanRival('${r.id}')" class="snap-start shrink-0 pl-1.5 pr-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${r.id === rival.id ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md' : 'bg-slate-950 text-slate-300 border-slate-800'}">${crestImg(r.id, 'w-5 h-5')}<span class="whitespace-nowrap">${r.shortName}</span></button>`).join('')}
+              ${rivals.map(r => `<button type="button" onclick="selectPlanRival('${r.id}')" class="snap-start shrink-0 pl-1.5 pr-3 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 ${r.id === rival.id ? 'bg-amber-500 text-slate-950 border-amber-400 shadow-md' : 'bg-slate-950 text-slate-300 border-slate-800'}">${crestImg(r.id, 'w-5 h-5')}<span class="whitespace-nowrap">${escapeHtml(r.shortName)}</span></button>`).join('')}
+              ${resolveActiveGroupName() ? `<button type="button" onclick="togglePlanShowAllRivals()" class="snap-start shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold border border-slate-700 bg-slate-950 text-blue-300">${state.planShowAllRivals ? 'Solo mi grupo' : `+ Otros grupos (${TEAMS.length - 1})`}</button>` : ''}
             </div>
           </section>
 
           <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 border-b border-slate-800 pb-3">
               <div>
-                <h3 class="text-sm sm:text-base font-extrabold text-white">Quinteto CB Pla (${stats5.count}/5) & Optimizador Estratégico</h3>
+                <h3 class="text-sm sm:text-base font-extrabold text-white">Quinteto ${escapeHtml(pla.shortName)} (${stats5.count}/5) & Optimizador Estratégico</h3>
                 <p class="text-[11px] sm:text-xs text-slate-400">Calcula ataque y defensa real cruzando las 10 parejas posibles (suavizado bayesiano). Marca bajas o jugadores fijos.</p>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
@@ -2985,7 +3593,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
               <div class="p-3.5 rounded-xl bg-slate-950 border border-emerald-500/30 space-y-2">
-                <div class="flex items-center justify-between text-[11px]"><span class="font-extrabold uppercase text-emerald-400">Perfil Ofensivo CB Pla (10 parejas)</span><span class="font-mono text-slate-400">${plaProf.exact.dur > 0 ? `Exacto ${fmtNum(plaProf.exact.dur,0)}m (${fmtSigned(plaProf.exact.pm)})` : `${plaProf.activePairsCount}/10 parejas (${plaProf.totalPairMin}m)`}</span></div>
+                <div class="flex items-center justify-between text-[11px]"><span class="font-extrabold uppercase text-emerald-400">Perfil Ofensivo ${escapeHtml(pla.shortName)} (10 parejas)</span><span class="font-mono text-slate-400">${plaProf.exact.dur > 0 ? `Exacto ${fmtNum(plaProf.exact.dur,0)}m (${fmtSigned(plaProf.exact.pm)})` : `${plaProf.activePairsCount}/10 parejas (${plaProf.totalPairMin}m)`}</span></div>
                 <div class="grid grid-cols-5 gap-1.5 font-mono text-center tabular-nums">
                   <div class="p-2 rounded-lg bg-slate-900"><div class="text-[9px] font-sans text-slate-500">PF/10m</div><div class="text-sm font-black text-emerald-300">${fmtNum(plaProf.pf10,1)}</div></div>
                   <div class="p-2 rounded-lg bg-slate-900"><div class="text-[9px] font-sans text-slate-500">T2% Fav</div><div class="text-sm font-black text-emerald-300">${fmtPct(plaProf.offT2Pct)}</div></div>
@@ -2995,7 +3603,7 @@
                 </div>
               </div>
               <div class="p-3.5 rounded-xl bg-slate-950 border border-rose-500/30 space-y-2">
-                <div class="flex items-center justify-between text-[11px]"><span class="font-extrabold uppercase text-rose-300">Perfil Defensivo CB Pla (En contra)</span><span class="font-mono font-bold ${pmColor(plaProf.pm10)}">Neto: ${fmtSigned(plaProf.pm10, 1)}/10m · vs ${escapeHtml(rival.shortName)}: ${fmtSigned(duelVsRival.estNet10, 1)}/10m</span></div>
+                <div class="flex items-center justify-between text-[11px]"><span class="font-extrabold uppercase text-rose-300">Perfil Defensivo ${escapeHtml(pla.shortName)} (En contra)</span><span class="font-mono font-bold ${pmColor(plaProf.pm10)}">Neto: ${fmtSigned(plaProf.pm10, 1)}/10m · vs ${escapeHtml(rival.shortName)}: ${fmtSigned(duelVsRival.estNet10, 1)}/10m</span></div>
                 <div class="grid grid-cols-5 gap-1.5 font-mono text-center tabular-nums">
                   <div class="p-2 rounded-lg bg-slate-900"><div class="text-[9px] font-sans text-slate-500">PC/10m</div><div class="text-sm font-black text-rose-300">${fmtNum(plaProf.pc10,1)}</div></div>
                   <div class="p-2 rounded-lg bg-slate-900"><div class="text-[9px] font-sans text-slate-500">T2% Riv</div><div class="text-sm font-black text-rose-200">${fmtPct(plaProf.defT2Pct)}</div></div>
@@ -3116,7 +3724,7 @@
                     <div class="text-xs font-extrabold uppercase text-amber-300">Claves Tácticas, Faltas & Apuntes Staff</div>
                     <div class="space-y-1.5">${rival.keys.map(k => `<div class="text-xs text-slate-300 flex gap-1.5"><span class="text-blue-400">▸</span><span>${escapeHtml(k)}</span></div>`).join('')}</div>
                     ${foulRisks.length ? `<div class="text-xs text-rose-300 pt-1 border-t border-slate-800"><strong>Cargar faltas a:</strong> ${foulRisks.map(p => `${escapeHtml(p.name)} (${fmtNum(p.fcPg)} FC/p)`).join(', ')}</div>` : ''}
-                    ${rival.staffNote ? `<div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200"><strong>✎ Staff CB Pla:</strong> ${escapeHtml(rival.staffNote)}</div>` : ''}
+                    ${rival.staffNote ? `<div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200"><strong>✎ Staff:</strong> ${escapeHtml(rival.staffNote)}</div>` : ''}
                   </div>
                 </div>
               </div>
@@ -3127,7 +3735,7 @@
 
     // PESTAÑA 6: EXPLORADOR CON FILTRO SÚPER GRUPO A / RIVALES EXTERNOS / TODOS
     function renderExploradorResultsInner() {
-      const basePool = state.exScope === 'main' ? ALL_PLAYERS : (state.exScope === 'ext' ? EXT_TEAMS.flatMap(t => t.players) : ALL_PLAYERS_WITH_EXT);
+      const basePool = getVisibleTeamsForGroup().flatMap(t => t.players);
       let list = basePool.map(p => getPlayerView(p, state.exSplit));
       if (state.exPreset === 'TOP_COMP') list = list.filter(p => !p.isExternal && p.pmCompPg !== null && p.pmCompGames >= 2 && (p.minPg || 0) >= 12 && p.pmCompPg >= LEAGUE_DYN.elitePmCompPg);
       else if (state.exPreset === 'IMP_REAL') list = list.filter(p => !p.isExternal && p.impReal10Comp !== null && p.pmCompGames >= 2 && p.impReal10Comp >= LEAGUE_DYN.eliteImpReal);
@@ -3137,6 +3745,7 @@
       else if (state.exPreset === 'FOUL_RISK') list = list.filter(p => p.fcPg !== null && p.fcPg >= 2.8);
       else if (state.exPreset === 'DISCIPLINE') list = list.filter(p => p.fcPg !== null && p.minPg !== null && p.minPg >= 15 && p.fcPg <= 1.0);
       else if (state.exPreset === 'HOT_STREAK') list = list.filter(p => p.isHotStreak);
+      else if (state.exPreset === 'DOUBLED') list = list.filter(p => p.isDoubled);
       if (state.exTeam !== 'ALL') list = list.filter(p => p.teamId === state.exTeam);
       if (state.exMinPj > 0) list = list.filter(p => p.pj >= state.exMinPj);
       if (state.exMinMinPg > 0) list = list.filter(p => p.minPg !== null && p.minPg >= state.exMinMinPg);
@@ -3211,20 +3820,20 @@
     }
 
     function renderExplorador() {
-      const teamDropList = state.exScope === 'main' ? TEAMS : (state.exScope === 'ext' ? EXT_TEAMS : ALL_TEAMS);
+      const teamDropList = getVisibleTeamsForGroup();
       const exMaxPjSlider = Math.max(1, LEAGUE_DYN.maxJornada, LEAGUE_DYN.maxTeamPj);
       if (state.exMinPj > exMaxPjSlider) state.exMinPj = exMaxPjSlider;
       return `
         <div class="space-y-4 sm:space-y-5">
           <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-              <div><h2 class="text-sm sm:text-base font-extrabold text-white">Explorador & Ranking (${ALL_PLAYERS.length} SGA + ${ALL_PLAYERS_WITH_EXT.length - ALL_PLAYERS.length} Ext)</h2><p class="text-[11px] sm:text-xs text-slate-400">Alterna entre jugadores del <strong>Súper Grupo A</strong>, <strong>Rivales Externos</strong> o <strong>Todos</strong>.</p></div>
+              <div><h2 class="text-sm sm:text-base font-extrabold text-white">Explorador & Ranking (${ALL_PLAYERS.length}${EXT_TEAMS.length ? ` + ${ALL_PLAYERS_WITH_EXT.length - ALL_PLAYERS.length} Ext` : ''} fichas)</h2><p class="text-[11px] sm:text-xs text-slate-400">${EXT_TEAMS.length ? 'Alterna entre <strong>Liga Principal</strong>, <strong>Rivales Externos</strong> o <strong>Todos</strong>.' : `Todos los jugadores con actas en <strong>${escapeHtml(getLeagueCfg(state.activeLeagueId).name)}</strong> y filtro de doblados.`}</p></div>
               <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
-                <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                ${EXT_TEAMS.length ? `<div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
                   <button type="button" onclick="setExScope('main')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.exScope === 'main' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Súper Grupo A</button>
                   <button type="button" onclick="setExScope('ext')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.exScope === 'ext' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Externos (${EXT_TEAMS.length})</button>
                   <button type="button" onclick="setExScope('all')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.exScope === 'all' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Todos</button>
-                </div>
+                </div>` : ''}
                 <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
                   <button type="button" onclick="setExSplit('all')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.exSplit === 'all' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Global</button>
                   <button type="button" onclick="setExSplit('home')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${state.exSplit === 'home' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Casa</button>
@@ -3234,7 +3843,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 overflow-x-auto md:flex-wrap no-scrollbar pb-0.5">
-              ${[['ALL', 'Todos'], ['TOP_COMP', `Élite +/- (≥+${LEAGUE_DYN.elitePmCompPg.toFixed(1)}/p)`], ['IMP_REAL', '⭐ Imp. Real On/Off'], ['SNIPERS', 'Tiradores T3'], ['PAINT', 'Dominio T2'], ['HACK_FT', 'Objetivo TL'], ['FOUL_RISK', 'Faltas ≥2.8'], ['DISCIPLINE', 'Disciplina'], ['HOT_STREAK', '🔥 En Racha']].map(([id, lbl]) => `
+              ${[['ALL', 'Todos'], ['TOP_COMP', `Élite +/- (≥+${LEAGUE_DYN.elitePmCompPg.toFixed(1)}/p)`], ['IMP_REAL', '⭐ Imp. Real On/Off'], ['SNIPERS', 'Tiradores T3'], ['PAINT', 'Dominio T2'], ['HACK_FT', 'Objetivo TL'], ['FOUL_RISK', 'Faltas ≥2.8'], ['DISCIPLINE', 'Disciplina'], ['HOT_STREAK', '🔥 En Racha'], ['DOUBLED', '⇄ Doblados']].map(([id, lbl]) => `
                 <button type="button" onclick="setExPreset('${id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border ${state.exPreset === id ? 'bg-blue-500 text-slate-950 border-blue-400' : 'bg-slate-950 text-slate-300 border-slate-800'}">${lbl}</button>`).join('')}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -3343,7 +3952,8 @@
           </div>`;
       }
 
-      const custom = loadCustomState(), cfg = loadGhConfig(), dirty = isLocalDirty(), pv = state.impPreview;
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id), cfg = loadGhConfig(), dirty = isLocalDirty(lg.id), pv = state.impPreview, sm = getSyncMeta(lg.id);
       const overridesCount = Object.keys(custom.gameOverrides || {}).length;
       const selectedExtObj = EXT_TEAMS.find(e => e.id === state.impExtTeamId);
 
@@ -3355,21 +3965,129 @@
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${dirty ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-slate-950'} uppercase">Admin Desbloqueado</span>
-                  <h2 class="text-sm sm:text-base font-extrabold text-white">Sync GitHub & Seguridad (${cfg.owner}/${cfg.repo})</h2>
+                  <h2 class="text-sm sm:text-base font-extrabold text-white">Sync GitHub · ${escapeHtml(lg.shortName)} (${escapeHtml(lg.livePath)})</h2>
                 </div>
                 <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-                  ${dirty ? 'Tienes cambios locales sin publicar. Pulsa <strong>«Publicar para todos»</strong> para propagarlos.' : `Estado: <strong class="text-emerald-400">${syncMeta.message || 'Listo'}</strong>${custom.updatedAt ? ` · ${new Date(custom.updatedAt).toLocaleString('es-ES')}` : ''}`}
+                  ${dirty ? 'Tienes cambios locales sin publicar. Pulsa <strong>«Publicar para todos»</strong> para propagarlos.' : `Estado: <strong class="text-emerald-400">${sm.message || 'Listo'}</strong>${custom.updatedAt ? ` · ${new Date(custom.updatedAt).toLocaleString('es-ES')}` : ''}`}
                 </p>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" onclick="publishToGitHubAndRefresh()" class="px-3.5 py-2 rounded-xl ${dirty ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg' : 'bg-blue-500 hover:bg-blue-400 text-slate-950'} text-xs font-extrabold">☁ Publicar para todos</button>
                 <button type="button" onclick="triggerManualSync()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Sincronizar</button>
                 <button type="button" onclick="toggleGhPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold ${cfg.token ? 'text-emerald-300 border-emerald-500/35' : 'text-amber-300 border-amber-500/45'} border">⚙ ${cfg.token ? 'Token OK' : 'Token'}</button>
+                <button type="button" onclick="toggleGroupsPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-emerald-300 border border-emerald-500/35">🏆 Fases & Grupos</button>
+                <button type="button" onclick="toggleSeasonsPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-amber-300 border border-amber-500/35">📅 Temporadas</button>
                 <button type="button" onclick="toggleSecPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-blue-300 border border-blue-500/35">🔐 Seguridad & PIN</button>
                 <button type="button" onclick="lockAdminSession()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-xs font-bold text-rose-300 border border-rose-500/35">🔒 Bloquear</button>
               </div>
             </div>
 
+            ${state.groupsShowPanel ? (() => {
+              const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+              const qg = (state.grpAdminSearch || '').trim().toLowerCase();
+              const filteredTeams = TEAMS.filter(t => !qg || t.shortName.toLowerCase().includes(qg) || t.name.toLowerCase().includes(qg) || (t.phase1Group || '').toLowerCase().includes(qg) || (t.phase2Group || '').toLowerCase().includes(qg));
+              return `
+              <div class="p-4 rounded-xl bg-slate-950 border border-emerald-500/35 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                  <div>
+                    <div class="text-xs font-extrabold text-emerald-300 uppercase">🏆 Configuración de Fases & Grupos (${escapeHtml(lg.name)})</div>
+                    <div class="text-[11px] text-slate-400">Ajusta el número y nombre de grupos de cada fase (sirve para esta temporada y las futuras) y asigna cada club a su grupo. Al entrar, cada entrenador verá su grupo directamente.</div>
+                  </div>
+                  <div class="shrink-0">
+                    <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Fase activa al abrir liga</label>
+                    <select onchange="setDefaultLeaguePhase(this.value)" class="bg-slate-900 border border-emerald-500/45 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+                      <option value="1" ${pc.activePhase === '1' ? 'selected' : ''}>Fase 1</option>
+                      <option value="2" ${pc.activePhase === '2' ? 'selected' : ''}>Fase 2</option>
+                      <option value="all" ${pc.activePhase === 'all' ? 'selected' : ''}>Completa (F1 + F2)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+                  ${[
+                    { key: '1', field: 'phase1Groups', title: 'Grupos Fase 1', accent: 'text-blue-300', border: 'border-blue-500/30', list: pc.phase1Groups },
+                    { key: '2', field: 'phase2Groups', title: 'Grupos Fase 2', accent: 'text-amber-300', border: 'border-amber-500/30', list: pc.phase2Groups }
+                  ].map(ph => `
+                    <div class="p-3 rounded-xl bg-slate-900/90 border ${ph.border} space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold ${ph.accent}">${ph.title} (${ph.list.length})</span>
+                        <div class="flex items-center gap-1">
+                          <button type="button" onclick="removeLastPhaseGroup('${ph.key}')" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/30 text-slate-200 text-xs font-bold" title="Quitar último grupo">−</button>
+                          <button type="button" onclick="addPhaseGroup('${ph.key}')" class="px-2.5 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 hover:text-slate-950 text-emerald-300 text-xs font-extrabold">+ Añadir</button>
+                        </div>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        ${ph.list.map((gName, gIdx) => `
+                          <div class="flex items-center gap-1">
+                            <input type="text" value="${escapeHtml(gName)}" onchange="renamePhaseGroup('${ph.key}', ${gIdx}, this.value)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white focus:outline-none focus:border-amber-400" />
+                            ${ph.list.length > 1 ? `<button type="button" onclick="removePhaseGroupAt('${ph.key}', ${gIdx})" class="w-7 h-7 rounded-lg bg-slate-950 border border-slate-800 hover:bg-rose-500/25 text-slate-400 hover:text-rose-300 text-xs shrink-0" title="Eliminar grupo">✕</button>` : ''}
+                          </div>`).join('')}
+                      </div>
+                    </div>`).join('')}
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-white">Asignación de Equipos (${filteredTeams.length}/${TEAMS.length})</span>
+                    <input id="grp-admin-search" type="text" value="${escapeHtml(state.grpAdminSearch)}" oninput="onGrpAdminSearch(this.value)" placeholder="Filtrar equipo o grupo..." class="w-full sm:w-56 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white" />
+                  </div>
+                  <div class="max-h-72 overflow-y-auto rounded-xl border border-slate-800 divide-y divide-slate-800/70 bg-slate-900/60">
+                    ${filteredTeams.map(t => `
+                      <div class="p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                          ${crestImg(t.id, 'w-7 h-7')}
+                          <div class="min-w-0">
+                            <div class="font-bold text-white truncate">${escapeHtml(t.shortName)}</div>
+                            <div class="text-[10px] font-mono text-slate-500">${t.allPhaseGamesCount || 0} PJ totales</div>
+                          </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5 sm:w-80 shrink-0">
+                          <select onchange="setTeamPhaseGroup('${t.id}', 'p1', this.value)" class="bg-slate-950 border border-blue-500/35 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-blue-200">
+                            <option value="" ${!t.phase1Group ? 'selected' : ''}>F1: Sin grupo</option>
+                            ${pc.phase1Groups.map(g => `<option value="${escapeAttr(g)}" ${t.phase1Group === g ? 'selected' : ''}>F1: ${escapeHtml(g)}</option>`).join('')}
+                          </select>
+                          <select onchange="setTeamPhaseGroup('${t.id}', 'p2', this.value)" class="bg-slate-950 border border-amber-500/35 rounded-lg px-2 py-1.5 text-[11px] font-semibold text-amber-200">
+                            <option value="" ${!t.phase2Group ? 'selected' : ''}>F2: Sin grupo</option>
+                            ${pc.phase2Groups.map(g => `<option value="${escapeAttr(g)}" ${t.phase2Group === g ? 'selected' : ''}>F2: ${escapeHtml(g)}</option>`).join('')}
+                          </select>
+                        </div>
+                      </div>`).join('')}
+                  </div>
+                </div>
+                <p class="text-[10px] text-slate-500">Los cambios se aplican al instante. Pulsa <strong>«Publicar para todos»</strong> para sincronizar los grupos con todo el staff.</p>
+              </div>`;
+            })() : ''}
+            ${state.seasonsShowPanel ? `
+              <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/35 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
+                  <div>
+                    <div class="text-xs font-extrabold text-amber-300 uppercase">📅 Gestión de Temporadas & Archivo Histórico (${escapeHtml(lg.name)})</div>
+                    <div class="text-[11px] text-slate-400">Temporada activa: <strong class="text-white">${escapeHtml(custom.season || '2026-27')}</strong> · Al archivar se congela un histórico completo por jugador (visible en la ficha de cada jugador año tras año) y se abre la temporada siguiente limpia.</div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                  <div class="sm:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre de la nueva temporada al archivar</label>
+                    <input id="new-season-name" type="text" value="${escapeHtml(suggestNextSeason(custom.season || '2026-27'))}" placeholder="Ej: 2027-28" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white" />
+                  </div>
+                  <button type="button" onclick="archiveCurrentSeasonAndStartNext()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">📦 Archivar ${escapeHtml(custom.season || '2026-27')} y Abrir Nueva</button>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">Temporadas archivadas (${(custom.archivedSeasons || []).length})</div>
+                  ${(custom.archivedSeasons || []).length === 0 ? `<div class="text-xs text-slate-500 italic">Aún no hay temporadas archivadas en ${escapeHtml(lg.shortName)}.</div>` : `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${(custom.archivedSeasons || []).map(a => `
+                        <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2 text-xs">
+                          <div><strong class="text-amber-300 font-mono">📦 ${escapeHtml(a.season)}</strong> <span class="text-slate-400 text-[10px]">· ${(a.playerHistory || []).length} fichas · ${a.archivedAt ? new Date(a.archivedAt).toLocaleDateString('es-ES') : ''}</span></div>
+                          <div class="flex items-center gap-1">
+                            <button type="button" onclick="setActiveSeasonView('${escapeAttr(a.season)}')" class="px-2 py-1 rounded bg-blue-500/20 text-blue-300 text-[10px] font-bold">Consultar</button>
+                            <button type="button" onclick="deleteArchivedSeason('${escapeAttr(a.season)}')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">✕</button>
+                          </div>
+                        </div>`).join('')}
+                    </div>`}
+                </div>
+              </div>
+            ` : ''}
             ${state.secShowPanel ? `
               <div class="p-4 rounded-xl bg-slate-950 border border-blue-500/35 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
@@ -3413,7 +4131,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500 text-slate-950 uppercase">Carga Dual + Externos</span><h2 class="text-base sm:text-lg font-extrabold text-white">Cargar Partido FBIB (TIRS + JUGADES)</h2></div>
-                <p class="text-xs text-slate-400 mt-1">Detecta duelos directos del Súper Grupo A y reconoce automáticamente los <strong>${EXT_TEAMS.length} rivales externos precargados</strong> sin duplicar nombres.</p>
+                <p class="text-xs text-slate-400 mt-1">En <strong>${escapeHtml(lg.name)}</strong> detecta duelos directos entre los ${TEAMS.length} equipos de la liga${EXT_TEAMS.length ? ` y los ${EXT_TEAMS.length} rivales externos` : ''} (por jugadores o por nombre del club).</p>
               </div>
               <div class="flex items-center gap-2 flex-wrap">
                 <button type="button" onclick="exportCustomBackup()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700">⬇ Respaldo JSON</button>
@@ -3440,7 +4158,7 @@
                   <span class="text-xs font-bold uppercase text-slate-300">2. Modo de Carga</span>
                   <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px] font-bold">
                     <button type="button" onclick="setImpMode('single')" class="px-2.5 py-1 rounded-md ${state.impMode === 'single' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">1 Equipo + Rival Ext</button>
-                    <button type="button" onclick="setImpMode('dual')" class="px-2.5 py-1 rounded-md ${state.impMode === 'dual' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Duelo SGA (2)</button>
+                    <button type="button" onclick="setImpMode('dual')" class="px-2.5 py-1 rounded-md ${state.impMode === 'dual' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Duelo Liga (2)</button>
                   </div>
                 </div>
 
@@ -3450,7 +4168,7 @@
                     <div><label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Visitante (2.ª tabla · Fuera)</label><select onchange="setImpDualTeam('B', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdB ? 'selected' : ''}>${t.shortName} (${t.group})</option>`).join('')}</select></div>
                   </div>
                 ` : `
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Equipo del Súper Grupo A</label><select onchange="setImpSingleTeam(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdA ? 'selected' : ''}>${t.shortName} (${t.group} · ${t.pj} PJ)</option>`).join('')}</select></div>
+                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Equipo de ${escapeHtml(lg.shortName)}</label><select onchange="setImpSingleTeam(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdA ? 'selected' : ''}>${t.shortName} (${t.group} · ${t.pj} PJ)</option>`).join('')}</select></div>
                   <div class="grid grid-cols-2 gap-2">
                     <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Condición</label><select onchange="setImpSide(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white"><option value="A" ${state.impSide === 'A' ? 'selected' : ''}>Local (Casa)</option><option value="B" ${state.impSide === 'B' ? 'selected' : ''}>Visitante (Fuera)</option></select></div>
                     <div>
@@ -3468,9 +4186,16 @@
                   </div>
                 `}
 
-                <div class="grid grid-cols-2 gap-2">
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input type="text" value="${escapeHtml(state.impJ)}" oninput="setImpField('impJ', this.value)" placeholder="J10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white" /></div>
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label><input type="text" value="${escapeHtml(state.impDate)}" oninput="setImpField('impDate', this.value)" placeholder="22/11" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white" /></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
+                    <select onchange="setImpPhase(this.value)" class="w-full bg-slate-900 border border-amber-500/45 rounded-lg px-2 py-2 text-xs font-bold text-white">
+                      <option value="1" ${Number(state.impPhase) === 1 ? 'selected' : ''}>Fase 1</option>
+                      <option value="2" ${Number(state.impPhase) === 2 ? 'selected' : ''}>Fase 2</option>
+                    </select>
+                  </div>
+                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input type="text" value="${escapeHtml(state.impJ)}" oninput="setImpField('impJ', this.value)" placeholder="J10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
+                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label><input type="text" value="${escapeHtml(state.impDate)}" oninput="setImpField('impDate', this.value)" placeholder="22/11" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
                 </div>
                 <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
                   <div><div class="text-xs font-bold text-slate-200">Base Competitiva</div><div class="text-[10px] text-slate-500">Desactivar si es zona baja</div></div>
@@ -3539,7 +4264,7 @@
                         <div class="text-xs font-extrabold text-white truncate">${titleStr}</div>
                         <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono text-slate-400 mt-0.5">
                           ${kindBadge}
-                          <span>${escapeHtml(g.j)}${g.date ? ` · ${escapeHtml(g.date)}` : ''} · ${g.comp ? 'COMP' : 'BAJA'}${g.noMissFG ? ' · 100% FG' : ''}</span>
+                          <span>F${Number(g.phase) === 2 ? 2 : 1} · ${escapeHtml(g.j)}${g.date ? ` · ${escapeHtml(g.date)}` : ''} · ${g.comp ? 'COMP' : 'BAJA'}${g.noMissFG ? ' · 100% FG' : ''}</span>
                         </div>
                       </div>
                     </div>
@@ -3739,6 +4464,34 @@
             </div>
           </div>
 
+          ${(() => {
+            const crossList = getPlayerCrossLeagueEntries(p);
+            const histRows = getPlayerHistoricalSeasons(p);
+            if (!crossList.length && !histRows.length) return '';
+            return `
+            <div class="${sub === 'resumen' || sub === 'partidos' ? 'block' : 'hidden sm:block'} p-3.5 sm:p-4 rounded-xl bg-slate-950/90 border border-blue-500/35 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">📚 Histórico & Otras Ligas (Cruce Automático)</span>
+                <span class="text-[10px] font-mono text-slate-500">Identidad canónica</span>
+              </div>
+              ${crossList.length ? `
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-bold uppercase text-amber-300">⇄ Jugador doblado esta temporada en otra categoría:</div>
+                  ${crossList.map(c => `
+                    <button type="button" onclick="closePlayerModal(); jumpToLeagueTeam('${c.leagueId}', '${c.teamId}');" class="w-full p-2.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/35 text-left flex items-center justify-between gap-2 text-xs">
+                      <div class="flex items-center gap-2 min-w-0">${crestImg(c.teamId, 'w-7 h-7')}<div class="min-w-0"><div class="font-extrabold text-white truncate">${escapeHtml(c.leagueShort)} · ${escapeHtml(c.teamShort)}</div><div class="text-[10px] font-mono text-slate-300">${c.pj} PJ · ${fmtNum(c.minPg)}m/p · ${fmtNum(c.ptsPg)} pts/p · T2 ${fmtPct(c.t2Pct)} · T3 ${fmtPct(c.t3Pct)}</div></div></div>
+                      <span class="font-mono text-xs font-extrabold ${pmColor(c.pmTot)} shrink-0">${fmtSigned(c.pmTot)} →</span>
+                    </button>`).join('')}
+                </div>
+              ` : ''}
+              ${histRows.length ? `
+                <div class="space-y-1.5">
+                  <div class="text-[10px] font-bold uppercase text-slate-400">📦 Temporadas archivadas anteriores:</div>
+                  <div class="overflow-x-auto"><table class="w-full text-[11px] font-mono text-left"><thead class="text-[10px] text-slate-500 border-b border-slate-800"><tr><th class="py-1 px-2">Temp</th><th class="py-1 px-2">Liga / Club</th><th class="py-1 px-2 text-right">PJ</th><th class="py-1 px-2 text-right">Min/p</th><th class="py-1 px-2 text-right">Pts/p</th><th class="py-1 px-2 text-right">T2%</th><th class="py-1 px-2 text-right">T3%</th><th class="py-1 px-2 text-right">+/-</th></tr></thead><tbody class="divide-y divide-slate-800/60">${histRows.map(h => `<tr><td class="py-1.5 px-2 text-amber-300 font-bold">${escapeHtml(h.season)}</td><td class="py-1.5 px-2 font-sans text-slate-200">${escapeHtml(h.leagueShort)} · ${escapeHtml(h.teamShort)}</td><td class="py-1.5 px-2 text-right">${h.pj}</td><td class="py-1.5 px-2 text-right">${fmtNum(h.minPg)}</td><td class="py-1.5 px-2 text-right font-bold text-white">${fmtNum(h.ptsPg)}</td><td class="py-1.5 px-2 text-right text-emerald-300">${fmtPct(h.t2Pct)}</td><td class="py-1.5 px-2 text-right text-blue-300">${fmtPct(h.t3Pct)}</td><td class="py-1.5 px-2 text-right font-bold ${pmColor(h.pmTot)}">${fmtSigned(h.pmTot)}</td></tr>`).join('')}</tbody></table></div>
+                </div>
+              ` : ''}
+            </div>`;
+          })()}
           <div class="${sub === 'socios' ? 'block' : 'hidden sm:block'} p-3.5 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
             <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Mejores Socios en Pista (≥8m)</span>${!team.isExternal ? `<button type="button" onclick="openChemistryFor('${team.id}', ${p.idx})" class="text-[11px] font-bold text-blue-400 hover:underline">Abrir Laboratorio →</button>` : ''}</div>
             ${team.isExternal ? `<div class="text-xs text-slate-500">La matriz de socios por tramo está reservada a los 9 equipos del Súper Grupo A.</div>` : (topMates.length === 0 ? `<div class="text-xs text-slate-500">Sin suficientes minutos PBP compartidos.</div>` : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${topMates.map(m => `<button type="button" onclick="openPlayerModal('${team.id}','${escapeAttr(m.name)}')" class="w-full p-2.5 rounded-xl bg-slate-900 active:bg-slate-800 flex items-center justify-between text-xs"><div class="text-left min-w-0 pr-2"><div class="font-bold text-slate-100 truncate">${escapeHtml(m.name)}</div><div class="text-[10px] font-mono text-slate-400">${fmtNum(m.dur, 0)}m · PF/PC ${m.pf}-${m.pc} · T3 ${m.t3m}/${m.t3a}</div></div><div class="text-right font-mono shrink-0"><div class="font-extrabold ${pmColor(m.pm)}">${fmtSigned(m.pm)}</div><div class="text-[10px] text-slate-500">${fmtSigned(m.pm10, 1)}/10m</div></div></button>`).join('')}</div>`)}
@@ -3830,7 +4583,16 @@
                   <option value="F" ${g.loc === 'F' ? 'selected' : ''}>FUERA (Visitante)</option>
                 </select>
               </div>
-              <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input id="eg-j" type="text" value="${escapeHtml(g.j)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" /></div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
+                  <select id="eg-phase" class="w-full bg-slate-950 border border-amber-500/45 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+                    <option value="1" ${Number(g.phase) !== 2 ? 'selected' : ''}>Fase 1</option>
+                    <option value="2" ${Number(g.phase) === 2 ? 'selected' : ''}>Fase 2</option>
+                  </select>
+                </div>
+                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input id="eg-j" type="text" value="${escapeHtml(g.j)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" /></div>
+              </div>
               <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha (dd/mm)</label><input id="eg-date" type="text" value="${escapeHtml(g.date || '')}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" /></div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -3943,15 +4705,37 @@
     // =========================================================================
     function renderApp() {
       destroyCharts();
-      renderTabs();
+      const hdr = document.getElementById('app-header');
+      const bNav = document.getElementById('mobile-bottom-nav');
+      const foot = document.getElementById('app-footer');
       const root = document.getElementById('app-content');
-      if (state.activeTab === 'panorama') { root.innerHTML = renderPanorama(); initPanoramaCharts(); }
-      else if (state.activeTab === 'expediente') { root.innerHTML = renderExpediente(); }
-      else if (state.activeTab === 'splits') { root.innerHTML = renderSplits(); initSplitsCharts(); }
-      else if (state.activeTab === 'h2h') { root.innerHTML = renderH2H(); initH2HCharts(); }
-      else if (state.activeTab === 'plan') { root.innerHTML = renderPlan(); }
-      else if (state.activeTab === 'explorador') { root.innerHTML = renderExplorador(); }
-      else if (state.activeTab === 'carga') { root.innerHTML = renderCarga(); }
+
+      if (state.viewScreen === 'launcher') {
+        if (hdr) hdr.classList.add('hidden');
+        if (bNav) bNav.classList.add('hidden');
+        if (foot) foot.classList.add('hidden');
+        root.innerHTML = renderLauncher();
+        return;
+      }
+
+      if (hdr) hdr.classList.remove('hidden');
+      if (bNav) bNav.classList.remove('hidden');
+      if (foot) foot.classList.remove('hidden');
+      updateHeaderStatus();
+      renderTabs();
+
+      const archBanner = isViewingArchivedSeason()
+        ? `<div class="mb-4 p-3 rounded-2xl bg-amber-500/15 border border-amber-500/45 flex items-center justify-between gap-2 text-xs"><span class="text-amber-200 font-bold">📦 Consultando Temporada Archivada: <strong class="font-mono">${escapeHtml(state.activeSeasonView)}</strong> (modo histórico)</span><button type="button" onclick="setActiveSeasonView('active')" class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 font-extrabold shrink-0">Volver a temporada activa</button></div>`
+        : '';
+
+      const ctxBar = state.activeTab !== 'carga' ? renderPhaseGroupContextBar() : '';
+      if (state.activeTab === 'panorama') { root.innerHTML = archBanner + ctxBar + renderPanorama(); initPanoramaCharts(); }
+      else if (state.activeTab === 'expediente') { root.innerHTML = archBanner + ctxBar + renderExpediente(); }
+      else if (state.activeTab === 'splits') { root.innerHTML = archBanner + ctxBar + renderSplits(); initSplitsCharts(); }
+      else if (state.activeTab === 'h2h') { root.innerHTML = archBanner + ctxBar + renderH2H(); initH2HCharts(); }
+      else if (state.activeTab === 'plan') { root.innerHTML = archBanner + ctxBar + renderPlan(); }
+      else if (state.activeTab === 'explorador') { root.innerHTML = archBanner + ctxBar + renderExplorador(); }
+      else if (state.activeTab === 'carga') { root.innerHTML = archBanner + renderCarga(); }
     }
 
     // PIN Keypad handlers (Tab 7 & Modal + keyboard support)
@@ -3959,7 +4743,7 @@
       if (state.pinTabInput.length >= 4) return;
       state.pinTabInput += d; state.pinTabError = '';
       if (state.pinTabInput.length === 4) {
-        if (state.pinTabInput === loadCustomState().adminPin) {
+        if (state.pinTabInput === getGlobalAdminPin()) {
           setAdminUnlocked(true); state.pinTabInput = ''; state.pinTabError = '';
           updateHeaderStatus(); renderApp(); showToast('Acceso de administrador desbloqueado.');
           return;
@@ -3977,7 +4761,7 @@
       if (state.pinModalInput.length >= 4) return;
       state.pinModalInput += d; state.pinModalError = '';
       if (state.pinModalInput.length === 4) {
-        if (state.pinModalInput === loadCustomState().adminPin) {
+        if (state.pinModalInput === getGlobalAdminPin()) {
           const cb = state.pinModalCallback;
           setAdminUnlocked(true); window.closePinModal(); updateHeaderStatus(); renderApp();
           if (cb) cb();
@@ -4018,8 +4802,9 @@
     window.openExpediente = (teamId) => { state.expTeamId = teamId; state.expEditingTeamNote = false; state.activeTab = 'expediente'; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     window.openPlanVs = (rivalId) => { state.planRivalId = rivalId; state.activeTab = 'plan'; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     window.openH2HVs = (rivalId) => {
-      state.h2hHomeId = 'cb_pla'; state.h2hAwayId = rivalId;
-      state.h2hHomeLineup = getDefaultLineupForTeam(getTeamById('cb_pla'), 'closing');
+      const ut = getActiveUserTeam();
+      state.h2hHomeId = ut.id; state.h2hAwayId = rivalId;
+      state.h2hHomeLineup = getDefaultLineupForTeam(ut, 'closing');
       state.h2hAwayLineup = getDefaultLineupForTeam(getTeamById(rivalId), 'closing');
       state.activeTab = 'h2h'; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -4131,13 +4916,14 @@
       const custom = loadCustomState();
       const rival = (document.getElementById('eg-rival')?.value || '').trim();
       const loc = document.getElementById('eg-loc')?.value === 'F' ? 'F' : 'C';
+      const phase = Number(document.getElementById('eg-phase')?.value) === 2 ? 2 : 1;
       const j = (document.getElementById('eg-j')?.value || '').trim();
       const date = (document.getElementById('eg-date')?.value || '').trim();
       const comp = !!document.getElementById('eg-comp')?.checked;
       const noMissFG = !!document.getElementById('eg-nomissfg')?.checked;
       const noMissFT = !!document.getElementById('eg-nomissft')?.checked;
       const customNote = (document.getElementById('eg-note')?.value || '').trim();
-      custom.gameOverrides[ovKey] = { ...(rival ? { rival } : {}), loc, ...(j ? { j } : {}), date, comp, noMissFG, noMissFT, customNote };
+      custom.gameOverrides[ovKey] = { ...(rival ? { rival } : {}), loc, phase, ...(j ? { j } : {}), date, comp, noMissFG, noMissFT, customNote };
       saveCustomState(custom, true);
       rebuildData();
       if (state.gameModalCtx) state.gameModalCtx.editMode = false;
@@ -4168,9 +4954,11 @@
     };
     window.swapH2HTeams = () => { [state.h2hHomeId, state.h2hAwayId] = [state.h2hAwayId, state.h2hHomeId]; [state.h2hHomeLineup, state.h2hAwayLineup] = [state.h2hAwayLineup, state.h2hHomeLineup]; renderApp(); };
     window.quickH2HPla = (side) => {
-      const other = state.h2hHomeId === 'cb_pla' ? state.h2hAwayId : (state.h2hAwayId === 'cb_pla' ? state.h2hHomeId : 'scd_hispania');
-      if (side === 'home') { state.h2hHomeId = 'cb_pla'; state.h2hAwayId = other === 'cb_pla' ? 'scd_hispania' : other; }
-      else { state.h2hAwayId = 'cb_pla'; state.h2hHomeId = other === 'cb_pla' ? 'scd_hispania' : other; }
+      const ut = getActiveUserTeam();
+      const fallbackOpp = (TEAMS.find(t => t.id !== ut.id) || ALL_TEAMS[0]).id;
+      const other = state.h2hHomeId === ut.id ? state.h2hAwayId : (state.h2hAwayId === ut.id ? state.h2hHomeId : fallbackOpp);
+      if (side === 'home') { state.h2hHomeId = ut.id; state.h2hAwayId = other === ut.id ? fallbackOpp : other; }
+      else { state.h2hAwayId = ut.id; state.h2hHomeId = other === ut.id ? fallbackOpp : other; }
       state.h2hHomeLineup = getDefaultLineupForTeam(getTeamById(state.h2hHomeId), 'closing');
       state.h2hAwayLineup = getDefaultLineupForTeam(getTeamById(state.h2hAwayId), 'closing'); renderApp();
     };
@@ -4227,10 +5015,10 @@
       if (idx >= 0) state.plaLineup.splice(idx, 1); else { if (state.plaLineup.length >= 5) { showToast('Quinteto CB Pla completo (5/5).'); return; } state.plaLineup.push(name); } renderApp();
     };
     window.applyPlaPreset = (preset) => {
-      const pla = getTeamById('cb_pla');
+      const pla = getActiveUserTeam();
       if (preset === 'closing') state.plaLineup = getDefaultLineupForTeam(pla, 'closing');
       else if (preset === 'top5') state.plaLineup = getDefaultLineupForTeam(pla, 'top5');
-      else if (preset === 'defense') state.plaLineup = ['Adrià Alomar', 'David Morales', 'Sergio Bisquerra', 'Iván Martí', 'Jaume Bosch'].filter(n => pla.players.some(p => p.name === n));
+      else if (preset === 'defense') { const opt = searchOptimalLineups(pla, 'all', 'pc10_asc', { excludedNames: state.planExcluded }); state.plaLineup = opt.results.length ? [...opt.results[0].names] : getDefaultLineupForTeam(pla, 'top5'); }
       else if (preset === 'scoring') state.plaLineup = getDefaultLineupForTeam(pla, 'scoring');
       renderApp();
     };
@@ -4273,8 +5061,8 @@
     // Seguridad, GitHub Sync & Carga Dual + Rivales Externos
     window.toggleSecPanel = () => { state.secShowPanel = !state.secShowPanel; renderApp(); };
     window.toggleProtectEditsSetting = (checked) => {
-      const custom = loadCustomState(); custom.protectEditsWithPin = !!checked;
-      saveCustomState(custom, true); renderApp();
+      LEAGUES_CATALOG.forEach(lg => { const c = loadCustomState(lg.id); c.protectEditsWithPin = !!checked; saveCustomState(c, lg.id === state.activeLeagueId, lg.id); });
+      renderApp();
       showToast(checked ? 'Edición de partidos y apuntes protegida con PIN.' : 'Restricción de PIN eliminada para editar partidos y apuntes.');
     };
     window.saveNewAdminPin = () => {
@@ -4282,10 +5070,11 @@
       const n1 = (document.getElementById('pin-new')?.value || '').trim();
       const n2 = (document.getElementById('pin-new2')?.value || '').trim();
       const custom = loadCustomState();
-      if (cur !== custom.adminPin) { showToast('El PIN actual no coincide.'); return; }
+      if (cur !== getGlobalAdminPin()) { showToast('El PIN actual no coincide.'); return; }
       if (!/^\d{4}$/.test(n1)) { showToast('El nuevo PIN debe tener exactamente 4 dígitos numéricos.'); return; }
       if (n1 !== n2) { showToast('Los dos campos del nuevo PIN no coinciden.'); return; }
-      custom.adminPin = n1; saveCustomState(custom, true); state.secShowPanel = false; renderApp();
+      LEAGUES_CATALOG.forEach(lg => { const c = loadCustomState(lg.id); c.adminPin = n1; saveCustomState(c, lg.id === state.activeLeagueId, lg.id); });
+      state.secShowPanel = false; renderApp();
       showToast('PIN actualizado. Pulsa «Publicar para todos» para sincronizarlo.');
     };
 
@@ -4363,15 +5152,17 @@
       const tirs = parseFbibTirsJS(state.impRawText);
       if (tirs) {
         const detA = detectTeamInPool(tirs.teamA, TEAMS), detB = detectTeamInPool(tirs.teamB, TEAMS);
-        if (detA.teamId && detB.teamId && detA.score >= 3 && detB.score >= 3 && detA.teamId !== detB.teamId) {
-          state.impMode = 'dual'; state.impTeamIdA = detA.teamId; state.impTeamIdB = detB.teamId; state.impComp = true;
+        const hdrHits = detectTeamsByHeaderText(state.impRawText, TEAMS);
+        const idA = (detA.teamId && detA.score >= 2) ? detA.teamId : (hdrHits[0] || null);
+        const idB = (detB.teamId && detB.score >= 2 && detB.teamId !== idA) ? detB.teamId : (hdrHits.find(id => id !== idA) || null);
+        if (idA && idB && idA !== idB) {
+          state.impMode = 'dual'; state.impTeamIdA = idA; state.impTeamIdB = idB; state.impComp = true;
+        } else if (idA || idB) {
+          state.impMode = 'dual'; state.impComp = true;
+          state.impTeamIdA = idA || state.impTeamIdA;
+          state.impTeamIdB = (idB && idB !== state.impTeamIdA) ? idB : (TEAMS.find(t => t.id !== state.impTeamIdA) || TEAMS[0]).id;
         } else {
-          state.impMode = 'single';
-          if (detA.score >= detB.score && detA.teamId && detA.score >= 3) { state.impTeamIdA = detA.teamId; state.impSide = 'A'; }
-          else if (detB.teamId && detB.score >= 3) { state.impTeamIdA = detB.teamId; state.impSide = 'B'; }
-          const oppRows = state.impSide === 'A' ? tirs.teamB : tirs.teamA;
-          const detExt = detectTeamInPool(oppRows, EXT_TEAMS);
-          state.impExtTeamId = (detExt.teamId && detExt.score >= 2) ? detExt.teamId : 'NEW';
+          state.impMode = 'dual'; state.impComp = true;
         }
         if (tirs.dateShort) state.impDate = tirs.dateShort;
       }
@@ -4440,7 +5231,7 @@
         teamId: tid,
         game: {
           customId, batchId: pairBatchId || null,
-          j: (state.impJ || 'J+').trim(), loc: sideObj.loc, date: (state.impDate || '').trim(),
+          phase: Number(state.impPhase) === 2 ? 2 : 1, j: (state.impJ || 'J+').trim(), loc: sideObj.loc, date: (state.impDate || '').trim(),
           rival: rivalName, pf: sideObj.pf, pc: sideObj.pc, res: sideObj.pf > sideObj.pc ? 'W' : 'L',
           comp: storeStints ? state.impComp : true, q: sideObj.quarters, customNote: storeStints ? (state.impKey || '').trim() : '',
           hasPbp: sideObj.hasPbp, noMissFG: !!sideObj.noMissFG, noMissFT: !!sideObj.noMissFT, noMissOppFG: !!sideObj.noMissOppFG, noMissOppFT: !!sideObj.noMissOppFT,
@@ -4512,13 +5303,14 @@
     window.exportCustomBackup = async () => {
       const data = JSON.stringify(loadCustomState(), null, 2);
       const blob = new Blob([data], { type: 'application/json' });
-      const file = new File([blob], 'partidos.json', { type: 'application/json' });
+      const fn = getLeagueCfg(state.activeLeagueId).livePath;
+      const file = new File([blob], fn, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Respaldo CB Pla Scouting v3.3' }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: 'Respaldo Scouting Baleares v4.0' }); return; } catch (e) {}
       }
       const url = URL.createObjectURL(blob), a = document.createElement('a');
-      a.href = url; a.download = 'partidos.json'; a.click(); URL.revokeObjectURL(url);
-      showToast('Archivo partidos.json exportado.');
+      a.href = url; a.download = fn; a.click(); URL.revokeObjectURL(url);
+      showToast(`Archivo ${fn} exportado.`);
     };
     window.importCustomBackup = (input) => {
       const file = input.files && input.files[0]; if (!file) return;
@@ -4530,22 +5322,262 @@
       reader.readAsText(file, 'utf-8');
     };
 
+    // =========================================================================
+    // CONTROLADORES v4.0: LAUNCHER (LIGA -> CLUB), CRUCE DE LIGAS & TEMPORADAS
+    // =========================================================================
+    function suggestNextSeason(curSeason) {
+      const m = String(curSeason || '').match(/^(\d{4})-(\d{2})$/);
+      if (!m) return '2027-28';
+      const y1 = parseInt(m[1], 10) + 1;
+      return `${y1}-${String((y1 + 1) % 100).padStart(2, '0')}`;
+    }
+
+    window.openLauncher = (step = 'league') => {
+      state.viewScreen = 'launcher';
+      state.launcherStep = step;
+      state.launcherLeagueId = state.activeLeagueId;
+      state.launcherSearch = '';
+      state.launcherFilter = 'all';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.setLauncherStep = (step) => { state.launcherStep = step; state.launcherSearch = ''; state.launcherFilter = 'all'; renderApp(); };
+    window.selectLauncherLeague = (leagueId) => {
+      state.launcherLeagueId = leagueId;
+      state.launcherStep = 'team';
+      state.launcherSearch = '';
+      state.launcherFilter = 'all';
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.setLauncherFilter = (f) => { state.launcherFilter = f; renderApp(); };
+    window.onLauncherSearch = (v) => {
+      state.launcherSearch = v;
+      renderApp();
+      const inp = document.getElementById('launcher-search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+    };
+    window.enterAppWithSelection = (leagueId, teamId, targetTab = 'panorama') => {
+      const pc = normalizePhaseConfig(loadCustomState(leagueId).phaseConfig, leagueId);
+      state.activeLeagueId = leagueId;
+      state.activeTeamId = teamId;
+      state.activeSeasonView = 'active';
+      state.activePhase = pc.activePhase || '1';
+      state.activeGroupFilter = 'MY_GROUP';
+      state.viewScreen = 'app';
+      state.activeTab = targetTab;
+      state.exScope = 'main';
+      state.exTeam = 'ALL';
+      state.planLocked = [];
+      state.planExcluded = [];
+      state.planShowAllRivals = false;
+      state.expShowAllLeague = false;
+      saveLastSession(leagueId, teamId);
+      rebuildData();
+      const ut = getActiveUserTeam();
+      const grpOthers = getVisibleTeamsForGroup().filter(t => t.id !== ut.id);
+      const firstOther = (grpOthers[0] || TEAMS.find(t => t.id !== ut.id) || ALL_TEAMS[0]).id;
+      state.expTeamId = ut.id;
+      state.h2hHomeId = ut.id;
+      state.h2hAwayId = firstOther;
+      state.h2hHomeLineup = getDefaultLineupForTeam(ut, 'closing');
+      state.h2hAwayLineup = getDefaultLineupForTeam(getTeamById(firstOther), 'closing');
+      state.planRivalId = firstOther;
+      state.plaLineup = getDefaultLineupForTeam(ut, 'closing');
+      state.impMode = 'dual';
+      state.impPhase = state.activePhase === '2' ? 2 : 1;
+      state.impTeamIdA = ut.id;
+      state.impTeamIdB = firstOther;
+      state.impPreview = null;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.setActivePhase = (ph) => {
+      state.activePhase = ['1', '2', 'all'].includes(String(ph)) ? String(ph) : '1';
+      state.activeGroupFilter = 'MY_GROUP';
+      state.impPhase = state.activePhase === '2' ? 2 : 1;
+      rebuildData();
+      const grpRivals = getVisibleTeamsForGroup().filter(t => !t.isUserTeam);
+      if (grpRivals.length && !grpRivals.some(r => r.id === state.planRivalId)) state.planRivalId = grpRivals[0].id;
+      renderApp();
+    };
+    window.setActiveGroupFilter = (gf) => {
+      state.activeGroupFilter = gf || 'MY_GROUP';
+      state.exTeam = 'ALL';
+      const grpRivals = getVisibleTeamsForGroup().filter(t => !t.isUserTeam);
+      if (grpRivals.length && !grpRivals.some(r => r.id === state.planRivalId)) state.planRivalId = grpRivals[0].id;
+      renderApp();
+    };
+    window.toggleExpShowAllLeague = () => { state.expShowAllLeague = !state.expShowAllLeague; renderApp(); };
+    window.togglePlanShowAllRivals = () => { state.planShowAllRivals = !state.planShowAllRivals; renderApp(); };
+    window.setImpPhase = (v) => { state.impPhase = Number(v) === 2 ? 2 : 1; };
+
+    // Controladores del Gestor Dinámico de Fases & Grupos (Pestaña 7 Admin)
+    window.toggleGroupsPanel = () => { state.groupsShowPanel = !state.groupsShowPanel; renderApp(); };
+    window.onGrpAdminSearch = (v) => {
+      state.grpAdminSearch = v;
+      renderApp();
+      const inp = document.getElementById('grp-admin-search');
+      if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+    };
+    window.setDefaultLeaguePhase = (ph) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      custom.phaseConfig = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      custom.phaseConfig.activePhase = ['1', '2', 'all'].includes(String(ph)) ? String(ph) : '1';
+      state.activePhase = custom.phaseConfig.activePhase;
+      state.impPhase = state.activePhase === '2' ? 2 : 1;
+      saveCustomState(custom, true, lg.id);
+      rebuildData(); renderApp();
+      showToast(`Fase activa por defecto de ${lg.shortName}: ${ph === 'all' ? 'Completa (F1+F2)' : 'Fase ' + ph}`);
+    };
+    window.addPhaseGroup = (phaseKey) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      const arr = phaseKey === '2' ? pc.phase2Groups : pc.phase1Groups;
+      const n = arr.length + 1;
+      const newName = phaseKey === '2'
+        ? (lg.id === 'balear' ? `Nivel ${n} Balear` : `Grupo ${String.fromCharCode(64 + Math.min(26, n))}`)
+        : `Grupo ${n}`;
+      arr.push(newName);
+      custom.phaseConfig = pc;
+      saveCustomState(custom, true, lg.id);
+      rebuildData(); renderApp();
+      showToast(`Grupo añadido a Fase ${phaseKey}: ${newName}`);
+    };
+    window.removeLastPhaseGroup = (phaseKey) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      const arr = phaseKey === '2' ? pc.phase2Groups : pc.phase1Groups;
+      if (arr.length <= 1) { showToast('Debe quedar al menos 1 grupo en la fase.'); return; }
+      window.removePhaseGroupAt(phaseKey, arr.length - 1);
+    };
+    window.removePhaseGroupAt = (phaseKey, idx) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      const arr = phaseKey === '2' ? pc.phase2Groups : pc.phase1Groups;
+      if (arr.length <= 1 || idx < 0 || idx >= arr.length) return;
+      const removed = arr.splice(idx, 1)[0];
+      const field = phaseKey === '2' ? 'p2' : 'p1';
+      Object.keys(pc.teamGroups).forEach(tid => {
+        if (pc.teamGroups[tid] && pc.teamGroups[tid][field] === removed) pc.teamGroups[tid][field] = '';
+      });
+      custom.phaseConfig = pc;
+      saveCustomState(custom, true, lg.id);
+      rebuildData(); renderApp();
+      showToast(`Grupo "${removed}" eliminado de Fase ${phaseKey}.`);
+    };
+    window.renamePhaseGroup = (phaseKey, idx, newVal) => {
+      const clean = String(newVal || '').trim();
+      if (!clean) { renderApp(); return; }
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      const arr = phaseKey === '2' ? pc.phase2Groups : pc.phase1Groups;
+      if (idx < 0 || idx >= arr.length) return;
+      const oldName = arr[idx];
+      if (oldName === clean) return;
+      arr[idx] = clean;
+      const field = phaseKey === '2' ? 'p2' : 'p1';
+      // Actualizar también los equipos que heredaban el nombre antiguo desde datos_base.js
+      TEAMS.forEach(t => {
+        const curG = phaseKey === '2' ? t.phase2Group : t.phase1Group;
+        if (curG === oldName) {
+          if (!pc.teamGroups[t.id]) pc.teamGroups[t.id] = {};
+          pc.teamGroups[t.id][field] = clean;
+        }
+      });
+      custom.phaseConfig = pc;
+      saveCustomState(custom, true, lg.id);
+      rebuildData(); renderApp();
+      showToast(`Grupo renombrado: "${oldName}" → "${clean}"`);
+    };
+    window.setTeamPhaseGroup = (teamId, field, grpVal) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const pc = normalizePhaseConfig(custom.phaseConfig, lg.id);
+      if (!pc.teamGroups[teamId]) pc.teamGroups[teamId] = {};
+      pc.teamGroups[teamId][field] = grpVal || '';
+      custom.phaseConfig = pc;
+      saveCustomState(custom, true, lg.id);
+      rebuildData(); renderApp();
+    };
+    window.jumpToLeagueTeam = (leagueId, teamId) => {
+      if (leagueId === state.activeLeagueId) {
+        window.openExpediente(teamId);
+        return;
+      }
+      window.enterAppWithSelection(leagueId, teamId, 'expediente');
+      showToast(`Cambiado a ${getLeagueCfg(leagueId).shortName} · ${getTeamById(teamId).shortName}`);
+    };
+    window.setActiveSeasonView = (sv) => {
+      state.activeSeasonView = sv || 'active';
+      rebuildData();
+      renderApp();
+    };
+    window.toggleSeasonsPanel = () => { state.seasonsShowPanel = !state.seasonsShowPanel; renderApp(); };
+    window.archiveCurrentSeasonAndStartNext = () => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const nextName = (document.getElementById('new-season-name')?.value || '').trim();
+      if (!nextName) { showToast('Escribe un nombre para la nueva temporada (ej: 2027-28).'); return; }
+      const custom = loadCustomState(lg.id);
+      const curSeason = custom.season || '2026-27';
+      if (curSeason === nextName) { showToast('El nombre de la nueva temporada debe ser distinto al actual.'); return; }
+      const playerHistory = ALL_TEAMS.flatMap(t => t.players.filter(p => p.pj > 0).map(p => ({
+        name: p.name, aliases: p.aliases || [], teamId: t.id, teamShort: t.shortName, clubId: t.clubId,
+        pj: p.pj, minPg: p.minPg, ptsPg: p.ptsPg, t2Pct: p.t2Pct, t3Pct: p.t3Pct, tlPct: p.tlPct, efg: p.efg, pmTot: p.pmTot
+      })));
+      const snapshot = {
+        season: curSeason, archivedAt: new Date().toISOString(),
+        teamsRaw: deepClone(LIVE_TEAMS_RAW), extTeamsRaw: deepClone(LIVE_EXT_RAW),
+        phaseConfig: deepClone(normalizePhaseConfig(custom.phaseConfig, lg.id)),
+        gameOverrides: deepClone(custom.gameOverrides || {}),
+        customNotes: deepClone(custom.customNotes || { teams: {}, players: {} }),
+        playerHistory
+      };
+      custom.archivedSeasons = (custom.archivedSeasons || []).filter(a => a.season !== curSeason);
+      custom.archivedSeasons.unshift(snapshot);
+      custom.season = nextName;
+      custom.addedGames = [];
+      custom.gameOverrides = {};
+      saveCustomState(custom, true, lg.id);
+      state.activeSeasonView = 'active';
+      state.seasonsShowPanel = false;
+      rebuildData();
+      renderApp();
+      showToast(`Temporada ${curSeason} archivada (${playerHistory.length} fichas). Iniciada ${nextName}. Pulsa «Publicar para todos».`);
+    };
+    window.deleteArchivedSeason = (seasonName) => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      custom.archivedSeasons = (custom.archivedSeasons || []).filter(a => a.season !== seasonName);
+      if (state.activeSeasonView === seasonName) state.activeSeasonView = 'active';
+      saveCustomState(custom, true, lg.id);
+      rebuildData();
+      renderApp();
+      showToast(`Archivo ${seasonName} eliminado.`);
+    };
+
     document.addEventListener('DOMContentLoaded', async () => {
-      if (typeof TEAM_LOGOS === 'undefined' || typeof BASE_TEAMS_RAW === 'undefined' || typeof BASE_EXT_TEAMS_RAW === 'undefined') {
+      if (typeof LEAGUES_CATALOG === 'undefined' || typeof CLUB_REGISTRY === 'undefined' || typeof BASE_TEAMS_RAW === 'undefined' || typeof BASE_BALEAR_TEAMS_RAW === 'undefined') {
         const root = document.getElementById('app-content');
         if (root) {
           root.innerHTML = `<div class="max-w-lg mx-auto mt-10 p-6 rounded-2xl bg-slate-900 border border-rose-500/50 text-center space-y-2">
             <div class="text-2xl">⚠️</div>
-            <h2 class="text-base font-extrabold text-rose-300">No se encontró datos_base.js</h2>
-            <p class="text-xs text-slate-300">Asegúrate de tener el archivo <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">datos_base.js</code> en la misma carpeta (o raíz del repositorio GitHub) que <code class="px-1.5 py-0.5 rounded bg-slate-800 text-blue-300">index.html</code> y recarga la página.</p>
+            <h2 class="text-base font-extrabold text-rose-300">Falta actualizar datos_base.js (v4.0)</h2>
+            <p class="text-xs text-slate-300">Asegúrate de haber subido el nuevo <code class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">datos_base.js</code> y la carpeta <code class="px-1.5 py-0.5 rounded bg-slate-800 text-blue-300">logos/</code> junto a <code class="px-1.5 py-0.5 rounded bg-slate-800 text-blue-300">index.html</code> y recarga.</p>
           </div>`;
         }
         return;
       }
       rebuildData();
       renderApp();
-      const res = await syncFromCloud(false);
-      if (res.ok && res.applied) renderApp();
+      const [r1, r2] = await Promise.all([syncFromCloud(false, 'insular'), syncFromCloud(false, 'balear')]);
+      if ((r1 && r1.applied) || (r2 && r2.applied)) renderApp();
     });
   </script>
 </body>

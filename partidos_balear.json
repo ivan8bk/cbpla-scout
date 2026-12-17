@@ -1,0 +1,31 @@
+{
+  "version": 3,
+  "leagueId": "balear",
+  "season": "2026-27",
+  "updatedAt": null,
+  "adminPin": "2026",
+  "protectEditsWithPin": true,
+  "phaseConfig": {
+    "activePhase": "1",
+    "phase1Groups": [
+      "Grupo 1",
+      "Grupo 2",
+      "Grupo 3",
+      "Grupo 4"
+    ],
+    "phase2Groups": [
+      "Primera Balear",
+      "Segunda Balear"
+    ],
+    "teamGroups": {}
+  },
+  "addedGames": [],
+  "addedPlayers": [],
+  "addedExternalTeams": [],
+  "gameOverrides": {},
+  "customNotes": {
+    "teams": {},
+    "players": {}
+  },
+  "archivedSeasons": []
+}
