@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Súper Grupo A · Scouting Táctico v3.2 (CB Pla)</title>
+  <title>Súper Grupo A · Scouting Táctico v3.3 (CB Pla)</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
@@ -38,6 +38,8 @@
     input[type="range"] { accent-color: #3b82f6; height: 28px; touch-action: pan-y; cursor: pointer; }
     @keyframes slideUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .sheet-enter { animation: slideUp 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+    .metric-tip-trigger { text-decoration: underline dotted rgba(148, 163, 184, 0.55); text-underline-offset: 3px; cursor: help; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .metric-tip-box { cursor: help; -webkit-touch-callout: none; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-200 min-h-screen flex flex-col">
@@ -50,13 +52,13 @@
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
                 SÚPER GRUPO A <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING TÁCTICO</span>
-                <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v3.2</span>
+                <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v3.3</span>
               </h1>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">CB PLA · STAFF</span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-400 truncate">
               <span class="sm:hidden" id="mobile-header-subtitle">CB Pla · Lliga Insular 2026</span>
-              <span class="hidden sm:inline">Scouting Vivo · Sinergias Ataque/Defensa · Estrategia 5v5 (10 Parejas) · Rachas EWMA · PIN Admin</span>
+              <span class="hidden sm:inline">Scouting Vivo · +/- ON/OFF & Imp. Real · Etiquetas Dinámicas · Glosario >1s · Estrategia 5v5</span>
             </p>
           </div>
         </div>
@@ -80,7 +82,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ventaja</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Alerta</span>
       </div>
-      <div class="font-mono text-[11px] text-slate-500">v3.2 Pro · Modular (datos_base.js) · Sinergias Ataque/Defensa · Estrategia 5v5 · Rachas EWMA · Registro Único</div>
+      <div class="font-mono text-[11px] text-slate-500">v3.3 Pro · +/- ON/OFF & Imp. Real · Etiquetas y Sliders Dinámicos · Tooltips >1s · Estrategia 5v5</div>
     </div>
   </footer>
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 safe-bottom"></nav>
@@ -101,6 +103,14 @@
       <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
       <span id="toast-msg"></span>
     </div>
+  </div>
+  <div id="metric-tooltip-pop" class="fixed z-[70] hidden max-w-xs w-[295px] bg-slate-900/98 backdrop-blur-xl border border-blue-500/55 rounded-2xl shadow-2xl p-3.5 text-left pointer-events-auto" role="tooltip">
+    <div class="flex items-start justify-between gap-2 mb-1">
+      <div id="metric-tip-title" class="text-xs font-extrabold text-amber-300 leading-snug"></div>
+      <button type="button" onclick="hideMetricTooltip()" class="w-5 h-5 rounded-md bg-slate-800 text-slate-400 hover:text-white text-[11px] flex items-center justify-center shrink-0">✕</button>
+    </div>
+    <p id="metric-tip-desc" class="text-[11px] text-slate-200 leading-relaxed"></p>
+    <div id="metric-tip-extra" class="mt-2 pt-1.5 border-t border-slate-800 text-[10px] font-mono text-blue-300 leading-snug"></div>
   </div>
   <script src="./datos_base.js"></script>
   <script>
@@ -141,6 +151,7 @@
     let ALL_TEAMS = [];
     let ALL_PLAYERS = [];
     let ALL_PLAYERS_WITH_EXT = [];
+    let LEAGUE_DYN = { maxJornada: 9, maxTeamPj: 8, elitePmCompPg: 7.5, vulnPmCompPg: -1.5, eliteImpReal: 2.5 };
     let syncMeta = { status: 'local', updatedAt: null, message: '' };
 
     function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
@@ -311,7 +322,7 @@
         const payload = loadCustomState();
         payload.updatedAt = new Date().toISOString();
         const body = {
-          message: `Sync scouting v3.2 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
+          message: `Sync scouting v3.3 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
           content: utf8ToBase64(JSON.stringify(payload, null, 2)),
           branch: cfg.branch
         };
@@ -344,8 +355,27 @@
       if (pts === null || t2a === null || t3a === null || tla === null) return null;
       const d = 2 * (t2a + t3a + 0.44 * tla); return d === 0 ? null : (pts / d) * 100;
     }
+    function parseJornadaNum(jStr) {
+      const m = String(jStr || '').match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+    function getTeamMaxJornada(team) {
+      if (!team || !team.games) return 1;
+      return Math.max(team.pj || 1, ...team.games.map(g => parseJornadaNum(g.j)));
+    }
+    function calcPercentile(sortedAsc, p) {
+      if (!sortedAsc.length) return null;
+      const idx = Math.min(sortedAsc.length - 1, Math.max(0, Math.floor((sortedAsc.length - 1) * p)));
+      return sortedAsc[idx];
+    }
     function emptySplitAcc() {
-      return { pj: 0, pjc: 0, min: 0, pts: 0, fc: 0, tlm: 0, tla: 0, t2m: 0, t2a: 0, t3m: 0, t3a: 0, fgPts: 0, fgTla: 0, fgGames: 0, noMissFgGames: 0, pmTot: 0, pmComp: 0, pmGames: 0, pmCompGames: 0, negGames: 0, negCompGames: 0 };
+      return {
+        pj: 0, pjc: 0, min: 0, pts: 0, fc: 0, tlm: 0, tla: 0, t2m: 0, t2a: 0, t3m: 0, t3a: 0,
+        fgPts: 0, fgTla: 0, fgGames: 0, noMissFgGames: 0,
+        pmTot: 0, pmComp: 0, pmGames: 0, pmCompGames: 0, negGames: 0, negCompGames: 0,
+        onMin: 0, offMin: 0, offPm: 0, vse: 0, wOnMin: 0, wOnPm: 0, wOffMin: 0, wOffPm: 0,
+        onMinComp: 0, offMinComp: 0, offPmComp: 0, vseComp: 0, wOnMinComp: 0, wOnPmComp: 0, wOffMinComp: 0, wOffPmComp: 0
+      };
     }
     function finalizeSplit(acc) {
       const minPg = acc.pj > 0 ? acc.min / acc.pj : null;
@@ -358,13 +388,35 @@
       const ts = calcTS(acc.fgPts, acc.t2a, acc.t3a, acc.fgTla);
       const pmTotVal = acc.pmGames > 0 ? acc.pmTot : null;
       const pmCompVal = acc.pmCompGames > 0 ? acc.pmComp : null;
-      const pm30 = acc.min > 0 && pmTotVal !== null ? (pmTotVal / acc.min) * 30 : null;
+      const pmTotPg = acc.pmGames > 0 ? acc.pmTot / acc.pmGames : null;
+      const pmCompPg = acc.pmCompGames > 0 ? acc.pmComp / acc.pmCompGames : null;
+      const pm30 = acc.onMin > 0 && pmTotVal !== null ? (pmTotVal / acc.onMin) * 30 : null;
+
+      const calcImpactSet = (onM, onP, offM, offP, wOnM, wOnP, wOffM, wOffP, vseRaw, nGames) => {
+        if (nGames <= 0) return { onMin: 0, offMin: 0, offPm: null, onPm10: null, offPm10: null, netOnOff10: null, vse: null, impReal10: null };
+        const onPm10 = onM > 0 ? (onP / onM) * 10 : null;
+        const offPm10 = offM > 0 ? (offP / offM) * 10 : null;
+        const netOnOff10 = (onPm10 !== null && offPm10 !== null) ? (onPm10 - offPm10) : null;
+        const wOn10 = wOnM > 0 ? (wOnP / wOnM) * 10 : null;
+        const wOff10 = wOffM > 0 ? (wOffP / wOffM) * 10 : null;
+        const wNet10 = (wOn10 !== null && wOff10 !== null) ? (wOn10 - wOff10) : null;
+        const effN = (wOnM + wOffM) > 0 ? (wOnM * wOffM) / (wOnM + wOffM) : 0;
+        const impReal10 = wNet10 !== null ? (wNet10 * effN) / (effN + 20) : null;
+        return { onMin: onM, offMin: offM, offPm: offP, onPm10, offPm10, netOnOff10, vse: vseRaw, impReal10 };
+      };
+      const impAll = calcImpactSet(acc.onMin, acc.pmTot, acc.offMin, acc.offPm, acc.wOnMin, acc.wOnPm, acc.wOffMin, acc.wOffPm, acc.vse, acc.pmGames);
+      const impComp = calcImpactSet(acc.onMinComp, acc.pmComp, acc.offMinComp, acc.offPmComp, acc.wOnMinComp, acc.wOnPmComp, acc.wOffMinComp, acc.wOffPmComp, acc.vseComp, acc.pmCompGames);
+
       return {
         pj: acc.pj, pjc: acc.pjc, min: acc.min, pts: acc.pts, fc: acc.fc,
         tlm: acc.tlm, tla: acc.tla, t2m: acc.t2m, t2a: acc.t2a, t3m: acc.t3m, t3a: acc.t3a,
         fgGames: acc.fgGames, noMissFgGames: acc.noMissFgGames,
-        pmTot: pmTotVal, pmComp: pmCompVal, minPg, ptsPg, fcPg, tlPct, t2Pct, t3Pct, efg, ts, pm30,
-        negGames: acc.negGames, negCompGames: acc.negCompGames, pmGames: acc.pmGames, pmCompGames: acc.pmCompGames
+        pmTot: pmTotVal, pmComp: pmCompVal, pmTotPg, pmCompPg, minPg, ptsPg, fcPg, tlPct, t2Pct, t3Pct, efg, ts, pm30,
+        negGames: acc.negGames, negCompGames: acc.negCompGames, pmGames: acc.pmGames, pmCompGames: acc.pmCompGames,
+        onMin: impAll.onMin, offMin: impAll.offMin, offPm: impAll.offPm, onPm10: impAll.onPm10, offPm10: impAll.offPm10,
+        netOnOff10: impAll.netOnOff10, vse: impAll.vse, impReal10: impAll.impReal10,
+        onMinComp: impComp.onMin, offMinComp: impComp.offMin, offPmComp: impComp.offPm, onPm10Comp: impComp.onPm10, offPm10Comp: impComp.offPm10,
+        netOnOff10Comp: impComp.netOnOff10, vseComp: impComp.vse, impReal10Comp: impComp.impReal10
       };
     }
 
@@ -420,19 +472,36 @@
       };
     }
 
-    function computePlayerBadges(p) {
+    function computePlayerBadges(p, teamPj = 7, teamPjComp = 5, dyn = LEAGUE_DYN) {
       const b = [];
       const m3 = p.momentum ? p.momentum.t3 : null;
       const m2 = p.momentum ? p.momentum.t2 : null;
+      const minCompReq = Math.max(2, Math.ceil(teamPjComp * 0.45));
+      const minInvictoReq = Math.max(4, Math.ceil(teamPj * 0.55));
+      const minT3A = Math.max(8, Math.round(p.pj * 1.4));
+      const minT3FlotA = Math.max(10, Math.round(p.pj * 1.6));
+      const minT2A = Math.max(14, Math.round(p.pj * 2.4));
+      const minTLA = Math.max(10, Math.round(p.pj * 1.6));
+
       if (p.isExternal) b.push({ label: 'Rival Externo', tone: 'amber' });
-      if (p.pmComp !== null && !p.isExternal && p.pmComp >= 25) b.push({ label: 'Élite +/- Comp', tone: 'emerald' });
-      else if (p.pmComp !== null && !p.isExternal && p.pmComp <= -10) b.push({ label: 'Foco Vulnerable', tone: 'rose' });
-      if (p.pmGames >= 4 && p.negGames === 0 && p.pmTot > 0) b.push({ label: `Invicto +/- (${p.pmGames}/${p.pmGames})`, tone: 'emerald' });
+      if (!p.isExternal && p.pmCompGames >= minCompReq && (p.minPg || 0) >= 12) {
+        if (p.pmCompPg !== null && p.pmCompPg >= dyn.elitePmCompPg) {
+          b.push({ label: `Élite +/- (${fmtSigned(p.pmCompPg, 1)}/p)`, tone: 'emerald' });
+        } else if (p.pmCompPg !== null && p.pmCompPg <= dyn.vulnPmCompPg) {
+          b.push({ label: 'Foco Vulnerable', tone: 'rose' });
+        }
+        if (p.impReal10Comp !== null && p.impReal10Comp >= dyn.eliteImpReal) {
+          b.push({ label: '⭐ Imp. Real On/Off', tone: 'emerald' });
+        }
+      }
+      if (p.pmGames >= minInvictoReq && p.negGames === 0 && p.pmTot > 0) {
+        b.push({ label: `Invicto +/- (${p.pmGames}/${p.pmGames})`, tone: 'emerald' });
+      }
 
       let t3HotTagged = false;
-      if (p.t3Pct !== null && p.t3a >= 10 && p.t3Pct >= 33) {
+      if (p.t3Pct !== null && p.t3a >= minT3A && p.t3Pct >= 33) {
         b.push({ label: 'Amenaza T3', tone: 'blue' });
-      } else if (p.t3Pct !== null && p.t3a >= 12 && p.t3Pct < 20) {
+      } else if (p.t3Pct !== null && p.t3a >= minT3FlotA && p.t3Pct < 20) {
         if (m3 && (m3.status === 'hot' || (m3.ewmaPct !== null && m3.ewmaPct >= 25))) {
           b.push({ label: '🔥 En racha T3 (No flotar)', tone: 'rose' });
           t3HotTagged = true;
@@ -441,13 +510,13 @@
         }
       }
       if (!t3HotTagged && m3 && m3.status === 'hot') b.push({ label: '🔥 Racha T3', tone: 'rose' });
-      else if (m3 && m3.status === 'cold' && p.t3a >= 10) b.push({ label: '❄️ Frío T3', tone: 'blue' });
+      else if (m3 && m3.status === 'cold' && p.t3a >= minT3A) b.push({ label: '❄️ Frío T3', tone: 'blue' });
 
-      if (p.t2Pct !== null && p.t2a >= 20 && p.t2Pct >= 55) b.push({ label: 'Dominio T2', tone: 'emerald' });
+      if (p.t2Pct !== null && p.t2a >= minT2A && p.t2Pct >= 55) b.push({ label: 'Dominio T2', tone: 'emerald' });
       if (m2 && m2.status === 'hot') b.push({ label: '🔥 Racha T2', tone: 'emerald' });
-      if (p.tlPct !== null && p.tla >= 15 && p.tlPct <= 50) b.push({ label: 'Objetivo TL', tone: 'rose' });
-      if (p.fcPg !== null && p.fcPg >= 2.8) b.push({ label: 'Riesgo Faltas', tone: 'rose' });
-      else if (p.fcPg !== null && p.minPg !== null && p.minPg >= 15 && p.fcPg <= 1.0) b.push({ label: 'Disciplina Élite', tone: 'blue' });
+      if (p.tlPct !== null && p.tla >= minTLA && p.tlPct <= 50) b.push({ label: 'Objetivo TL', tone: 'rose' });
+      if (p.fcPg !== null && p.pj >= Math.max(2, Math.ceil(teamPj * 0.35)) && p.fcPg >= 2.8) b.push({ label: 'Riesgo Faltas', tone: 'rose' });
+      else if (p.fcPg !== null && p.minPg !== null && p.pj >= Math.max(3, Math.ceil(teamPj * 0.45)) && p.minPg >= 15 && p.fcPg <= 1.0) b.push({ label: 'Disciplina Élite', tone: 'blue' });
       if (p.home && p.away && p.home.pj >= 2 && p.away.pj >= 2 && p.home.ptsPg !== null && p.away.ptsPg !== null) {
         const diffHA = p.home.ptsPg - p.away.ptsPg;
         if (diffHA >= 5) b.push({ label: 'Más fuerte en Casa', tone: 'blue' });
@@ -612,6 +681,9 @@
         if (Array.isArray(g.q) && g.q.length >= 4) {
           for (let qi = 0; qi < 4; qi++) { qAcc[qi].pf += g.q[qi][0]; qAcc[qi].pc += g.q[qi][1]; qAcc[qi].n++; }
         }
+        const gBoxMinSum = (g.box || []).reduce((s, b) => s + (b[1] || 0), 0);
+        const gDur = gBoxMinSum >= 180 ? Math.round(gBoxMinSum / 5) : 40;
+        const gWeight = 1 / (1 + Math.pow(Math.abs(dif) / 15, 2));
         (g.box || []).forEach(b => {
           const [pi, min, pts, tlm, tla, t2m, t2a, t3m, t3a, fc, pm] = b;
           if (!g.noMissFT) { shooting.tlm += tlm; shooting.tla += tla; bucket.tlm += tlm; bucket.tla += tla; }
@@ -622,9 +694,11 @@
             bucket.fgPts += pts; bucket.fgTla += (g.noMissFT ? 0 : tla);
           }
           if (pi < 0 || pi >= pAll.length) return;
+          const offM = Math.max(0, gDur - min);
+          const offP = (pm !== null && pm !== undefined) ? (dif - pm) : null;
           pGameLogs[pi].push({
             gameIdx: gIdx, j: g.j, loc: g.loc, date: g.date, rival: g.rival, pf: g.pf, pc: g.pc, res: g.res, comp: g.comp,
-            noMissFG: !!g.noMissFG, min, pts, tlm, tla, t2m, t2a, t3m, t3a, fc, pm
+            noMissFG: !!g.noMissFG, noMissFT: !!g.noMissFT, min, offMin: offM, pts, tlm, tla, t2m, t2a, t3m, t3a, fc, pm, offPm: offP
           });
           [pAll[pi], g.loc === 'C' ? pHome[pi] : pAway[pi]].forEach(acc => {
             acc.pj++; if (g.comp) acc.pjc++;
@@ -633,8 +707,15 @@
             if (!g.noMissFG) { acc.t2m += t2m; acc.t2a += t2a; acc.t3m += t3m; acc.t3a += t3a; acc.fgPts += pts; acc.fgTla += (g.noMissFT ? 0 : tla); acc.fgGames++; }
             else acc.noMissFgGames++;
             if (pm !== null && pm !== undefined) {
+              const vseG = pm - min * (dif / gDur);
               acc.pmTot += pm; acc.pmGames++; if (pm < 0) acc.negGames++;
-              if (g.comp) { acc.pmComp += pm; acc.pmCompGames++; if (pm < 0) acc.negCompGames++; }
+              acc.onMin += min; acc.offMin += offM; acc.offPm += offP; acc.vse += vseG;
+              acc.wOnMin += gWeight * min; acc.wOnPm += gWeight * pm; acc.wOffMin += gWeight * offM; acc.wOffPm += gWeight * offP;
+              if (g.comp) {
+                acc.pmComp += pm; acc.pmCompGames++; if (pm < 0) acc.negCompGames++;
+                acc.onMinComp += min; acc.offMinComp += offM; acc.offPmComp += offP; acc.vseComp += vseG;
+                acc.wOnMinComp += gWeight * min; acc.wOnPmComp += gWeight * pm; acc.wOffMinComp += gWeight * offM; acc.wOffPmComp += gWeight * offP;
+              }
             }
           });
         });
@@ -743,6 +824,35 @@
       TEAMS = LIVE_TEAMS_RAW.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides));
       EXT_TEAMS = LIVE_EXT_RAW.map(raw => buildTeamFromRaw(raw, custom.customNotes, custom.gameOverrides));
       ALL_TEAMS = [...TEAMS, ...EXT_TEAMS];
+
+      const maxJ = Math.max(9, ...ALL_TEAMS.map(t => getTeamMaxJornada(t)));
+      const maxPj = Math.max(7, ...ALL_TEAMS.map(t => t.pj || 0));
+      const qualPmPg = [], qualImpReal = [];
+      TEAMS.forEach(t => {
+        const minReq = Math.max(2, Math.ceil(t.pjComp * 0.45));
+        t.players.forEach(p => {
+          if (p.pmCompGames >= minReq && (p.minPg || 0) >= 12) {
+            if (p.pmCompPg !== null) qualPmPg.push(p.pmCompPg);
+            if (p.impReal10Comp !== null) qualImpReal.push(p.impReal10Comp);
+          }
+        });
+      });
+      qualPmPg.sort((a, b) => a - b);
+      qualImpReal.sort((a, b) => a - b);
+      LEAGUE_DYN = {
+        maxJornada: maxJ,
+        maxTeamPj: maxPj,
+        elitePmCompPg: Math.max(6.5, calcPercentile(qualPmPg, 0.85) ?? 7.5),
+        vulnPmCompPg: Math.min(-1.5, calcPercentile(qualPmPg, 0.15) ?? -1.5),
+        eliteImpReal: Math.max(2.5, calcPercentile(qualImpReal, 0.85) ?? 2.5)
+      };
+
+      ALL_TEAMS.forEach(t => {
+        t.players.forEach(p => {
+          p.badges = computePlayerBadges(p, t.pj, t.pjComp, LEAGUE_DYN);
+        });
+      });
+
       ALL_PLAYERS = TEAMS.flatMap(t => t.players);
       ALL_PLAYERS_WITH_EXT = ALL_TEAMS.flatMap(t => t.players);
       updateHeaderStatus();
@@ -1316,7 +1426,7 @@
       pinTabInput: '', pinTabError: '',
       pinModalOpen: false, pinModalInput: '', pinModalError: '', pinModalTitle: '', pinModalCallback: null,
       // Pestaña 2 (con sliders fluidos en plantilla y Química Pro)
-      expTeamId: 'cb_pla', expSplit: 'all', expPmMode: 'comp', expSortBy: 'pmComp', expSortDir: 'desc',
+      expTeamId: 'cb_pla', expSplit: 'all', expPmMode: 'comp', expImpactView: 'pm', expRosterLevel: 'general', expSortBy: 'pmComp', expSortDir: 'desc',
       expMinPj: 1, expMinMinPg: 0, expMinPtsPg: 0, expShowFilters: false,
       expMobileSection: 'all', expEditingTeamNote: false,
       chemPlayerByTeam: {}, chemSample: 'all', chemLevel: 'general', chemSide: 'off', chemMetric: 'pm', chemMinDur: 10, simLineupByTeam: {},
@@ -1460,6 +1570,107 @@
       });
     }
 
+    // =========================================================================
+    // GLOSARIO Y TOOLTIPS INTELIGENTES (>1s RATÓN O PULSACIÓN LARGA MÓVIL)
+    // =========================================================================
+    const METRIC_GLOSSARY = {
+      dur: { title: 'Min — Minutos Juntos', desc: 'Minutos reales totales en los que el jugador analizado y este compañero han coincidido simultáneamente en pista.', extra: 'Extraído del acta jugada a jugada (PBP).' },
+      pm: { title: '+/- — Más / Menos Juntos', desc: 'Diferencia total de puntos del equipo (PF − PC) durante los minutos que ambos comparten pista.', extra: 'Ej: +14 significa que el equipo anotó 14 puntos más que el rival con ambos en cancha.' },
+      pm10: { title: '+/-/10m y Δ — Ritmo Neto y Delta sin él', desc: 'Diferencia de puntos proyectada por cada 10 minutos juntos. El Δ (Delta) compara ese ritmo frente a los minutos del jugador analizado SIN este compañero.', extra: 'Δ positivo alto = este socio potencia de verdad al jugador analizado.' },
+      pf: { title: 'PF (/10m) — Puntos a Favor', desc: 'Puntos totales anotados por el equipo mientras ambos están en pista, y su ritmo equivalente por cada 10 minutos.', extra: 'Detecta las parejas con mayor producción ofensiva colectiva.' },
+      pc: { title: 'PC (/10m) — Puntos Encajados', desc: 'Puntos totales recibidos del rival con ambos en pista, y su ritmo cada 10 minutos (cuanto más bajo, mejor defensa).', extra: 'Ideal para encontrar las mejores duplas defensivas.' },
+      deltaPc10: { title: 'Δ PC — Mejora Defensiva', desc: 'Diferencia en puntos encajados por 10 min con este socio frente a sin él. Un valor NEGATIVO (en verde) indica que encajáis menos puntos con él.', extra: 'Ej: -2.4 = el rival anota 2.4 pts menos por cada 10 min cuando ambos coinciden.' },
+      tfc: { title: 'FC Eq — Faltas del Equipo', desc: 'Faltas personales cometidas por todo el equipo mientras ambos coinciden en pista (total y cada 10 min).', extra: 'Controla qué parejas meten al equipo antes en bonus.' },
+      oppFc: { title: 'FC Prov — Faltas Provocadas al Rival', desc: 'Faltas cometidas por el equipo rival mientras ambos jugadores están en pista (total y cada 10 min).', extra: 'Refleja agresividad atacando el aro y capacidad para forzar bonus.' },
+      pts: { title: 'Pts (/10m) — Puntos del Jugador Analizado', desc: 'Puntos anotados individualmente por el jugador seleccionado (total y cada 10 min) mientras comparte pista con este compañero.', extra: 'Mide con qué socio anota más fácil el jugador analizado.' },
+      tl: { title: 'TL — Tiros Libres del Jugador Analizado', desc: 'Tiros libres anotados / intentados y porcentaje del jugador analizado estando con este socio.', extra: 'Mide con quién consigue más viajes a la línea de personal.' },
+      t2: { title: 'T2 — Tiros de 2 del Jugador Analizado', desc: 'Tiros de 2 puntos anotados / intentados y porcentaje individual del jugador analizado junto a este compañero.', extra: 'Útil para medir sinergias interior-exterior o bloqueos directos.' },
+      t3: { title: 'T3 — Triples del Jugador Analizado', desc: 'Triples anotados / intentados y porcentaje del jugador analizado mientras coincide con este socio.', extra: 'Detecta qué compañero le genera mejores tiros liberados desde 6.75 m.' },
+      eff: { title: 'eFG% y TS% — Eficiencia de Tiro', desc: 'eFG% ajusta el % de campo dando 1.5× valor a los triples. TS% (True Shooting) mide eficiencia global incluyendo tiros de 2, triples y tiros libres.', extra: 'eFG = (T2M + 1.5·T3M)/FGA · TS = Pts / (2·(FGA + 0.44·TLA)).' },
+      pfc: { title: 'FC — Faltas del Jugador Analizado', desc: 'Faltas personales cometidas por el jugador seleccionado durante los minutos que coincide con este compañero (total y cada 10 min).', extra: 'Detecta si alguna pareja deja más expuesto en defensa al jugador.' },
+      oppTl: { title: 'TL Riv — Tiros Libres del Rival', desc: 'Tiros libres anotados / intentados por el rival y lanzamientos concedidos por 10 min con ambos en pista.', extra: 'Mide disciplina defensiva sin regalar tiros gratis.' },
+      oppT2: { title: 'T2 Riv (/10) — Tiros de 2 Permitidos', desc: 'Tiros de 2 anotados / intentados por el rival y aciertos encajados cada 10 minutos mientras ambos defienden.', extra: 'Termómetro directo de la protección de la pintura y el aro.' },
+      oppT3: { title: 'T3 Riv — Triples Permitidos al Rival', desc: 'Triples anotados / intentados por el rival y % exterior concedido mientras ambos están en pista.', extra: 'Mide la eficacia cerrando el perímetro y punteando tiros de 3.' },
+      oppT3m10: { title: 'T3R /10m — Ritmo de Triples Encajados', desc: 'Promedio de triples que mete el rival (e intentos abajo) cada 10 minutos con ambos en pista.', extra: 'Cuanto más bajo, menos castigo exterior sufre la pareja.' },
+      oppEff: { title: 'eFG% / TS% Rival — Eficiencia Permitida', desc: 'Eficiencia de tiro efectiva (eFG%) y global (TS%) que consigue el rival mientras ambos defienden juntos.', extra: 'Resume en un solo número la calidad real de la defensa de tiro.' },
+      onPm: { title: 'ON (+/- y /10m) — En Pista', desc: 'Diferencial de puntos del equipo únicamente durante los minutos en los que el jugador HA ESTADO en pista.', extra: 'Se muestra el total acumulado y el ritmo normalizado cada 10 minutos.' },
+      offPm: { title: 'OFF (+/- y /10m) — En el Banquillo', desc: 'Diferencial de puntos del equipo durante los minutos en los que el jugador NO ha estado en pista (dentro de los partidos que disputó).', extra: 'Permite ver si el equipo sufre o se mantiene cuando descansa.' },
+      netOnOff: { title: 'Net On/Off (/10m) — Pista vs Banquillo', desc: 'Resta el ritmo del equipo con el jugador en pista menos el ritmo cuando está en el banquillo (ON/10m − OFF/10m).', extra: 'Corrige el sesgo de equipo ganador: >0 significa que el equipo rinde mejor contigo dentro.' },
+      vse: { title: 'VSE — Valor Sobre Equipo', desc: 'Puntos generados por encima o por debajo del ritmo medio del propio equipo en cada partido concreto. Suma exactamente 0.0 en cada encuentro.', extra: 'Fórmula: ∑(pm − min · Dif/Dur). Neutraliza palizas (+35) frente a partidos apretados.' },
+      impReal: { title: 'Imp. Real /10m — Impacto Ajustado (Estilo RAPM)', desc: 'On/Off ponderado por la dificultad/igualdad de cada partido (un choque a ±5 pts pesa 7× más que una paliza de +35) y estabilizado por muestra bayesiana.', extra: 'Evita que 10 min en un partido roto superen a un titular que sostiene los partidos difíciles.' },
+      t3Vivo: { title: 'T3 Vivo (EWMA λ=0.75)', desc: 'Porcentaje de triple ponderado por volumen reciente: el último partido pesa 1.00, el anterior 0.75, el 3.º 0.56, etc.', extra: 'Detecta tiradores en racha (🔥) o fríos (❄️) antes que el acumulado de temporada.' }
+    };
+
+    let _tipTimer = null, _tipTouchStart = null, _tipOpenedByTouch = false;
+    function showMetricTooltip(key, targetEl) {
+      const info = METRIC_GLOSSARY[key];
+      const pop = document.getElementById('metric-tooltip-pop');
+      if (!info || !pop || !targetEl) return;
+      document.getElementById('metric-tip-title').textContent = info.title;
+      document.getElementById('metric-tip-desc').textContent = info.desc;
+      document.getElementById('metric-tip-extra').textContent = info.extra || '';
+      pop.classList.remove('hidden');
+      const rect = targetEl.getBoundingClientRect();
+      const pw = pop.offsetWidth || 295, ph = pop.offsetHeight || 120;
+      let left = rect.left + (rect.width / 2) - (pw / 2);
+      left = Math.max(10, Math.min(window.innerWidth - pw - 10, left));
+      let top = rect.top - ph - 10;
+      if (top < 12) top = Math.min(window.innerHeight - ph - 12, rect.bottom + 10);
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+    window.hideMetricTooltip = () => {
+      if (_tipTimer) { clearTimeout(_tipTimer); _tipTimer = null; }
+      const pop = document.getElementById('metric-tooltip-pop');
+      if (pop) pop.classList.add('hidden');
+    };
+
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-metric-tip]') : null;
+      if (!el) return;
+      if (_tipTimer) clearTimeout(_tipTimer);
+      const key = el.getAttribute('data-metric-tip');
+      _tipTimer = setTimeout(() => { showMetricTooltip(key, el); }, 1000);
+    });
+    document.addEventListener('mouseout', (e) => {
+      const el = e.target && e.target.closest ? e.target.closest('[data-metric-tip]') : null;
+      if (!el) return;
+      const rel = e.relatedTarget;
+      if (rel && (el.contains(rel) || (rel.closest && rel.closest('#metric-tooltip-pop')))) return;
+      window.hideMetricTooltip();
+    });
+    document.addEventListener('touchstart', (e) => {
+      const pop = document.getElementById('metric-tooltip-pop');
+      if (pop && !pop.classList.contains('hidden') && !e.target.closest('#metric-tooltip-pop')) {
+        window.hideMetricTooltip();
+      }
+      const el = e.target && e.target.closest ? e.target.closest('[data-metric-tip]') : null;
+      if (!el) return;
+      const t = e.touches[0];
+      _tipTouchStart = { x: t.clientX, y: t.clientY };
+      _tipOpenedByTouch = false;
+      if (_tipTimer) clearTimeout(_tipTimer);
+      const key = el.getAttribute('data-metric-tip');
+      _tipTimer = setTimeout(() => {
+        _tipOpenedByTouch = true;
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+        showMetricTooltip(key, el);
+      }, 1000);
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!_tipTimer || !_tipTouchStart) return;
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - _tipTouchStart.x, t.clientY - _tipTouchStart.y) > 10) {
+        clearTimeout(_tipTimer); _tipTimer = null;
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (_tipTimer) { clearTimeout(_tipTimer); _tipTimer = null; }
+      if (_tipOpenedByTouch) { e.preventDefault(); _tipOpenedByTouch = false; }
+    });
+    document.addEventListener('touchcancel', () => { if (_tipTimer) { clearTimeout(_tipTimer); _tipTimer = null; } });
+    window.addEventListener('scroll', () => { window.hideMetricTooltip(); }, true);
+
     // NAVEGACIÓN
     function renderTabs() {
       const customCnt = groupCustomGames(loadCustomState().addedGames).length, dirty = isLocalDirty(), unlocked = isAdminUnlocked();
@@ -1557,7 +1768,7 @@
         <div class="space-y-4 sm:space-y-6">
           <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v3.2</span></div>
+              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v3.3</span></div>
               <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-400">${TEAMS.length}/9</span><span class="text-[11px] text-slate-400">+ ${EXT_TEAMS.length} ext</span></div>
               <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500">${totalGames} PJ · ${ALL_PLAYERS.length} fichas SGA</p>
             </div>
@@ -1675,21 +1886,32 @@
     // PESTAÑA 2: EXPEDIENTE + PLANTILLA CON SLIDERS + QUÍMICA PRO + ACTAS/EDITOR
     // =========================================================================
     function renderExpRosterZoneInner(team) {
-      const split = state.expSplit, isComp = state.expPmMode === 'comp';
+      const split = state.expSplit, isComp = state.expPmMode === 'comp', isAdv = state.expRosterLevel === 'advanced';
       let viewPlayers = team.players.map(p => getPlayerView(p, split));
       if (state.expMinPj > 0) viewPlayers = viewPlayers.filter(p => p.pj >= state.expMinPj);
       if (state.expMinMinPg > 0) viewPlayers = viewPlayers.filter(p => p.minPg !== null && p.minPg >= state.expMinMinPg);
       if (state.expMinPtsPg > 0) viewPlayers = viewPlayers.filter(p => p.ptsPg !== null && p.ptsPg >= state.expMinPtsPg);
       const playersSorted = sortPlayerList(viewPlayers, state.expSortBy, state.expSortDir);
 
-      const thSort = (key, label, align = 'right') => {
+      const thSort = (key, label, align = 'right', tipKey = null) => {
         const active = state.expSortBy === key, arrow = active ? (state.expSortDir === 'desc' ? ' ↓' : ' ↑') : '';
-        return `<th class="py-3 px-2.5 text-${align} whitespace-nowrap ${key === 'name' ? 'sticky-col-head' : ''}"><button type="button" onclick="setExpSort('${key}')" class="uppercase font-semibold hover:text-blue-400 ${active ? 'text-blue-400' : 'text-slate-400'}">${label}${arrow}</button></th>`;
+        const tipA = tipKey ? `data-metric-tip="${tipKey}"` : '';
+        return `<th class="py-3 px-2.5 text-${align} whitespace-nowrap ${key === 'name' ? 'sticky-col-head' : ''}"><button type="button" ${tipA} onclick="setExpSort('${key}')" class="uppercase font-semibold hover:text-blue-400 ${tipKey ? 'metric-tip-trigger' : ''} ${active ? 'text-blue-400' : 'text-slate-400'}">${label}${arrow}</button></th>`;
       };
 
+      const kOnPm = isComp ? 'pmComp' : 'pmTot';
+      const kOnMin = isComp ? 'onMinComp' : 'onMin';
+      const kOn10 = isComp ? 'onPm10Comp' : 'onPm10';
+      const kOffPm = isComp ? 'offPmComp' : 'offPm';
+      const kOffMin = isComp ? 'offMinComp' : 'offMin';
+      const kOff10 = isComp ? 'offPm10Comp' : 'offPm10';
+      const kNet = isComp ? 'netOnOff10Comp' : 'netOnOff10';
+      const kVse = isComp ? 'vseComp' : 'vse';
+      const kImp = isComp ? 'impReal10Comp' : 'impReal10';
+
       return `
-        <div class="px-4 sm:px-5 py-2 bg-slate-950/50 border-b border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <span>Mostrando <strong class="text-white">${playersSorted.length}</strong> de ${team.players.length} jugadores</span>
+        <div class="px-4 sm:px-5 py-2 bg-slate-950/50 border-b border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-[11px] text-slate-400">
+          <span>Mostrando <strong class="text-white">${playersSorted.length}</strong> de ${team.players.length} jugadores · <strong class="${isAdv ? 'text-amber-300' : 'text-blue-300'}">${isAdv ? `Avanzadas ON/OFF (${isComp ? 'Comp' : 'Total'})` : 'General'}</strong>${isAdv ? ' · <span class="text-slate-500">Mantén >1s sobre cualquier estadística para ver su definición</span>' : ''}</span>
           ${(state.expMinPj > 1 || state.expMinMinPg > 0 || state.expMinPtsPg > 0) ? `<button type="button" onclick="resetExpRosterFilters()" class="text-blue-400 font-bold hover:underline">Limpiar filtros</button>` : ''}
         </div>
         <div class="${state.expMobileMode === 'cards' ? 'block md:hidden' : 'hidden'} divide-y divide-slate-800/80">
@@ -1697,32 +1919,80 @@
             <button type="button" onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="w-full p-3.5 text-left active:bg-slate-800/80 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${p.num}</span><span class="text-sm font-extrabold text-white truncate">${p.name}</span>${p.staffNote ? '<span class="text-[10px] text-amber-300">✎</span>' : ''}</div>
+                  <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${p.num}</span><span class="text-sm font-extrabold text-white truncate">${escapeHtml(p.name)}</span>${p.staffNote ? '<span class="text-[10px] text-amber-300">✎</span>' : ''}</div>
                   <div class="text-[11px] font-mono text-slate-400 mt-0.5">${p.pj} PJ · ${fmtNum(p.minPg)}m/p · FC ${fmtNum(p.fcPg)}/p</div>
                   ${p.badges.length ? `<div class="flex flex-wrap gap-1 mt-1">${p.badges.slice(0, 2).map(b => `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono border ${badgeClass(b.tone)}">${b.label}</span>`).join('')}</div>` : ''}
                 </div>
                 <div class="flex items-center gap-3 font-mono shrink-0">
-                  <div class="text-right"><div class="text-base font-black text-white">${fmtNum(p.ptsPg)}</div><div class="text-[9px] text-slate-500 uppercase">Pts/p</div></div>
-                  <div class="text-right"><div class="text-base font-black ${pmColor(isComp ? p.pmComp : p.pmTot)}">${fmtSigned(isComp ? p.pmComp : p.pmTot)}</div><div class="text-[9px] text-slate-500 uppercase">${isComp ? 'Comp' : 'Tot'}</div></div>
+                  <div class="text-right"><div class="text-base font-black ${isAdv ? pmColor(p[kImp]) : 'text-white'}">${isAdv ? fmtSigned(p[kImp], 1) : fmtNum(p.ptsPg)}</div><div class="text-[9px] text-slate-500 uppercase">${isAdv ? 'Imp.Real' : 'Pts/p'}</div></div>
+                  <div class="text-right"><div class="text-base font-black ${pmColor(isAdv ? p[kNet] : p[kOnPm])}">${isAdv ? fmtSigned(p[kNet], 1) : fmtSigned(p[kOnPm])}</div><div class="text-[9px] text-slate-500 uppercase">${isAdv ? 'Net/10' : (isComp ? 'Comp' : 'Tot')}</div></div>
                 </div>
               </div>
-              <div class="grid grid-cols-4 gap-1.5 font-mono text-center text-[10px] tabular-nums">
-                <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 'tlm' ? 'border-amber-500/60' : 'border-slate-800'}"><div class="text-slate-500">TL</div><div class="font-bold ${p.tlPct !== null && p.tlPct <= 50 && p.tla >= 8 ? 'text-rose-400' : 'text-slate-200'}">${p.tlm}/${p.tla} ${p.tlPct !== null ? `<span class="text-slate-500">${p.tlPct.toFixed(0)}%</span>` : ''}</div></div>
-                <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 't2m' ? 'border-emerald-500/60' : 'border-slate-800'}"><div class="text-slate-500">T2</div><div class="font-bold text-emerald-300">${p.t2m}/${p.t2a} ${p.t2Pct !== null ? `<span class="text-slate-500">${p.t2Pct.toFixed(0)}%</span>` : ''}</div></div>
-                <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 't3m' ? 'border-blue-500/60' : 'border-slate-800'}"><div class="text-slate-500">T3</div><div class="font-bold text-blue-300">${p.t3m}/${p.t3a} ${p.t3Pct !== null ? `<span class="text-slate-500">${p.t3Pct.toFixed(0)}%</span>` : ''}</div></div>
-                <div class="py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">eFG%</div><div class="font-bold text-blue-300">${fmtPct(p.efg)}</div></div>
-              </div>
+              ${isAdv ? `
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-center text-[10px] tabular-nums">
+                  <div data-metric-tip="onPm" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">ON (/10)</div><div class="font-bold ${pmColor(p[kOnPm])}">${fmtSigned(p[kOnPm])} <span class="text-slate-400">(${fmtSigned(p[kOn10],1)})</span></div></div>
+                  <div data-metric-tip="offPm" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">OFF (/10)</div><div class="font-bold ${pmColor(p[kOffPm])}">${fmtSigned(p[kOffPm])} <span class="text-slate-400">(${fmtSigned(p[kOff10],1)})</span></div></div>
+                  <div data-metric-tip="vse" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">VSE</div><div class="font-bold ${pmColor(p[kVse])}">${fmtSigned(p[kVse], 1)}</div></div>
+                  <div data-metric-tip="t3Vivo" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">T3 Vivo</div><div class="font-bold text-blue-300">${fmtPct(p.t3Vivo)}</div></div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-4 gap-1.5 font-mono text-center text-[10px] tabular-nums">
+                  <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 'tlm' ? 'border-amber-500/60' : 'border-slate-800'}"><div class="text-slate-500">TL</div><div class="font-bold ${p.tlPct !== null && p.tlPct <= 50 && p.tla >= 8 ? 'text-rose-400' : 'text-slate-200'}">${p.tlm}/${p.tla} ${p.tlPct !== null ? `<span class="text-slate-500">${p.tlPct.toFixed(0)}%</span>` : ''}</div></div>
+                  <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 't2m' ? 'border-emerald-500/60' : 'border-slate-800'}"><div class="text-slate-500">T2</div><div class="font-bold text-emerald-300">${p.t2m}/${p.t2a} ${p.t2Pct !== null ? `<span class="text-slate-500">${p.t2Pct.toFixed(0)}%</span>` : ''}</div></div>
+                  <div class="py-1 px-1 rounded-lg bg-slate-950 border ${state.expSortBy === 't3m' ? 'border-blue-500/60' : 'border-slate-800'}"><div class="text-slate-500">T3</div><div class="font-bold text-blue-300">${p.t3m}/${p.t3a} ${p.t3Pct !== null ? `<span class="text-slate-500">${p.t3Pct.toFixed(0)}%</span>` : ''}</div></div>
+                  <div class="py-1 px-1 rounded-lg bg-slate-950 border border-slate-800"><div class="text-slate-500">eFG%</div><div class="font-bold text-blue-300">${fmtPct(p.efg)}</div></div>
+                </div>
+              `}
             </button>`).join('')}
         </div>
         <div class="${state.expMobileMode === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto">
+          ${isAdv ? `
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-950/90 text-[11px] border-b border-slate-800">
-              <tr>${thSort('name', 'Jugador', 'left')}${thSort('pj', 'PJ')}${thSort('minPg', 'Min/p')}${thSort('ptsPg', 'Pts/p')}${thSort('tlm', 'TL')}${thSort('t2m', 'T2')}${thSort('t3m', 'T3')}${thSort('efg', 'eFG%')}${thSort('ts', 'TS%')}${thSort('fcPg', 'FC/p')}${thSort('pmComp', '+/- Comp')}${thSort('pmTot', '+/- Tot')}${thSort('pm30', '+/- 30m')}</tr>
+              <tr>
+                ${thSort('name', 'Jugador', 'left')}
+                ${thSort('pj', 'PJ')}
+                ${thSort(kOnMin, 'Min ON', 'right', 'onPm')}
+                ${thSort(kOnPm, 'ON (+/-)', 'right', 'onPm')}
+                ${thSort(kOn10, 'ON /10m', 'right', 'onPm')}
+                ${thSort(kOffMin, 'Min OFF', 'right', 'offPm')}
+                ${thSort(kOffPm, 'OFF (+/-)', 'right', 'offPm')}
+                ${thSort(kOff10, 'OFF /10m', 'right', 'offPm')}
+                ${thSort(kNet, 'Net On/Off', 'right', 'netOnOff')}
+                ${thSort(kVse, 'VSE', 'right', 'vse')}
+                ${thSort(kImp, 'Imp. Real', 'right', 'impReal')}
+                ${thSort('efg', 'eFG/TS', 'right', 'eff')}
+                ${thSort('t3Vivo', 'T3 Vivo', 'right', 't3Vivo')}
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">
               ${playersSorted.length === 0 ? `<tr><td colspan="13" class="py-6 text-center font-sans text-slate-500">Ningún jugador cumple los filtros actuales.</td></tr>` : playersSorted.map(p => `
                 <tr onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="cursor-pointer hover:bg-slate-800/60 transition-colors ${p.pj === 0 ? 'opacity-40' : ''}">
-                  <td class="py-2.5 px-2.5 font-sans sticky-col"><div class="flex items-center gap-2"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${p.num}</span><div><div class="font-bold text-white whitespace-nowrap">${p.name} ${p.staffNote ? '<span class="text-amber-300 text-[10px]">✎</span>' : ''}</div>${p.badges.length ? `<div class="hidden sm:flex flex-wrap gap-1 mt-0.5">${p.badges.slice(0, 2).map(b => `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono border ${badgeClass(b.tone)}">${b.label}</span>`).join('')}</div>` : ''}</div></div></td>
+                  <td class="py-2.5 px-2.5 font-sans sticky-col"><div class="flex items-center gap-2"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${p.num}</span><div><div class="font-bold text-white whitespace-nowrap">${escapeHtml(p.name)} ${p.staffNote ? '<span class="text-amber-300 text-[10px]">✎</span>' : ''}</div>${p.badges.length ? `<div class="hidden sm:flex flex-wrap gap-1 mt-0.5">${p.badges.slice(0, 2).map(b => `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono border ${badgeClass(b.tone)}">${b.label}</span>`).join('')}</div>` : ''}</div></div></td>
+                  <td class="py-2.5 px-2.5 text-right text-slate-300">${p.pj}${split === 'all' ? `<span class="text-[10px] text-slate-500">/${p.pjc}c</span>` : ''}</td>
+                  <td class="py-2.5 px-2.5 text-right text-slate-300">${p[kOnMin]}m</td>
+                  <td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p[kOnPm])}">${fmtSigned(p[kOnPm])}</td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p[kOn10])}">${fmtSigned(p[kOn10], 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right text-slate-400">${p[kOffMin]}m</td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p[kOffPm])}">${fmtSigned(p[kOffPm])}</td>
+                  <td class="py-2.5 px-2.5 text-right ${pmColor(p[kOff10])}">${fmtSigned(p[kOff10], 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-extrabold bg-blue-500/5 ${pmColor(p[kNet])}">${fmtSigned(p[kNet], 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p[kVse])}">${fmtSigned(p[kVse], 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-black bg-amber-500/10 ${pmColor(p[kImp])}">${fmtSigned(p[kImp], 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right"><div class="font-bold text-blue-300">${fmtPct(p.efg)}</div><div class="text-[9px] text-slate-400">TS ${fmtPct(p.ts)}</div></td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${p.momentum && p.momentum.t3.status === 'hot' ? 'text-rose-400' : (p.momentum && p.momentum.t3.status === 'cold' ? 'text-blue-400' : 'text-slate-300')}">${fmtPct(p.t3Vivo)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+          ` : `
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-950/90 text-[11px] border-b border-slate-800">
+              <tr>${thSort('name', 'Jugador', 'left')}${thSort('pj', 'PJ')}${thSort('minPg', 'Min/p')}${thSort('ptsPg', 'Pts/p')}${thSort('tlm', 'TL')}${thSort('t2m', 'T2')}${thSort('t3m', 'T3')}${thSort('efg', 'eFG%', 'right', 'eff')}${thSort('ts', 'TS%', 'right', 'eff')}${thSort('fcPg', 'FC/p')}${thSort('pmComp', '+/- Comp', 'right', 'onPm')}${thSort('pmTot', '+/- Tot', 'right', 'onPm')}${thSort(kNet, 'On/Off', 'right', 'netOnOff')}</tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">
+              ${playersSorted.length === 0 ? `<tr><td colspan="13" class="py-6 text-center font-sans text-slate-500">Ningún jugador cumple los filtros actuales.</td></tr>` : playersSorted.map(p => `
+                <tr onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="cursor-pointer hover:bg-slate-800/60 transition-colors ${p.pj === 0 ? 'opacity-40' : ''}">
+                  <td class="py-2.5 px-2.5 font-sans sticky-col"><div class="flex items-center gap-2"><span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${p.num}</span><div><div class="font-bold text-white whitespace-nowrap">${escapeHtml(p.name)} ${p.staffNote ? '<span class="text-amber-300 text-[10px]">✎</span>' : ''}</div>${p.badges.length ? `<div class="hidden sm:flex flex-wrap gap-1 mt-0.5">${p.badges.slice(0, 2).map(b => `<span class="px-1.5 py-0.2 rounded text-[9px] font-mono border ${badgeClass(b.tone)}">${b.label}</span>`).join('')}</div>` : ''}</div></div></td>
                   <td class="py-2.5 px-2.5 text-right text-slate-300">${p.pj}${split === 'all' ? `<span class="text-[10px] text-slate-500">/${p.pjc}c</span>` : ''}</td>
                   <td class="py-2.5 px-2.5 text-right text-slate-300">${fmtNum(p.minPg)}<div class="text-[10px] text-slate-500">${p.min}m</div></td>
                   <td class="py-2.5 px-2.5 text-right font-bold text-white">${fmtNum(p.ptsPg)}<div class="text-[10px] text-slate-500 font-normal">${p.pts} pts</div></td>
@@ -1733,11 +2003,14 @@
                   <td class="py-2.5 px-2.5 text-right text-slate-300">${fmtPct(p.ts)}</td>
                   <td class="py-2.5 px-2.5 text-right ${p.fcPg !== null && p.fcPg >= 2.8 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${fmtNum(p.fcPg)}</td>
                   <td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmComp)}">${fmtSigned(p.pmComp)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p.netOnOff10Comp)}">${fmtSigned(p.netOnOff10Comp, 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-extrabold bg-amber-500/5 ${pmColor(p.impReal10Comp)}">${fmtSigned(p.impReal10Comp, 1)}</td>
                   <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p.pmTot)}">${fmtSigned(p.pmTot)}</td>
-                  <td class="py-2.5 px-2.5 text-right ${pmColor(p.pm30)}">${fmtSigned(p.pm30, 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p[kNet])}">${fmtSigned(p[kNet], 1)}<div class="text-[9px] text-slate-500">OFF ${fmtSigned(p[kOffPm])}</div></td>
                 </tr>`).join('')}
             </tbody>
           </table>
+          `}
         </div>`;
     }
 
@@ -1821,15 +2094,15 @@
 
       const kpiCards = isDef ? `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-400">Mejor Defensa (PC/10m)</div>${bestDef ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestDef.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtNum(bestDef.pc10, 1)} PC/10m (${bestDef.pc} enc)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-blue-300">Menor eFG% Rival</div>${bestOppEfg ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppEfg.name)}</div><div class="text-[11px] font-mono text-blue-300">${fmtPct(bestOppEfg.oppEfg)} eFG rival</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/20"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-300">Cierre Pintura (T2% Riv)</div>${bestOppT2 ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppT2.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtPct(bestOppT2.oppT2Pct)} (${bestOppT2.oppT2m}/${bestOppT2.oppT2a})</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-rose-300">Freno Triples (T3R/10m)</div>${bestOppT3 ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppT3.name)}</div><div class="text-[11px] font-mono text-rose-200">${fmtNum(bestOppT3.oppT3m10, 1)}/10m (${bestOppT3.oppT3m}/${bestOppT3.oppT3a})</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-400" data-metric-tip="pc"><span class="metric-tip-trigger">Mejor Defensa (PC/10m)</span></div>${bestDef ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestDef.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtNum(bestDef.pc10, 1)} PC/10m (${bestDef.pc} enc)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-blue-300" data-metric-tip="oppEff"><span class="metric-tip-trigger">Menor eFG% Rival</span></div>${bestOppEfg ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppEfg.name)}</div><div class="text-[11px] font-mono text-blue-300">${fmtPct(bestOppEfg.oppEfg)} eFG rival</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/20"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-300" data-metric-tip="oppT2"><span class="metric-tip-trigger">Cierre Pintura (T2% Riv)</span></div>${bestOppT2 ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppT2.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtPct(bestOppT2.oppT2Pct)} (${bestOppT2.oppT2m}/${bestOppT2.oppT2a})</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-rose-300" data-metric-tip="oppT3m10"><span class="metric-tip-trigger">Freno Triples (T3R/10m)</span></div>${bestOppT3 ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOppT3.name)}</div><div class="text-[11px] font-mono text-rose-200">${fmtNum(bestOppT3.oppT3m10, 1)}/10m (${bestOppT3.oppT3m}/${bestOppT3.oppT3a})</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
         </div>` : `
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-400">Mejor +/- Juntos</div>${bestPm ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestPm.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtSigned(bestPm.pm)} (${fmtSigned(bestPm.pm10, 1)}/10m)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-blue-300">Mejor Ataque (PF/10m)</div>${bestOff ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOff.name)}</div><div class="text-[11px] font-mono text-blue-300">${fmtNum(bestOff.pf10, 1)} PF/10m (${bestOff.pf} pts)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
-          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/20"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-300">Mejor Defensa (PC/10m)</div>${bestDef ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestDef.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtNum(bestDef.pc10, 1)} PC/10m (${bestDef.pc} enc)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-400" data-metric-tip="pm"><span class="metric-tip-trigger">Mejor +/- Juntos</span></div>${bestPm ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestPm.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtSigned(bestPm.pm)} (${fmtSigned(bestPm.pm10, 1)}/10m)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-blue-300" data-metric-tip="pf"><span class="metric-tip-trigger">Mejor Ataque (PF/10m)</span></div>${bestOff ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestOff.name)}</div><div class="text-[11px] font-mono text-blue-300">${fmtNum(bestOff.pf10, 1)} PF/10m (${bestOff.pf} pts)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/20"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-emerald-300" data-metric-tip="pc"><span class="metric-tip-trigger">Mejor Defensa (PC/10m)</span></div>${bestDef ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestDef.name)}</div><div class="text-[11px] font-mono text-emerald-300">${fmtNum(bestDef.pc10, 1)} PC/10m (${bestDef.pc} enc)</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
           <div class="p-3 rounded-xl bg-slate-950 border border-amber-500/30"><div class="text-[9px] sm:text-[10px] uppercase font-bold text-amber-300">Socio Triples (${escapeHtml(baseFirst)})</div>${bestT3 ? `<div class="text-xs sm:text-sm font-extrabold text-white mt-0.5 truncate">${escapeHtml(bestT3.name)}</div><div class="text-[11px] font-mono text-amber-300">${bestT3.t3m}/${bestT3.t3a} (${fmtPct(bestT3.t3Pct)})</div>` : `<div class="text-xs text-slate-500 mt-1">—</div>`}</div>
         </div>`;
 
@@ -1856,10 +2129,10 @@
                     <span class="font-mono text-slate-400">FC Eq ${r.tfc} · Prov ${r.oppFc}</span>
                   </div>
                   <div class="grid grid-cols-4 gap-1 font-mono text-center text-[10px]">
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppT2', 'rose')}"><div class="text-[9px] text-slate-400">T2 Riv</div><div class="font-bold text-rose-200">${r.oppT2m}/${r.oppT2a}</div><div class="text-[8px] text-slate-400">${fmtPct(r.oppT2Pct)}</div></div>
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppT3', 'rose')}"><div class="text-[9px] text-slate-400">T3 Riv</div><div class="font-bold text-rose-300">${r.oppT3m}/${r.oppT3a}</div><div class="text-[8px] text-slate-400">${fmtNum(r.oppT3m10, 1)}/10</div></div>
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppTl', 'rose')}"><div class="text-[9px] text-slate-400">TL Riv</div><div class="font-bold text-slate-200">${r.oppTlm}/${r.oppTla}</div><div class="text-[8px] text-slate-400">${fmtNum(r.oppTla10, 1)}a/10</div></div>
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppEff', 'rose')}"><div class="text-[9px] text-slate-400">eFG/TS R</div><div class="font-bold text-rose-300">${r.oppEfg !== null ? r.oppEfg.toFixed(0)+'%' : '—'}</div><div class="text-[8px] text-slate-400">TS ${r.oppTs !== null ? r.oppTs.toFixed(0)+'%' : '—'}</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppT2', 'rose')} metric-tip-box" data-metric-tip="oppT2"><div class="text-[9px] text-slate-400">T2 Riv</div><div class="font-bold text-rose-200">${r.oppT2m}/${r.oppT2a}</div><div class="text-[8px] text-slate-400">${fmtPct(r.oppT2Pct)}</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppT3', 'rose')} metric-tip-box" data-metric-tip="oppT3"><div class="text-[9px] text-slate-400">T3 Riv</div><div class="font-bold text-rose-300">${r.oppT3m}/${r.oppT3a}</div><div class="text-[8px] text-slate-400">${fmtNum(r.oppT3m10, 1)}/10</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppTl', 'rose')} metric-tip-box" data-metric-tip="oppTl"><div class="text-[9px] text-slate-400">TL Riv</div><div class="font-bold text-slate-200">${r.oppTlm}/${r.oppTla}</div><div class="text-[8px] text-slate-400">${fmtNum(r.oppTla10, 1)}a/10</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('oppEff', 'rose')} metric-tip-box" data-metric-tip="oppEff"><div class="text-[9px] text-slate-400">eFG/TS R</div><div class="font-bold text-rose-300">${r.oppEfg !== null ? r.oppEfg.toFixed(0)+'%' : '—'}</div><div class="text-[8px] text-slate-400">TS ${r.oppTs !== null ? r.oppTs.toFixed(0)+'%' : '—'}</div></div>
                   </div>
                 </div>
               ` : `
@@ -1869,11 +2142,11 @@
                     <span class="font-mono text-slate-400">FC ${r.pfc} (${fmtNum(r.pfc10, 1)}/10)</span>
                   </div>
                   <div class="grid ${isAdv ? 'grid-cols-5' : 'grid-cols-4'} gap-1 font-mono text-center text-[10px]">
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('pts', 'amber')}"><div class="text-[9px] text-slate-400">Pts</div><div class="font-bold text-amber-300">${r.pts}</div><div class="text-[8px] text-slate-400">${fmtNum(r.pts10, 1)}/10</div></div>
-                    ${isAdv ? `<div class="py-1 px-0.5 rounded-lg border ${boxHi('tl', 'amber')}"><div class="text-[9px] text-slate-400">TL</div><div class="font-bold text-slate-200">${r.tlm}/${r.tla}</div><div class="text-[8px] text-slate-500">${r.tlPct !== null ? r.tlPct.toFixed(0)+'%' : '—'}</div></div>` : ''}
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('t2', 'amber')}"><div class="text-[9px] text-slate-400">T2</div><div class="font-bold text-emerald-300">${r.t2m}/${r.t2a}</div><div class="text-[8px] text-slate-500">${r.t2Pct !== null ? r.t2Pct.toFixed(0)+'%' : '—'}</div></div>
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('t3', 'amber')}"><div class="text-[9px] text-slate-400">T3</div><div class="font-bold text-blue-300">${r.t3m}/${r.t3a}</div><div class="text-[8px] text-slate-500">${r.t3Pct !== null ? r.t3Pct.toFixed(0)+'%' : '—'}</div></div>
-                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('eff', 'amber')}"><div class="text-[9px] text-slate-400">eFG/TS</div><div class="font-bold text-blue-300">${r.efg !== null ? r.efg.toFixed(0)+'%' : '—'}</div><div class="text-[8px] text-amber-300">TS ${r.ts !== null ? r.ts.toFixed(0)+'%' : '—'}</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('pts', 'amber')} metric-tip-box" data-metric-tip="pts"><div class="text-[9px] text-slate-400">Pts</div><div class="font-bold text-amber-300">${r.pts}</div><div class="text-[8px] text-slate-400">${fmtNum(r.pts10, 1)}/10</div></div>
+                    ${isAdv ? `<div class="py-1 px-0.5 rounded-lg border ${boxHi('tl', 'amber')} metric-tip-box" data-metric-tip="tl"><div class="text-[9px] text-slate-400">TL</div><div class="font-bold text-slate-200">${r.tlm}/${r.tla}</div><div class="text-[8px] text-slate-500">${r.tlPct !== null ? r.tlPct.toFixed(0)+'%' : '—'}</div></div>` : ''}
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('t2', 'amber')} metric-tip-box" data-metric-tip="t2"><div class="text-[9px] text-slate-400">T2</div><div class="font-bold text-emerald-300">${r.t2m}/${r.t2a}</div><div class="text-[8px] text-slate-500">${r.t2Pct !== null ? r.t2Pct.toFixed(0)+'%' : '—'}</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('t3', 'amber')} metric-tip-box" data-metric-tip="t3"><div class="text-[9px] text-slate-400">T3</div><div class="font-bold text-blue-300">${r.t3m}/${r.t3a}</div><div class="text-[8px] text-slate-500">${r.t3Pct !== null ? r.t3Pct.toFixed(0)+'%' : '—'}</div></div>
+                    <div class="py-1 px-0.5 rounded-lg border ${boxHi('eff', 'amber')} metric-tip-box" data-metric-tip="eff"><div class="text-[9px] text-slate-400">eFG/TS</div><div class="font-bold text-blue-300">${r.efg !== null ? r.efg.toFixed(0)+'%' : '—'}</div><div class="text-[8px] text-amber-300">TS ${r.ts !== null ? r.ts.toFixed(0)+'%' : '—'}</div></div>
                   </div>
                 </div>
               `}
@@ -1891,14 +2164,14 @@
             <th colspan="3" class="py-1.5 px-2 text-center bg-amber-500/10 text-amber-300 border-b border-slate-700/90 tracking-wider font-extrabold">${escapeHtml(basePlayer.name)} con este socio</th>
           </tr>
           <tr>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}">Min${arrMark('dur')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}">+/-${arrMark('pm')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm10')}">+/-/10m (Δ)${arrMark('pm10')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('pf')}">PF/10m${arrMark('pf')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 border-r-2 border-slate-700/90 ${thHi('pc')}">PC/10m${arrMark('pc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-amber-300 ${thHi('pts', 'amber')}">Pts (/10m)${arrMark('pts')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('t3', 'amber')}">T3${arrMark('t3')}</th>
-            <th class="py-2 px-2.5 text-right whitespace-nowrap text-blue-300 ${thHi('eff', 'amber')}">eFG% / TS%${arrMark('eff')}</th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}" data-metric-tip="dur"><span class="metric-tip-trigger">Min${arrMark('dur')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}" data-metric-tip="pm"><span class="metric-tip-trigger">+/-${arrMark('pm')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm10')}" data-metric-tip="pm10"><span class="metric-tip-trigger">+/-/10m (Δ)${arrMark('pm10')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('pf')}" data-metric-tip="pf"><span class="metric-tip-trigger">PF/10m${arrMark('pf')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 border-r-2 border-slate-700/90 ${thHi('pc')}" data-metric-tip="pc"><span class="metric-tip-trigger">PC/10m${arrMark('pc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-amber-300 ${thHi('pts', 'amber')}" data-metric-tip="pts"><span class="metric-tip-trigger">Pts (/10m)${arrMark('pts')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('t3', 'amber')}" data-metric-tip="t3"><span class="metric-tip-trigger">T3${arrMark('t3')}</span></th>
+            <th class="py-2 px-2.5 text-right whitespace-nowrap text-blue-300 ${thHi('eff', 'amber')}" data-metric-tip="eff"><span class="metric-tip-trigger">eFG% / TS%${arrMark('eff')}</span></th>
           </tr>`;
         tableBody = chemFiltered.map(r => `
           <tr class="hover:bg-slate-800/50 transition-colors">
@@ -1921,18 +2194,18 @@
             <th colspan="6" class="py-1.5 px-2 text-center bg-amber-500/10 text-amber-300 border-b border-slate-700/90 tracking-wider font-extrabold">Rendimiento individual de ${escapeHtml(basePlayer.name)}</th>
           </tr>
           <tr>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}">Min${arrMark('dur')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}">+/-${arrMark('pm')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm10')}">+/-/10m${arrMark('pm10')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('pf')}">PF (/10m)${arrMark('pf')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc')}">PC (/10m)${arrMark('pc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap border-r-2 border-slate-700/90 ${thHi('tfc')}">FC Eq${arrMark('tfc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-amber-300 ${thHi('pts', 'amber')}">Pts (/10m)${arrMark('pts')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('tl', 'amber')}">TL${arrMark('tl')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('t2', 'amber')}">T2${arrMark('t2')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('t3', 'amber')}">T3${arrMark('t3')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('eff', 'amber')}">eFG% / TS%${arrMark('eff')}</th>
-            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('pfc', 'amber')}">FC${arrMark('pfc')}</th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}" data-metric-tip="dur"><span class="metric-tip-trigger">Min${arrMark('dur')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}" data-metric-tip="pm"><span class="metric-tip-trigger">+/-${arrMark('pm')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm10')}" data-metric-tip="pm10"><span class="metric-tip-trigger">+/-/10m${arrMark('pm10')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('pf')}" data-metric-tip="pf"><span class="metric-tip-trigger">PF (/10m)${arrMark('pf')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc')}" data-metric-tip="pc"><span class="metric-tip-trigger">PC (/10m)${arrMark('pc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap border-r-2 border-slate-700/90 ${thHi('tfc')}" data-metric-tip="tfc"><span class="metric-tip-trigger">FC Eq${arrMark('tfc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-amber-300 ${thHi('pts', 'amber')}" data-metric-tip="pts"><span class="metric-tip-trigger">Pts (/10m)${arrMark('pts')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('tl', 'amber')}" data-metric-tip="tl"><span class="metric-tip-trigger">TL${arrMark('tl')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 ${thHi('t2', 'amber')}" data-metric-tip="t2"><span class="metric-tip-trigger">T2${arrMark('t2')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('t3', 'amber')}" data-metric-tip="t3"><span class="metric-tip-trigger">T3${arrMark('t3')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-blue-300 ${thHi('eff', 'amber')}" data-metric-tip="eff"><span class="metric-tip-trigger">eFG% / TS%${arrMark('eff')}</span></th>
+            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('pfc', 'amber')}" data-metric-tip="pfc"><span class="metric-tip-trigger">FC${arrMark('pfc')}</span></th>
           </tr>`;
         tableBody = chemFiltered.map(r => `
           <tr class="hover:bg-slate-800/50 transition-colors">
@@ -1959,14 +2232,14 @@
             <th colspan="4" class="py-1.5 px-2 text-center bg-rose-500/10 text-rose-300 border-b border-slate-700/90 tracking-wider font-extrabold">Tiro permitido al rival (En contra)</th>
           </tr>
           <tr>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}">Min${arrMark('dur')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}">+/-${arrMark('pm')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc', 'rose')}">PC/10m (Δ)${arrMark('pc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap border-r-2 border-slate-700/90 ${thHi('tfc', 'rose')}">FC Eq/Prov${arrMark('tfc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT2', 'rose')}">T2 Rival${arrMark('oppT2')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}">T3 Rival${arrMark('oppT3')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}">T3R /10m</th>
-            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('oppEff', 'rose')}">eFG% Riv${arrMark('oppEff')}</th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}" data-metric-tip="dur"><span class="metric-tip-trigger">Min${arrMark('dur')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}" data-metric-tip="pm"><span class="metric-tip-trigger">+/-${arrMark('pm')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc', 'rose')}" data-metric-tip="pc"><span class="metric-tip-trigger">PC/10m (Δ)${arrMark('pc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap border-r-2 border-slate-700/90 ${thHi('tfc', 'rose')}" data-metric-tip="tfc"><span class="metric-tip-trigger">FC Eq/Prov${arrMark('tfc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT2', 'rose')}" data-metric-tip="oppT2"><span class="metric-tip-trigger">T2 Rival${arrMark('oppT2')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}" data-metric-tip="oppT3"><span class="metric-tip-trigger">T3 Rival${arrMark('oppT3')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}" data-metric-tip="oppT3m10"><span class="metric-tip-trigger">T3R /10m</span></th>
+            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('oppEff', 'rose')}" data-metric-tip="oppEff"><span class="metric-tip-trigger">eFG% Riv${arrMark('oppEff')}</span></th>
           </tr>`;
         tableBody = chemFiltered.map(r => `
           <tr class="hover:bg-slate-800/50 transition-colors">
@@ -1989,17 +2262,17 @@
             <th colspan="5" class="py-1.5 px-2 text-center bg-rose-500/10 text-rose-300 border-b border-slate-700/90 tracking-wider font-extrabold">Tiros permitidos al rival (Con ${escapeHtml(baseFirst)} + socio)</th>
           </tr>
           <tr>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}">Min${arrMark('dur')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}">+/-${arrMark('pm')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc', 'rose')}">PC (/10m)${arrMark('pc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pc', 'rose')}">Δ PC</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('tfc', 'rose')}">FC Eq${arrMark('tfc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 border-r-2 border-slate-700/90 ${thHi('oppFc', 'rose')}">FC Prov${arrMark('oppFc')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppTl', 'rose')}">TL Riv${arrMark('oppTl')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT2', 'rose')}">T2 Riv (/10)${arrMark('oppT2')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}">T3 Riv${arrMark('oppT3')}</th>
-            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}">T3R /10m</th>
-            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('oppEff', 'rose')}">eFG% / TS% R${arrMark('oppEff')}</th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('dur')}" data-metric-tip="dur"><span class="metric-tip-trigger">Min${arrMark('dur')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pm')}" data-metric-tip="pm"><span class="metric-tip-trigger">+/-${arrMark('pm')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-rose-300 ${thHi('pc', 'rose')}" data-metric-tip="pc"><span class="metric-tip-trigger">PC (/10m)${arrMark('pc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('pc', 'rose')}" data-metric-tip="deltaPc10"><span class="metric-tip-trigger">Δ PC</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('tfc', 'rose')}" data-metric-tip="tfc"><span class="metric-tip-trigger">FC Eq${arrMark('tfc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap text-emerald-300 border-r-2 border-slate-700/90 ${thHi('oppFc', 'rose')}" data-metric-tip="oppFc"><span class="metric-tip-trigger">FC Prov${arrMark('oppFc')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppTl', 'rose')}" data-metric-tip="oppTl"><span class="metric-tip-trigger">TL Riv${arrMark('oppTl')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT2', 'rose')}" data-metric-tip="oppT2"><span class="metric-tip-trigger">T2 Riv (/10)${arrMark('oppT2')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}" data-metric-tip="oppT3"><span class="metric-tip-trigger">T3 Riv${arrMark('oppT3')}</span></th>
+            <th class="py-2 px-2 text-right whitespace-nowrap ${thHi('oppT3', 'rose')}" data-metric-tip="oppT3m10"><span class="metric-tip-trigger">T3R /10m</span></th>
+            <th class="py-2 px-2.5 text-right whitespace-nowrap text-rose-300 ${thHi('oppEff', 'rose')}" data-metric-tip="oppEff"><span class="metric-tip-trigger">eFG% / TS% R${arrMark('oppEff')}</span></th>
           </tr>`;
         tableBody = chemFiltered.map(r => `
           <tr class="hover:bg-slate-800/50 transition-colors">
@@ -2027,7 +2300,7 @@
         ${mobileCards}
         <div class="${state.chemMobileMode === 'table' ? 'block' : 'hidden md:block'} rounded-xl border border-slate-800 overflow-hidden mt-3">
           <div class="bg-slate-950/90 px-4 py-2 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span class="font-bold text-slate-200">Sinergias de <span class="text-amber-300">${escapeHtml(basePlayer.name)}</span> (${chemFiltered.length} socios ≥${state.chemMinDur}m · ${isDef ? 'Defensa / En contra' : 'Ataque / A favor'} · ${isAdv ? 'Avanzado' : 'General'})</span>
+            <span class="font-bold text-slate-200">Sinergias de <span class="text-amber-300">${escapeHtml(basePlayer.name)}</span> (${chemFiltered.length} socios ≥${state.chemMinDur}m · <span class="text-slate-400 font-normal">Mantén >1s sobre cualquier estadística para ver su explicación</span> · ${isDef ? 'Defensa / En contra' : 'Ataque / A favor'} · ${isAdv ? 'Avanzado' : 'General'})</span>
             <span class="font-mono text-slate-400">${baselineSummary}</span>
           </div>
           <div class="overflow-x-auto">
@@ -2044,8 +2317,16 @@
     function renderExpediente() {
       const team = getTeamById(state.expTeamId), m = team.metrics, isComp = state.expPmMode === 'comp', split = state.expSplit, sec = state.expMobileSection;
       const viewPlayers = team.players.map(p => getPlayerView(p, split));
-      const divPlayers = [...viewPlayers].filter(p => p.pj > 0).sort((a, b) => ((isComp ? b.pmComp : b.pmTot) ?? -9999) - ((isComp ? a.pmComp : a.pmTot) ?? -9999));
-      const maxAbsDiv = Math.max(10, ...divPlayers.map(p => Math.abs((isComp ? p.pmComp : p.pmTot) ?? 0)));
+      const impView = state.expImpactView;
+      const getImpactVal = (p) => {
+        if (impView === 'onoff') return isComp ? p.netOnOff10Comp : p.netOnOff10;
+        if (impView === 'impreal') return isComp ? p.impReal10Comp : p.impReal10;
+        return isComp ? p.pmComp : p.pmTot;
+      };
+      const divPlayers = [...viewPlayers].filter(p => p.pj > 0).sort((a, b) => (getImpactVal(b) ?? -9999) - (getImpactVal(a) ?? -9999));
+      const maxAbsDiv = impView === 'pm'
+        ? Math.max(10, ...divPlayers.map(p => Math.abs(getImpactVal(p) ?? 0)))
+        : Math.max(4, ...divPlayers.map(p => Math.abs(getImpactVal(p) ?? 0)));
 
       if (state.chemPlayerByTeam[team.id] === undefined || !team.players[state.chemPlayerByTeam[team.id]]) {
         state.chemPlayerByTeam[team.id] = team.id === 'cb_pla' ? (team.players.find(p => p.name === 'Iván Martí')?.idx ?? 0) : ([...team.players].sort((a, b) => b.min - a.min)[0]?.idx ?? 0);
@@ -2056,6 +2337,12 @@
 
       const basePlayer = team.players[state.chemPlayerByTeam[team.id]] || team.players[0];
       const chem = computePlayerChemistry(team, basePlayer.idx, state.chemSample);
+      const teamMaxJ = getTeamMaxJornada(team);
+      const expMaxPjSlider = Math.max(1, split === 'home' ? team.home.pj : (split === 'away' ? team.away.pj : Math.max(team.pj, teamMaxJ)));
+      if (state.expMinPj > expMaxPjSlider) state.expMinPj = expMaxPjSlider;
+      const chemMaxGames = state.chemSample === 'all' ? Math.max(team.pj, teamMaxJ) : Math.max(1, chem.gamesCount);
+      const chemMaxDurSlider = Math.max(30, chemMaxGames * 10);
+      if (state.chemMinDur > chemMaxDurSlider) state.chemMinDur = chemMaxDurSlider;
       const simNames = state.simLineupByTeam[team.id];
       const simAgg = aggregateLineupStats(team, simNames);
       const simReal = evaluateCustomLineupChemistry(team, simNames, state.chemSample);
@@ -2126,26 +2413,41 @@
 
           ${showPlantilla ? `
             <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                <div><h3 class="text-sm sm:text-base font-extrabold text-white">Impacto en Pista (+/-) · <span class="text-blue-400">${splitLabel}</span></h3><p class="text-[11px] sm:text-xs text-slate-400">Cambia entre <strong>Global / Casa / Fuera</strong> y <strong>Comp / Total</strong>.</p></div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
-                    <button type="button" onclick="setExpSplit('all')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${split === 'all' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Global</button>
-                    <button type="button" onclick="setExpSplit('home')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${split === 'home' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Casa</button>
-                    <button type="button" onclick="setExpSplit('away')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${split === 'away' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Fuera</button>
+              <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-white">Impacto en Pista (${impView === 'onoff' ? 'ON vs OFF /10m' : (impView === 'impreal' ? 'Imp. Real /10m' : '+/- Puro')}) · <span class="text-blue-400">${splitLabel}</span></h3>
+                  <p class="text-[11px] sm:text-xs text-slate-400">Alterna entre <strong>+/- Puro</strong>, <strong>ON / OFF desglosado</strong> (en pista vs banquillo) o <strong>Imp. Real</strong> (ponderado por dificultad de partido).</p>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                    <button type="button" data-metric-tip="onPm" onclick="setExpImpactView('pm')" class="px-2 py-1 rounded-lg ${impView === 'pm' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">+/- Puro</button>
+                    <button type="button" data-metric-tip="netOnOff" onclick="setExpImpactView('onoff')" class="px-2 py-1 rounded-lg ${impView === 'onoff' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">ON / OFF</button>
+                    <button type="button" data-metric-tip="impReal" onclick="setExpImpactView('impreal')" class="px-2 py-1 rounded-lg ${impView === 'impreal' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Imp. Real</button>
                   </div>
-                  <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold">
-                    <button type="button" onclick="setExpPmMode('comp')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${isComp ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Comp</button>
-                    <button type="button" onclick="setExpPmMode('total')" class="px-2.5 py-1.5 sm:py-1 rounded-lg ${!isComp ? 'bg-slate-700 text-white' : 'text-slate-400'}">Total</button>
+                  <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                    <button type="button" onclick="setExpSplit('all')" class="px-2 py-1 rounded-lg ${split === 'all' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Global</button>
+                    <button type="button" onclick="setExpSplit('home')" class="px-2 py-1 rounded-lg ${split === 'home' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Casa</button>
+                    <button type="button" onclick="setExpSplit('away')" class="px-2 py-1 rounded-lg ${split === 'away' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Fuera</button>
+                  </div>
+                  <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                    <button type="button" onclick="setExpPmMode('comp')" class="px-2 py-1 rounded-lg ${isComp ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Comp</button>
+                    <button type="button" onclick="setExpPmMode('total')" class="px-2 py-1 rounded-lg ${!isComp ? 'bg-slate-700 text-white' : 'text-slate-400'}">Total</button>
                   </div>
                 </div>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5">
                 ${divPlayers.map(p => {
-                  const val = isComp ? p.pmComp : p.pmTot;
-                  return `<button type="button" onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="flex items-center gap-2.5 py-1.5 px-2 rounded-xl hover:bg-slate-800/60 active:bg-slate-800 text-left">
-                    <span class="text-[10px] font-mono text-slate-500 w-9 shrink-0">${p.num}</span><span class="text-xs font-semibold text-slate-200 w-28 sm:w-36 truncate shrink-0">${p.name}</span>
-                    <div class="flex-1">${renderDivergingBar(val, maxAbsDiv)}</div><span class="text-xs font-mono font-bold tabular-nums w-9 text-right ${pmColor(val)}">${fmtSigned(val)}</span>
+                  const val = getImpactVal(p);
+                  const on10 = isComp ? p.onPm10Comp : p.onPm10;
+                  const off10 = isComp ? p.offPm10Comp : p.offPm10;
+                  return `<button type="button" onclick="openPlayerModal('${team.id}','${escapeAttr(p.name)}')" class="flex items-center gap-2 py-1.5 px-2 rounded-xl hover:bg-slate-800/60 active:bg-slate-800 text-left">
+                    <span class="text-[10px] font-mono text-slate-500 w-8 shrink-0">${p.num}</span>
+                    <div class="w-28 sm:w-36 shrink-0 min-w-0">
+                      <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(p.name)}</div>
+                      ${impView !== 'pm' ? `<div class="text-[9px] font-mono text-slate-400 truncate">ON <span class="${pmColor(on10)}">${fmtSigned(on10,1)}</span> · OFF <span class="${pmColor(off10)}">${fmtSigned(off10,1)}</span></div>` : ''}
+                    </div>
+                    <div class="flex-1">${renderDivergingBar(val, maxAbsDiv)}</div>
+                    <span class="text-xs font-mono font-bold tabular-nums w-11 text-right ${pmColor(val)}">${impView === 'pm' ? fmtSigned(val) : fmtSigned(val, 1)}</span>
                   </button>`;
                 }).join('')}
               </div>
@@ -2155,8 +2457,12 @@
             <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
               <div class="p-4 sm:p-5 border-b border-slate-800 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div><h3 class="text-sm sm:text-base font-extrabold text-white">Plantilla & Boxscore · <span class="text-blue-400">${splitLabel}</span></h3><p class="text-[11px] sm:text-xs text-slate-400">Filtra por PJ, Min/p o Pts/p y ordena por cualquier columna (incluidas TL, T2 y T3 anotados).</p></div>
-                  <div class="flex items-center gap-2">
+                  <div><h3 class="text-sm sm:text-base font-extrabold text-white">Plantilla & Boxscore · <span class="text-blue-400">${splitLabel}</span></h3><p class="text-[11px] sm:text-xs text-slate-400">Alterna entre <strong>General</strong> y <strong>Avanzadas</strong> (desglose ON/OFF, VSE e Impacto Real ponderado).</p></div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                      <button type="button" onclick="setExpRosterLevel('general')" class="px-2.5 py-1 rounded-lg ${state.expRosterLevel === 'general' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">General</button>
+                      <button type="button" onclick="setExpRosterLevel('advanced')" class="px-2.5 py-1 rounded-lg ${state.expRosterLevel === 'advanced' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Avanzadas (ON/OFF)</button>
+                    </div>
                     <button type="button" onclick="toggleExpMobileFilters()" class="md:hidden px-2.5 py-1.5 rounded-xl bg-slate-950 border ${state.expShowFilters ? 'border-blue-500/60 text-blue-300' : 'border-slate-800 text-slate-300'} text-[11px] font-bold">Filtros</button>
                     ${renderMobileViewToggle('expMobileMode', state.expMobileMode)}
                   </div>
@@ -2164,7 +2470,7 @@
                 <div class="${state.expShowFilters ? 'grid' : 'hidden md:grid'} grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
                     <div class="flex justify-between text-[10px] font-mono text-slate-400"><span>Mín. PJ</span><span id="lbl-expMinPj" class="text-blue-400 font-bold">${state.expMinPj}</span></div>
-                    <input type="range" min="0" max="${Math.max(10, team.pj)}" step="1" value="${state.expMinPj}" oninput="onExpRosterSlider('expMinPj', this.value)" class="w-full" />
+                    <input type="range" min="0" max="${expMaxPjSlider}" step="1" value="${state.expMinPj}" oninput="onExpRosterSlider('expMinPj', this.value)" class="w-full" />
                   </div>
                   <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
                     <div class="flex justify-between text-[10px] font-mono text-slate-400"><span>Mín. Min/p</span><span id="lbl-expMinMinPg" class="text-blue-400 font-bold">${state.expMinMinPg}</span></div>
@@ -2180,6 +2486,9 @@
                   <select onchange="setExpSortSelect(this.value)" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white">
                     <option value="pmComp" ${state.expSortBy === 'pmComp' ? 'selected' : ''}>+/- Competitivo</option>
                     <option value="pmTot" ${state.expSortBy === 'pmTot' ? 'selected' : ''}>+/- Total</option>
+                    <option value="impReal10Comp" ${state.expSortBy === 'impReal10Comp' ? 'selected' : ''}>Imp. Real /10m (Comp)</option>
+                    <option value="netOnOff10Comp" ${state.expSortBy === 'netOnOff10Comp' ? 'selected' : ''}>Net On/Off /10m (Comp)</option>
+                    <option value="vseComp" ${state.expSortBy === 'vseComp' ? 'selected' : ''}>VSE · Valor s/ Equipo</option>
                     <option value="ptsPg" ${state.expSortBy === 'ptsPg' ? 'selected' : ''}>Puntos / partido</option>
                     <option value="t3m" ${state.expSortBy === 't3m' ? 'selected' : ''}>Triples anotados (T3)</option>
                     <option value="t2m" ${state.expSortBy === 't2m' ? 'selected' : ''}>Tiros de 2 anotados (T2)</option>
@@ -2262,8 +2571,8 @@
                   </select>
                 </div>
                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-                  <div class="flex items-center justify-between mb-1"><label class="text-[10px] font-bold uppercase text-slate-400">3. Mínimo juntos</label><span id="lbl-chem-min-dur" class="text-xs font-mono font-bold text-blue-400">${state.chemMinDur} min</span></div>
-                  <input type="range" min="0" max="60" step="2" value="${state.chemMinDur}" oninput="onChemMinDurInput(this.value)" class="w-full" />
+                  <div class="flex items-center justify-between mb-1"><label class="text-[10px] font-bold uppercase text-slate-400">3. Mínimo juntos (0–${chemMaxDurSlider}m)</label><span id="lbl-chem-min-dur" class="text-xs font-mono font-bold text-blue-400">${state.chemMinDur} min</span></div>
+                  <input type="range" min="0" max="${chemMaxDurSlider}" step="2" value="${state.chemMinDur}" oninput="onChemMinDurInput(this.value)" class="w-full" />
                   <div class="text-[10px] font-mono text-slate-500">${escapeHtml(basePlayer.name)}: ${fmtNum(chem.baseline.dur, 0)}m · ${chem.baseline.pts} pts · Eq ${chem.baseline.pf}-${chem.baseline.pc} · FC ${chem.baseline.pfc}</div>
                 </div>
               </div>
@@ -2820,7 +3129,8 @@
     function renderExploradorResultsInner() {
       const basePool = state.exScope === 'main' ? ALL_PLAYERS : (state.exScope === 'ext' ? EXT_TEAMS.flatMap(t => t.players) : ALL_PLAYERS_WITH_EXT);
       let list = basePool.map(p => getPlayerView(p, state.exSplit));
-      if (state.exPreset === 'TOP_COMP') list = list.filter(p => p.pmComp !== null && p.pmComp > 20);
+      if (state.exPreset === 'TOP_COMP') list = list.filter(p => !p.isExternal && p.pmCompPg !== null && p.pmCompGames >= 2 && (p.minPg || 0) >= 12 && p.pmCompPg >= LEAGUE_DYN.elitePmCompPg);
+      else if (state.exPreset === 'IMP_REAL') list = list.filter(p => !p.isExternal && p.impReal10Comp !== null && p.pmCompGames >= 2 && p.impReal10Comp >= LEAGUE_DYN.eliteImpReal);
       else if (state.exPreset === 'SNIPERS') list = list.filter(p => p.t3Pct !== null && p.t3a >= 8 && p.t3Pct >= 33);
       else if (state.exPreset === 'PAINT') list = list.filter(p => p.t2Pct !== null && p.t2a >= 15 && p.t2Pct >= 55);
       else if (state.exPreset === 'HACK_FT') list = list.filter(p => p.tlPct !== null && p.tla >= 10 && p.tlPct <= 50);
@@ -2853,6 +3163,8 @@
               <option value="tlm" ${state.exSortBy === 'tlm' ? 'selected' : ''}>TL anot.</option>
               <option value="efg" ${state.exSortBy === 'efg' ? 'selected' : ''}>eFG%</option>
               <option value="t3Vivo" ${state.exSortBy === 't3Vivo' ? 'selected' : ''}>T3 Vivo (EWMA)</option>
+              <option value="impReal10Comp" ${state.exSortBy === 'impReal10Comp' ? 'selected' : ''}>Imp. Real /10m</option>
+              <option value="netOnOff10Comp" ${state.exSortBy === 'netOnOff10Comp' ? 'selected' : ''}>Net On/Off /10m</option>
             </select>
             ${renderMobileViewToggle('exMobileMode', state.exMobileMode)}
           </div>
@@ -2875,7 +3187,7 @@
         <div class="${state.exMobileMode === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-950 text-[11px] border-b border-slate-800">
-              <tr>${th('name', 'Jugador', 'left')}${th('teamShort', 'Equipo', 'left')}${th('pj', 'PJ')}${th('minPg', 'Min/p')}${th('ptsPg', 'Pts/p')}${th('tlm', 'TL')}${th('t2m', 'T2')}${th('t3m', 'T3')}${th('t3Vivo', 'T3 Vivo')}${th('efg', 'eFG%')}${th('fcPg', 'FC/p')}${th('pmComp', '+/- Comp')}${th('pmTot', '+/- Tot')}</tr>
+              <tr>${th('name', 'Jugador', 'left')}${th('teamShort', 'Equipo', 'left')}${th('pj', 'PJ')}${th('minPg', 'Min/p')}${th('ptsPg', 'Pts/p')}${th('tlm', 'TL')}${th('t2m', 'T2')}${th('t3m', 'T3')}${th('t3Vivo', 'T3 Vivo')}${th('efg', 'eFG%')}${th('fcPg', 'FC/p')}${th('pmComp', '+/- Comp')}${th('netOnOff10Comp', 'On/Off')}${th('impReal10Comp', 'Imp.Real')}${th('pmTot', '+/- Tot')}</tr>
             </thead>
             <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">
               ${list.map(p => `
@@ -2900,6 +3212,8 @@
 
     function renderExplorador() {
       const teamDropList = state.exScope === 'main' ? TEAMS : (state.exScope === 'ext' ? EXT_TEAMS : ALL_TEAMS);
+      const exMaxPjSlider = Math.max(1, LEAGUE_DYN.maxJornada, LEAGUE_DYN.maxTeamPj);
+      if (state.exMinPj > exMaxPjSlider) state.exMinPj = exMaxPjSlider;
       return `
         <div class="space-y-4 sm:space-y-5">
           <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
@@ -2920,7 +3234,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 overflow-x-auto md:flex-wrap no-scrollbar pb-0.5">
-              ${[['ALL', 'Todos'], ['TOP_COMP', 'Élite +/- (>+20)'], ['SNIPERS', 'Tiradores T3'], ['PAINT', 'Dominio T2'], ['HACK_FT', 'Objetivo TL'], ['FOUL_RISK', 'Faltas ≥2.8'], ['DISCIPLINE', 'Disciplina'], ['HOT_STREAK', '🔥 En Racha']].map(([id, lbl]) => `
+              ${[['ALL', 'Todos'], ['TOP_COMP', `Élite +/- (≥+${LEAGUE_DYN.elitePmCompPg.toFixed(1)}/p)`], ['IMP_REAL', '⭐ Imp. Real On/Off'], ['SNIPERS', 'Tiradores T3'], ['PAINT', 'Dominio T2'], ['HACK_FT', 'Objetivo TL'], ['FOUL_RISK', 'Faltas ≥2.8'], ['DISCIPLINE', 'Disciplina'], ['HOT_STREAK', '🔥 En Racha']].map(([id, lbl]) => `
                 <button type="button" onclick="setExPreset('${id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border ${state.exPreset === id ? 'bg-blue-500 text-slate-950 border-blue-400' : 'bg-slate-950 text-slate-300 border-slate-800'}">${lbl}</button>`).join('')}
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
@@ -2934,7 +3248,7 @@
               </div>
               <div class="${state.exShowFilters ? 'block' : 'hidden md:block'} bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
                 <div class="flex justify-between text-[10px] font-mono text-slate-400"><span>Mín. PJ</span><span id="lbl-exMinPj" class="text-blue-400 font-bold">${state.exMinPj}</span></div>
-                <input type="range" min="1" max="14" value="${state.exMinPj}" oninput="onExSliderInput('exMinPj', this.value)" class="w-full" />
+                <input type="range" min="1" max="${exMaxPjSlider}" value="${state.exMinPj}" oninput="onExSliderInput('exMinPj', this.value)" class="w-full" />
               </div>
               <div class="${state.exShowFilters ? 'block' : 'hidden md:block'} bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
                 <div class="flex justify-between text-[10px] font-mono text-slate-400"><span>Mín. Min/p</span><span id="lbl-exMinMinPg" class="text-blue-400 font-bold">${state.exMinMinPg}</span></div>
@@ -3290,6 +3604,32 @@
               <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><div class="text-[10px] font-sans uppercase text-slate-400">+/- Global</div><div class="text-xl sm:text-2xl font-extrabold ${pmColor(p.pmTot)} mt-0.5">${fmtSigned(p.pmTot)}</div><div class="text-[10px] text-slate-500">30m: ${fmtSigned(p.pm30, 1)}</div></div>
               <div class="p-3 rounded-xl bg-slate-950 border border-blue-500/30"><div class="text-[10px] font-sans uppercase text-blue-300">eFG% / TS%</div><div class="text-lg font-extrabold text-blue-300 mt-0.5">${fmtPct(p.efg)}</div><div class="text-[10px] text-amber-300">TS ${fmtPct(p.ts)} · FC ${fmtNum(p.fcPg)}</div></div>
             </div>
+            ${p.pmGames > 0 ? `
+            <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/80 border border-blue-500/30 space-y-2.5">
+              <div class="flex items-center justify-between flex-wrap gap-1">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-300">⚖️ Impacto Desglosado: En Pista (ON) vs Banquillo (OFF)</span>
+                <span class="text-[10px] font-mono text-slate-500">Mantén >1s sobre cada métrica para ver su definición</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-[11px]">
+                ${[
+                  { lbl: `Partidos Competitivos (${p.pmCompGames} PJ)`, onPm: p.pmComp, onM: p.onMinComp, on10: p.onPm10Comp, offPm: p.offPmComp, offM: p.offMinComp, off10: p.offPm10Comp, net: p.netOnOff10Comp, vse: p.vseComp, imp: p.impReal10Comp, border: 'border-emerald-500/30' },
+                  { lbl: `Global Temporada (${p.pmGames} PJ)`, onPm: p.pmTot, onM: p.onMin, on10: p.onPm10, offPm: p.offPm, offM: p.offMin, off10: p.offPm10, net: p.netOnOff10, vse: p.vse, imp: p.impReal10, border: 'border-slate-800' }
+                ].map(b => `
+                  <div class="p-3 rounded-xl bg-slate-900 border ${b.border} space-y-2">
+                    <div class="font-sans text-[11px] font-bold text-slate-200">${b.lbl}</div>
+                    <div class="grid grid-cols-2 gap-1.5 text-center">
+                      <div data-metric-tip="onPm" class="metric-tip-box p-1.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[9px] font-sans text-slate-400">ON (En pista · ${b.onM}m)</div><div class="text-sm font-black ${pmColor(b.onPm)}">${fmtSigned(b.onPm)} <span class="text-[10px] font-semibold">(${fmtSigned(b.on10,1)}/10)</span></div></div>
+                      <div data-metric-tip="offPm" class="metric-tip-box p-1.5 rounded-lg bg-slate-950 border border-slate-800"><div class="text-[9px] font-sans text-slate-400">OFF (Banquillo · ${b.offM}m)</div><div class="text-sm font-black ${pmColor(b.offPm)}">${fmtSigned(b.offPm)} <span class="text-[10px] font-semibold">(${fmtSigned(b.off10,1)}/10)</span></div></div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-center text-[10px]">
+                      <div data-metric-tip="netOnOff" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950"><div class="font-sans text-slate-500">Net On/Off</div><div class="font-extrabold ${pmColor(b.net)}">${fmtSigned(b.net,1)}/10</div></div>
+                      <div data-metric-tip="vse" class="metric-tip-box py-1 px-1 rounded-lg bg-slate-950"><div class="font-sans text-slate-500">VSE</div><div class="font-extrabold ${pmColor(b.vse)}">${fmtSigned(b.vse,1)}</div></div>
+                      <div data-metric-tip="impReal" class="metric-tip-box py-1 px-1 rounded-lg bg-amber-500/10 border border-amber-500/30"><div class="font-sans text-amber-300">Imp. Real</div><div class="font-black ${pmColor(b.imp)}">${fmtSigned(b.imp,1)}/10</div></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>` : ''}
             <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5">
               <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Efectividad y Distribución de Puntos${p.noMissFgGames > 0 ? ` (T2/T3 excl. ${p.noMissFgGames} PJ sin fallos)` : ''}</div>
               ${shotBar('Tiros Libres (TL)', p.tlm, p.tla, p.tlPct, p.tlPct !== null && p.tlPct <= 50 ? 'bg-rose-500' : 'bg-amber-400')}
@@ -3693,6 +4033,8 @@
     window.selectExpTeam = (id) => { state.expTeamId = id; state.expEditingTeamNote = false; renderApp(); };
     window.setExpSplit = (sp) => { state.expSplit = sp; renderApp(); };
     window.setExpPmMode = (mode) => { state.expPmMode = mode; renderApp(); };
+    window.setExpImpactView = (v) => { state.expImpactView = v; renderApp(); };
+    window.setExpRosterLevel = (lv) => { state.expRosterLevel = lv; if (lv === 'advanced' && ['pmComp', 'pmTot', 'ptsPg'].includes(state.expSortBy)) state.expSortBy = state.expPmMode === 'comp' ? 'impReal10Comp' : 'impReal10'; else if (lv === 'general' && ['impReal10Comp', 'impReal10', 'netOnOff10Comp', 'netOnOff10', 'vseComp', 'vse'].includes(state.expSortBy)) state.expSortBy = 'pmComp'; renderApp(); };
     window.setExpSort = (key) => {
       if (state.expSortBy === key) state.expSortDir = state.expSortDir === 'desc' ? 'asc' : 'desc';
       else { state.expSortBy = key; state.expSortDir = key === 'name' ? 'asc' : 'desc'; }
@@ -3904,6 +4246,8 @@
       else if (preset === 'FOUL_RISK') { state.exSortBy = 'fcPg'; state.exSortDir = 'desc'; }
       else if (preset === 'DISCIPLINE') { state.exSortBy = 'fcPg'; state.exSortDir = 'asc'; }
       else if (preset === 'HOT_STREAK') { state.exSortBy = 't3Vivo'; state.exSortDir = 'desc'; }
+      else if (preset === 'IMP_REAL') { state.exSortBy = 'impReal10Comp'; state.exSortDir = 'desc'; }
+      else if (preset === 'TOP_COMP') { state.exSortBy = 'pmCompPg'; state.exSortDir = 'desc'; }
       else { state.exSortBy = 'pmComp'; state.exSortDir = 'desc'; }
       renderApp();
     };
@@ -4170,7 +4514,7 @@
       const blob = new Blob([data], { type: 'application/json' });
       const file = new File([blob], 'partidos.json', { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Respaldo CB Pla Scouting v3.2' }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: 'Respaldo CB Pla Scouting v3.3' }); return; } catch (e) {}
       }
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = 'partidos.json'; a.click(); URL.revokeObjectURL(url);
