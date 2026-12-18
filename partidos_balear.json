@@ -2,7 +2,7 @@
   "version": 3,
   "leagueId": "balear",
   "season": "2026-27",
-  "updatedAt": "2026-12-17T22:31:27.371Z",
+  "updatedAt": null,
   "adminPin": "2026",
   "protectEditsWithPin": true,
   "phaseConfig": {
@@ -17,104 +17,7 @@
       "Primera Balear",
       "Segunda Balear"
     ],
-    "teamGroups": {
-      "bal_cd_alcazar": {
-        "p1": "Grupo 1",
-        "p2": "Primera Balear"
-      },
-      "bal_basquet_calvia": {
-        "p1": "Grupo 1",
-        "p2": "Segunda Balear"
-      },
-      "bal_cb_pla": {
-        "p1": "Grupo 1",
-        "p2": "Primera Balear"
-      },
-      "bal_jovent_menorca": {
-        "p1": "Grupo 1",
-        "p2": "Segunda Balear"
-      },
-      "bal_cb_andratx": {
-        "p1": "Grupo 1",
-        "p2": "Segunda Balear"
-      },
-      "bal_sant_antoni": {
-        "p1": "Grupo 1",
-        "p2": "Segunda Balear"
-      },
-      "bal_puig_ibiza": {
-        "p1": "Grupo 2",
-        "p2": "Primera Balear"
-      },
-      "bal_sa_indioteria": {
-        "p1": "Grupo 2",
-        "p2": "Primera Balear"
-      },
-      "bal_basquet_manacor": {
-        "p1": "Grupo 2",
-        "p2": "Segunda Balear"
-      },
-      "bal_sant_josep": {
-        "p1": "Grupo 2",
-        "p2": "Segunda Balear"
-      },
-      "bal_es_castell": {
-        "p1": "Grupo 2",
-        "p2": "Segunda Balear"
-      },
-      "bal_son_cotoner": {
-        "p1": "Grupo 2",
-        "p2": "Segunda Balear"
-      },
-      "bal_sa_pobla": {
-        "p1": "Grupo 3",
-        "p2": "Primera Balear"
-      },
-      "bal_cb_llucmajor": {
-        "p1": "Grupo 3",
-        "p2": "Primera Balear"
-      },
-      "bal_joan_capo": {
-        "p1": "Grupo 3",
-        "p2": "Segunda Balear"
-      },
-      "bal_cbsm": {
-        "p1": "Grupo 3",
-        "p2": "Segunda Balear"
-      },
-      "bal_cb_campos": {
-        "p1": "Grupo 3",
-        "p2": "Segunda Balear"
-      },
-      "bal_sa_real_ibiza": {
-        "p1": "Grupo 3",
-        "p2": "Segunda Balear"
-      },
-      "bal_bahia_san_agustin": {
-        "p1": "Grupo 4",
-        "p2": "Primera Balear"
-      },
-      "bal_cb_boscos": {
-        "p1": "Grupo 4",
-        "p2": "Segunda Balear"
-      },
-      "bal_la_salle_palma": {
-        "p1": "Grupo 4",
-        "p2": "Primera Balear"
-      },
-      "bal_ciutat_inca": {
-        "p1": "Grupo 4",
-        "p2": "Segunda Balear"
-      },
-      "bal_ciutadella_ponent": {
-        "p1": "Grupo 4",
-        "p2": "Segunda Balear"
-      },
-      "bal_basquet_arta": {
-        "p1": "Grupo 4",
-        "p2": "Segunda Balear"
-      }
-    }
+    "teamGroups": {}
   },
   "addedGames": [],
   "addedPlayers": [],
