@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Scouting Táctico Baleares v4.1 · Insular & Balear</title>
+  <title>Scouting Táctico Baleares v4.1.1 · Insular & Balear</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
@@ -51,12 +51,12 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 id="header-main-title" class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
-                SCOUTING TÁCTICO <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1</span>
+                SCOUTING TÁCTICO <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1.1</span>
               </h1>
               <span id="header-club-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">CB PLA</span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-400 truncate">
-              <span class="sm:hidden" id="mobile-header-subtitle">Scouting Baleares · v4.1</span>
+              <span class="sm:hidden" id="mobile-header-subtitle">Scouting Baleares · v4.1.1</span>
               <span class="hidden sm:inline" id="desktop-header-subtitle">Multi-Liga (Insular & Balear) · Club Actual · Histórico & Doblados · ON/OFF · Estrategia 5v5</span>
             </p>
           </div>
@@ -83,7 +83,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ventaja</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Alerta</span>
       </div>
-      <div class="font-mono text-[11px] text-slate-500">v4.1 Multi-Liga · TOP+F2 Automático · Logos Ajustados · Carga por Jornadas · ON/OFF · Estrategia 5v5</div>
+      <div class="font-mono text-[11px] text-slate-500">v4.1.1 Multi-Liga · TOP+F2 · Explorador Pro · Auto-Detección Precisa · Carga por Jornadas</div>
     </div>
   </footer>
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 safe-bottom"></nav>
@@ -428,7 +428,7 @@
         const payload = loadCustomState(lg.id);
         payload.updatedAt = new Date().toISOString();
         const body = {
-          message: `Sync ${lg.shortName} v4.1 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
+          message: `Sync ${lg.shortName} v4.1.1 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
           content: utf8ToBase64(JSON.stringify(payload, null, 2)),
           branch: cfg.branch
         };
@@ -1636,17 +1636,116 @@
       return sc;
     }
 
+    function getActiveRosterForDetection(team) {
+      if (!team) return [];
+      // Ignorar jugadores fantasma con 0 PJ (p. ej. sobrantes de un partido borrado) si hay jugadores con partidos jugados
+      const rawT = LIVE_TEAMS_RAW.find(x => x.id === team.id) || LIVE_EXT_RAW.find(x => x.id === team.id);
+      const usedIdx = new Set();
+      if (rawT && Array.isArray(rawT.games)) {
+        rawT.games.forEach(g => (g.box || []).forEach(b => { if (b && b[0] !== undefined) usedIdx.add(b[0]); }));
+      }
+      if (usedIdx.size > 0 && Array.isArray(team.roster)) {
+        return team.roster.filter((_, idx) => usedIdx.has(idx));
+      }
+      return (team.players || []).filter(p => p.pj > 0);
+    }
+
     function detectTeamInPool(rows, pool) {
       let best = { teamId: null, score: 0, isExternal: false };
       pool.forEach(t => {
+        const activeRoster = getActiveRosterForDetection(t);
+        if (!activeRoster.length) return;
         let hits = 0;
-        rows.forEach(r => { if (Math.max(0, ...(t.roster || []).map(ri => scoreNameMatch(r.name, ri))) >= 24) hits++; });
+        rows.forEach(r => { if (Math.max(0, ...activeRoster.map(ri => scoreNameMatch(r.name, ri))) >= 24) hits++; });
         if (hits > best.score) best = { teamId: t.id, score: hits, isExternal: !!t.isExternal };
       });
       return best;
     }
+
+    function matchSideTextToTeam(sideTxt, pool) {
+      const st = normStr(sideTxt);
+      if (!st) return null;
+      const noise = new Set(['CB', 'BC', 'CD', 'SCD', 'CLUB', 'BASQUET', 'BASKET', 'MENORCA', 'IBIZA', 'PALMA', 'MALLORCA', 'DE', 'DEL', 'LA', 'LAS', 'LOS', 'EL', 'D', 'RTE']);
+      // Detectar sufijo de filial A / B al final del nombre (para diferenciar CB Nord A vs B o Sa Pobla A vs B)
+      const stSuffixM = st.match(/\b([AB])$/);
+      const stSuffix = stSuffixM ? stSuffixM[1] : null;
+      let bestId = null, bestSc = 0;
+      pool.forEach(t => {
+        const club = getClubInfoForTeam(t);
+        const sn = normStr(t.shortName), fn = normStr(t.name);
+        const tSuffixM = sn.match(/\b([AB])$/) || fn.match(/\b([AB])$/);
+        const tSuffix = tSuffixM ? tSuffixM[1] : null;
+        // Evitar cruzar equipo A con equipo B del mismo club
+        if (stSuffix && tSuffix && stSuffix !== tSuffix) return;
+        const cands = [sn, fn, ...(club ? (club.aliases || []).map(normStr) : [])].filter(c => c && c.length >= 3);
+        let sc = 0;
+        cands.forEach((c, idx) => {
+          // Si este equipo tiene sufijo A/B y el alias del club NO lo tiene, darle menos prioridad que sn/fn
+          const isExactOwn = idx < 2;
+          if (st === c) sc = Math.max(sc, isExactOwn ? 320 : 240);
+          else if (c.length >= 4 && (` ${st} `.includes(` ${c} `))) sc = Math.max(sc, (isExactOwn ? 170 : 140) + c.length);
+          else if (st.length >= 4 && (` ${c} `.includes(` ${st} `))) sc = Math.max(sc, (isExactOwn ? 150 : 120) + st.length);
+          else {
+            const stToks = st.split(' ').filter(w => w.length >= 3 && !noise.has(w));
+            const cToks = c.split(' ').filter(w => w.length >= 3 && !noise.has(w));
+            if (stToks.length && cToks.length) {
+              const inter = stToks.filter(w => cToks.includes(w));
+              if (inter.length) {
+                const ratio = inter.length / Math.max(stToks.length, cToks.length);
+                sc = Math.max(sc, Math.round(60 + ratio * 65 + inter.reduce((s, w) => s + w.length, 0)));
+              }
+            }
+          }
+        });
+        if (stSuffix && tSuffix && stSuffix === tSuffix && sc > 0) sc += 40;
+        if (sc > bestSc) { bestSc = sc; bestId = t.id; }
+      });
+      return bestSc >= 80 ? bestId : null;
+    }
+
+    function detectMatchMetaFromText(rawText, fileName, pool) {
+      const txt = String(rawText || '');
+      // Cortar antes de TIRS / Estadístiques para leer SOLO la cabecera del acta
+      const cutIdx = (() => {
+        const a = txt.search(/\bTIRS\b|Estadístiques|Estadisticas|Jugador\/a/i);
+        return a >= 0 ? Math.min(a, 700) : Math.min(txt.length, 500);
+      })();
+      const preText = txt.slice(0, cutIdx);
+      let detectedJ = null;
+      const jm = preText.match(/JORNADA\s*(\d{1,2})/i) || preText.match(/\bJ\s*(\d{1,2})\b/i) || String(fileName || '').match(/\bJ(\d{1,2})\b/i);
+      if (jm) detectedJ = `J${parseInt(jm[1], 10)}`;
+
+      let hdrA = null, hdrB = null;
+      const preLines = preText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      for (const ln of preLines) {
+        // Formato: "JORNADA 2: CD ALCAZAR MENORCA 113 - 33 BASQUET SANT ANTONI" o "EQUIPO A vs EQUIPO B"
+        const cleanLn = ln.replace(/^JORNADA\s*\d+\s*[:\-–]?\s*/i, '').trim();
+        let leftTxt = '', rightTxt = '';
+        const mScore = cleanLn.match(/^(.+?)\s+\d{1,3}\s*[-–]\s*\d{1,3}\s+(.+)$/);
+        const mVs = !mScore ? cleanLn.match(/^(.+?)\s+vs\.?\s+(.+)$/i) : null;
+        if (mScore) { leftTxt = mScore[1]; rightTxt = mScore[2]; }
+        else if (mVs) { leftTxt = mVs[1]; rightTxt = mVs[2]; }
+        if (leftTxt && rightTxt) {
+          const a = matchSideTextToTeam(leftTxt, pool);
+          const b = matchSideTextToTeam(rightTxt, pool);
+          if (a || b) { hdrA = a; hdrB = b; break; }
+        }
+      }
+
+      // Fallback al nombre del archivo subido (ej: "J2-01 ALCAZAR vs SANT ANTONI.txt")
+      if ((!hdrA || !hdrB) && fileName) {
+        const base = String(fileName).replace(/\.txt$/i, '').replace(/^J\d+(?:[-_]\d+)?\s*/i, '').trim();
+        const mFn = base.match(/^(.+?)\s+vs\.?\s+(.+)$/i);
+        if (mFn) {
+          if (!hdrA) hdrA = matchSideTextToTeam(mFn[1], pool);
+          if (!hdrB) hdrB = matchSideTextToTeam(mFn[2], pool);
+        }
+      }
+
+      return { hdrA, hdrB, detectedJ };
+    }
+
     function detectTeamsByHeaderText(rawText, pool) {
-      // Extrae nombres de equipos de la cabecera o tiempos muertos cuando aún no hay plantillas cargadas (p. ej. Balear J1)
       const head = normStr(String(rawText || '').slice(0, 1500));
       const hits = [];
       pool.forEach(t => {
@@ -1878,7 +1977,7 @@
       // Pestaña 7: Carga Dual + Rivales Externos + Sync GitHub + Seguridad PIN
       impMode: 'single', impTeamIdA: 'cb_pla', impTeamIdB: 'cb_nord_b', impSide: 'A',
       impExtTeamId: 'AUTO', impSaveExt: true,
-      impJ: 'J10', impDate: '', impRival: '', impComp: true, impPhase: 1, impKey: '', impRawText: '',
+      impJ: 'J10', impDate: '', impRival: '', impComp: true, impPhase: 1, impKey: '', impRawText: '', impFileName: '',
       impManualMapA: {}, impManualMapB: {}, impOverrideNoMissA: {}, impOverrideNoMissB: {},
       impPreview: null, ghShowToken: false, ghShowPanel: false, secShowPanel: false, seasonsShowPanel: false, groupsShowPanel: false, grpAdminSearch: '', planShowAllRivals: false, expShowAllLeague: false, cargaPhaseFilter: 'ALL', cargaJornadaFilter: 'ALL', cargaSearch: '', cargaOpenJornadas: {}
     };
@@ -1892,7 +1991,7 @@
       if (crestEl && userTm) crestEl.innerHTML = crestImg(userTm.id, 'w-9 h-9 sm:w-10 sm:h-10 border-2 border-amber-400/80 shadow-lg shadow-amber-500/20');
       const titleEl = document.getElementById('header-main-title');
       if (titleEl) {
-        titleEl.innerHTML = `${escapeHtml(lg.shortName.toUpperCase())} <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING</span> <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1</span>`;
+        titleEl.innerHTML = `${escapeHtml(lg.shortName.toUpperCase())} <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING</span> <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1.1</span>`;
       }
       const badgeEl = document.getElementById('header-club-badge');
       if (badgeEl && userTm) badgeEl.textContent = `${userTm.shortName.toUpperCase()} · STAFF`;
@@ -2157,7 +2256,7 @@
             <div class="text-center space-y-2.5">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono font-bold">
                 <span>🏀 SCOUTING TÁCTICO BALEARES</span>
-                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px]">v4.1</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px]">v4.1.1</span>
               </div>
               <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Selecciona Competición</h1>
               <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">Elige la liga y después tu club para abrir el centro de scouting adaptado, con cruce automático de clubes y jugadores doblados entre Insular y Balear.</p>
@@ -2432,7 +2531,7 @@
         <div class="space-y-4 sm:space-y-6">
           <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v4.1</span></div>
+              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v4.1.1</span></div>
               <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-400">${teamsWithGames.length}/${scopeTeams.length}</span><span class="text-[11px] text-slate-400 truncate">${escapeHtml(grpLabel)}</span></div>
               <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500">${phaseLbl} · ${totalGames} PJ · ${scopePlayers.length} fichas</p>
             </div>
@@ -2669,10 +2768,8 @@
                   <td class="py-2.5 px-2.5 text-right font-bold text-blue-300">${fmtPct(p.efg)}</td>
                   <td class="py-2.5 px-2.5 text-right text-slate-300">${fmtPct(p.ts)}</td>
                   <td class="py-2.5 px-2.5 text-right ${p.fcPg !== null && p.fcPg >= 2.8 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${fmtNum(p.fcPg)}</td>
-                  <td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmComp)}">${fmtSigned(p.pmComp)}</td>
-                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p.netOnOff10Comp)}">${fmtSigned(p.netOnOff10Comp, 1)}</td>
-                  <td class="py-2.5 px-2.5 text-right font-extrabold bg-amber-500/5 ${pmColor(p.impReal10Comp)}">${fmtSigned(p.impReal10Comp, 1)}</td>
-                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p.pmTot)}">${fmtSigned(p.pmTot)}</td>
+                  ${compUi ? `<td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmComp)}">${fmtSigned(p.pmComp)}</td>` : ''}
+                  <td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmTot)}">${fmtSigned(p.pmTot)}</td>
                   <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(p[kNet])}">${fmtSigned(p[kNet], 1)}<div class="text-[9px] text-slate-500">OFF ${fmtSigned(p[kOffPm])}</div></td>
                 </tr>`).join('')}
             </tbody>
@@ -3830,6 +3927,7 @@
 
     // PESTAÑA 6: EXPLORADOR CON FILTRO SÚPER GRUPO A / RIVALES EXTERNOS / TODOS
     function renderExploradorResultsInner() {
+      const compUi = isCompModeEnabled();
       const basePool = getVisibleTeamsForGroup().flatMap(t => t.players);
       let list = basePool.map(p => getPlayerView(p, state.exSplit));
       if (state.exPreset === 'TOP_COMP') list = list.filter(p => !p.isExternal && p.pmCompPg !== null && p.pmCompGames >= 2 && (p.minPg || 0) >= 12 && p.pmCompPg >= LEAGUE_DYN.elitePmCompPg);
@@ -3856,7 +3954,7 @@
 
       return `
         <div class="px-4 sm:px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
-          <span class="text-xs text-slate-400"><strong class="text-white">${list.length}</strong> jugadores (${state.exScope === 'main' ? 'Súper Grupo A' : (state.exScope === 'ext' ? 'Rivales Externos' : 'Todos')} · ${state.exSplit === 'home' ? 'Casa' : state.exSplit === 'away' ? 'Fuera' : 'Global'})</span>
+          <span class="text-xs text-slate-400"><strong class="text-white">${list.length}</strong> jugadores (${escapeHtml(resolveActiveGroupName() || getLeagueCfg(state.activeLeagueId).shortName)} · ${state.exSplit === 'home' ? 'Casa' : state.exSplit === 'away' ? 'Fuera' : 'Global'})</span>
           <div class="flex items-center gap-2">
             <select onchange="setExSortSelect(this.value)" class="md:hidden bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-[11px] font-bold text-white">
               <option value="pmComp" ${state.exSortBy === 'pmComp' ? 'selected' : ''}>+/- Comp</option>
@@ -3891,10 +3989,10 @@
         <div class="${state.exMobileMode === 'table' ? 'block' : 'hidden md:block'} overflow-x-auto">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-950 text-[11px] border-b border-slate-800">
-              <tr>${th('name', 'Jugador', 'left')}${th('teamShort', 'Equipo', 'left')}${th('pj', 'PJ')}${th('minPg', 'Min/p')}${th('ptsPg', 'Pts/p')}${th('tlm', 'TL')}${th('t2m', 'T2')}${th('t3m', 'T3')}${th('t3Vivo', 'T3 Vivo')}${th('efg', 'eFG%')}${th('fcPg', 'FC/p')}${th('pmComp', '+/- Comp')}${th('netOnOff10Comp', 'On/Off')}${th('impReal10Comp', 'Imp.Real')}${th('pmTot', '+/- Tot')}</tr>
+              <tr>${th('name', 'Jugador', 'left')}${th('teamShort', 'Equipo', 'left')}${th('pj', 'PJ')}${th('minPg', 'Min/p')}${th('ptsPg', 'Pts/p')}${th('tlm', 'TL')}${th('t2m', 'T2')}${th('t3m', 'T3')}${th('t3Vivo', 'T3 Vivo')}${th('efg', 'eFG%')}${th('fcPg', 'FC/p')}${compUi ? th('pmComp', '+/- Comp') : ''}${th(compUi ? 'netOnOff10Comp' : 'netOnOff10', 'On/Off')}${th(compUi ? 'impReal10Comp' : 'impReal10', 'Imp.Real')}${th('pmTot', compUi ? '+/- Tot' : '+/-')}</tr>
             </thead>
             <tbody class="divide-y divide-slate-800/70 font-mono tabular-nums">
-              ${list.map(p => `
+              ${list.length === 0 ? `<tr><td colspan="${compUi ? 15 : 14}" class="py-8 text-center font-sans text-slate-500">Ningún jugador cumple los filtros actuales.</td></tr>` : list.map(p => `
                 <tr onclick="openPlayerModal('${p.teamId}','${escapeAttr(p.name)}')" class="cursor-pointer ${p.isUserTeam ? 'bg-amber-500/5 hover:bg-amber-500/15' : 'hover:bg-slate-800/60'} transition-colors">
                   <td class="py-2.5 px-2.5 font-sans font-bold text-white sticky-col whitespace-nowrap">${escapeHtml(p.name)} <span class="text-[10px] font-mono text-slate-500">${p.num}</span></td>
                   <td class="py-2.5 px-2.5 font-sans whitespace-nowrap"><div class="flex items-center gap-1.5">${crestImg(p.teamId, 'w-5 h-5')}<span class="${p.isUserTeam ? 'text-amber-300 font-bold' : (p.isExternal ? 'text-amber-300/80' : 'text-slate-300')}">${p.isExternal ? '[Ext] ' : ''}${escapeHtml(p.teamShort)}</span></div></td>
@@ -3907,6 +4005,8 @@
                   <td class="py-2.5 px-2.5 text-right font-bold text-blue-300">${fmtPct(p.efg)}</td>
                   <td class="py-2.5 px-2.5 text-right ${p.fcPg !== null && p.fcPg >= 2.8 ? 'text-rose-400 font-bold' : 'text-slate-300'}">${fmtNum(p.fcPg)}</td>
                   ${compUi ? `<td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmComp)}">${fmtSigned(p.pmComp)}</td>` : ''}
+                  <td class="py-2.5 px-2.5 text-right font-bold ${pmColor(compUi ? p.netOnOff10Comp : p.netOnOff10)}">${fmtSigned(compUi ? p.netOnOff10Comp : p.netOnOff10, 1)}</td>
+                  <td class="py-2.5 px-2.5 text-right font-extrabold bg-amber-500/5 ${pmColor(compUi ? p.impReal10Comp : p.impReal10)}">${fmtSigned(compUi ? p.impReal10Comp : p.impReal10, 1)}</td>
                   <td class="py-2.5 px-2.5 text-right font-extrabold ${pmColor(p.pmTot)}">${fmtSigned(p.pmTot)}</td>
                 </tr>`).join('')}
             </tbody>
@@ -4373,6 +4473,7 @@
             <div class="flex items-center justify-between flex-wrap gap-2">
               <div><h3 class="text-sm font-extrabold text-white">Partidos Cargados por Jornada (${grouped.length}) · Ajustes (${overridesCount})</h3><p class="text-[11px] text-slate-400">Agrupados por <strong>Fase y Jornada</strong> (independiente de fechas aplazadas). Cada registro actualiza y borra ambos equipos a la vez.</p></div>
               <div class="flex items-center gap-2">
+                ${(custom.addedPlayers || []).length > 0 ? `<button type="button" onclick="cleanOrphanPlayersAction()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-500/20 text-xs font-bold text-blue-300 border border-slate-700" title="Elimina jugadores sobrantes de partidos borrados sin afectar a ningún acta">🧹 Limpiar 0 PJ</button>` : ''}
                 ${overridesCount > 0 ? `<button type="button" onclick="clearAllGameOverrides()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 border border-slate-700">Resetear ajustes (${overridesCount})</button>` : ''}
                 ${grouped.length > 0 ? `<button type="button" onclick="resetAllCustomGames()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-xs font-bold text-rose-300 border border-rose-500/35">Limpiar cargados</button>` : ''}
               </div>
@@ -5306,30 +5407,48 @@
     };
     window.handleImportFileUpload = (input) => {
       const file = input.files && input.files[0]; if (!file) return;
+      state.impFileName = file.name || '';
       const reader = new FileReader();
-      reader.onload = (e) => { state.impRawText = String(e.target.result || ''); window.runImportAutoDetectAndPreview(); };
+      reader.onload = (e) => {
+        state.impRawText = String(e.target.result || '');
+        input.value = '';
+        window.runImportAutoDetectAndPreview();
+      };
       reader.readAsText(file, 'utf-8');
     };
     window.clearImportForm = () => {
-      state.impRawText = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
+      state.impRawText = ''; state.impFileName = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
       state.impOverrideNoMissA = {}; state.impOverrideNoMissB = {}; state.impRival = ''; state.impDate = ''; state.impKey = ''; state.impExtTeamId = 'AUTO'; renderApp();
     };
     window.runImportAutoDetectAndPreview = () => {
       if (!state.impRawText.trim()) { showToast('Pega el texto de TIRS y JUGADES o sube un .txt primero.'); return; }
       const tirs = parseFbibTirsJS(state.impRawText);
+      let detectedJFromHdr = null, mismatchWarn = '';
       if (tirs) {
         const detA = detectTeamInPool(tirs.teamA, TEAMS), detB = detectTeamInPool(tirs.teamB, TEAMS);
+        const meta = detectMatchMetaFromText(state.impRawText, state.impFileName, TEAMS);
+        detectedJFromHdr = meta.detectedJ;
         const hdrHits = detectTeamsByHeaderText(state.impRawText, TEAMS);
-        const idA = (detA.teamId && detA.score >= 2) ? detA.teamId : (hdrHits[0] || null);
-        const idB = (detB.teamId && detB.score >= 2 && detB.teamId !== idA) ? detB.teamId : (hdrHits.find(id => id !== idA) || null);
+
+        // Prioridad 1: Cabecera explícita ("JORNADA X: LOCAL pf - pc VISITANTE" o archivo "LOCAL vs VISITANTE")
+        // Prioridad 2: Coincidencia por jugadores activos (pj > 0)
+        // Prioridad 3: Menciones en texto / cabecera general
+        let idA = meta.hdrA || (detA.teamId && detA.score >= 2 ? detA.teamId : (hdrHits[0] || null));
+        let idB = (meta.hdrB && meta.hdrB !== idA) ? meta.hdrB : ((detB.teamId && detB.score >= 2 && detB.teamId !== idA) ? detB.teamId : (hdrHits.find(id => id !== idA) || null));
+
+        // Avisar si los jugadores activos en el acta coinciden fuertemente con OTRO equipo distinto al de la cabecera
+        if (meta.hdrA && detA.teamId && detA.score >= 4 && detA.teamId !== meta.hdrA) {
+          mismatchWarn = ` ⚠ Ojo: los jugadores locales coinciden con ${getTeamById(detA.teamId).shortName} (revisa jornadas previas).`;
+        } else if (meta.hdrB && detB.teamId && detB.score >= 4 && detB.teamId !== meta.hdrB) {
+          mismatchWarn = ` ⚠ Ojo: los jugadores visitantes coinciden con ${getTeamById(detB.teamId).shortName} (revisa jornadas previas).`;
+        }
+
+        state.impMode = 'dual'; state.impComp = true;
         if (idA && idB && idA !== idB) {
-          state.impMode = 'dual'; state.impTeamIdA = idA; state.impTeamIdB = idB; state.impComp = true;
+          state.impTeamIdA = idA; state.impTeamIdB = idB;
         } else if (idA || idB) {
-          state.impMode = 'dual'; state.impComp = true;
           state.impTeamIdA = idA || state.impTeamIdA;
           state.impTeamIdB = (idB && idB !== state.impTeamIdA) ? idB : (TEAMS.find(t => t.id !== state.impTeamIdA) || TEAMS[0]).id;
-        } else {
-          state.impMode = 'dual'; state.impComp = true;
         }
         if (tirs.dateShort) state.impDate = tirs.dateShort;
       }
@@ -5338,8 +5457,9 @@
       const pv = state.impPreview;
       if (pv && pv.ok) {
         const tmA = getTeamById(pv.sideA.teamId);
-        if (!state.impJ || /^J\d+$/.test(state.impJ)) state.impJ = `J${tmA.pj + 1}`;
-        if (pv.mode === 'dual') showToast(`Duelo directo detectado: ${tmA.shortName} vs ${getTeamById(pv.sideB.teamId).shortName}`);
+        if (detectedJFromHdr) state.impJ = detectedJFromHdr;
+        else if (!state.impJ || /^J\d+$/.test(state.impJ)) state.impJ = `J${tmA.pj + 1}`;
+        if (pv.mode === 'dual') showToast(`Duelo detectado: ${tmA.shortName} vs ${getTeamById(pv.sideB.teamId).shortName} (${state.impJ})${mismatchWarn}`);
         else {
           if (pv.extTeamId && pv.extTeamId !== 'NEW') { state.impExtTeamId = pv.extTeamId; state.impRival = getTeamById(pv.extTeamId).shortName; }
           else if (!state.impRival && pv.suggestedRival) state.impRival = pv.suggestedRival;
@@ -5439,28 +5559,93 @@
         saveCustomState(custom, true); rebuildData(); state.expTeamId = pv.sideA.teamId;
         showToast(`¡Partido integrado en ${mainTeam.shortName}${state.impSaveExt ? ` y rival ${rivalLabel}` : ''}! Pulsa «Publicar para todos».`);
       }
-      state.impRawText = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
+      state.impRawText = ''; state.impFileName = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
       state.impOverrideNoMissA = {}; state.impOverrideNoMissB = {}; state.impRival = ''; state.impKey = ''; state.impExtTeamId = 'AUTO';
       renderApp();
     };
+    function pruneOrphanAddedPlayers(custom, leagueId) {
+      const basePool = leagueId === 'balear' ? BASE_BALEAR_TEAMS_RAW : BASE_TEAMS_RAW;
+      const byTeam = new Map();
+      (custom.addedPlayers || []).forEach(ap => {
+        if (!byTeam.has(ap.teamId)) byTeam.set(ap.teamId, []);
+        byTeam.get(ap.teamId).push(ap);
+      });
+      let removedCount = 0;
+      const nextAddedPlayers = [];
+      byTeam.forEach((apList, tid) => {
+        const baseTeam = basePool.find(t => t.id === tid);
+        const baseLen = baseTeam ? (baseTeam.roster || []).length : 0;
+        const teamGames = (custom.addedGames || []).filter(ag => ag.teamId === tid);
+        const usedIdx = new Set();
+        teamGames.forEach(ag => {
+          (ag.game.box || []).forEach(b => { if (b && b[0] !== undefined) usedIdx.add(b[0]); });
+          (ag.game.stints || []).forEach(st => { (st[3] || []).forEach(id => usedIdx.add(id)); });
+        });
+        // Reconstruir lista de addedPlayers para este equipo y remapear índices si se eliminó algún huérfano
+        const remap = new Map();
+        let newIdx = baseLen;
+        apList.forEach((ap, i) => {
+          const oldIdx = baseLen + i;
+          if (usedIdx.has(oldIdx)) {
+            remap.set(oldIdx, newIdx);
+            nextAddedPlayers.push(ap);
+            newIdx++;
+          } else {
+            removedCount++;
+          }
+        });
+        if (removedCount > 0 && teamGames.length > 0) {
+          const mapId = (id) => (id >= baseLen && remap.has(id)) ? remap.get(id) : id;
+          teamGames.forEach(ag => {
+            if (Array.isArray(ag.game.box)) ag.game.box.forEach(b => { b[0] = mapId(b[0]); });
+            if (Array.isArray(ag.game.stints)) {
+              ag.game.stints.forEach(st => {
+                if (Array.isArray(st[3])) st[3] = st[3].map(mapId).sort((a, b) => a - b);
+                if (Array.isArray(st[4])) st[4].forEach(sh => { sh[0] = mapId(sh[0]); });
+                if (Array.isArray(st[6])) st[6].forEach(fc => { fc[0] = mapId(fc[0]); });
+              });
+            }
+          });
+        }
+      });
+      if (removedCount > 0) custom.addedPlayers = nextAddedPlayers;
+      return removedCount;
+    }
+
+    window.cleanOrphanPlayersAction = () => {
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
+      const n = pruneOrphanAddedPlayers(custom, lg.id);
+      if (n > 0) {
+        saveCustomState(custom, true, lg.id); rebuildData(); renderApp();
+        showToast(`Limpiados ${n} jugadores huérfanos (0 PJ). Pulsa «Publicar para todos».`);
+      } else {
+        showToast('No hay jugadores huérfanos en esta liga.');
+      }
+    };
+
     window.deleteCustomGame = (customId) => {
-      const custom = loadCustomState();
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
       const target = custom.addedGames.find(ag => ag.game && ag.game.customId === customId);
       const batchId = target && target.game ? target.game.batchId : null;
       const toRemove = new Set([customId]);
       if (batchId) custom.addedGames.forEach(ag => { if (ag.game && ag.game.batchId === batchId) toRemove.add(ag.game.customId); });
       custom.addedGames = custom.addedGames.filter(ag => !ag.game || !toRemove.has(ag.game.customId));
       toRemove.forEach(cid => { delete custom.gameOverrides[`custom::${cid}`]; });
-      saveCustomState(custom, true); rebuildData(); renderApp();
-      showToast('Partido eliminado de todos los equipos implicados. Pulsa «Publicar para todos».');
+      pruneOrphanAddedPlayers(custom, lg.id);
+      saveCustomState(custom, true, lg.id); rebuildData(); renderApp();
+      showToast('Partido y fichas huérfanas eliminados. Pulsa «Publicar para todos».');
     };
     window.deleteCustomMatch = (customIdsCsv) => {
-      const custom = loadCustomState();
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const custom = loadCustomState(lg.id);
       const toRemove = new Set(String(customIdsCsv || '').split(',').filter(Boolean));
       custom.addedGames = custom.addedGames.filter(ag => !ag.game || !toRemove.has(ag.game.customId));
       toRemove.forEach(cid => { delete custom.gameOverrides[`custom::${cid}`]; });
-      saveCustomState(custom, true); rebuildData(); renderApp();
-      showToast('Partido unificado eliminado (ambos equipos actualizados). Pulsa «Publicar para todos».');
+      pruneOrphanAddedPlayers(custom, lg.id);
+      saveCustomState(custom, true, lg.id); rebuildData(); renderApp();
+      showToast('Partido unificado eliminado (y jugadores sin PJ limpiados). Pulsa «Publicar para todos».');
     };
     window.resetAllCustomGames = () => {
       const cur = loadCustomState();
@@ -5473,7 +5658,7 @@
       const fn = getLeagueCfg(state.activeLeagueId).livePath;
       const file = new File([blob], fn, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Respaldo Scouting Baleares v4.1' }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: 'Respaldo Scouting Baleares v4.1.1' }); return; } catch (e) {}
       }
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fn; a.click(); URL.revokeObjectURL(url);
