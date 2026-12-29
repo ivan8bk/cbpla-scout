@@ -1,8 +1,27 @@
 {
-  "version": 2,
-  "updatedAt": "2026-12-17T07:33:48.985Z",
+  "version": 3,
+  "leagueId": "insular",
+  "season": "2026-27",
+  "updatedAt": "2026-12-29T17:11:33.096Z",
   "adminPin": "2026",
   "protectEditsWithPin": true,
+  "phaseConfig": {
+    "activePhase": "1",
+    "phase1Groups": [
+      "Grupo 1",
+      "Grupo 2",
+      "Grupo 3",
+      "Grupo 4",
+      "Grupo 5"
+    ],
+    "phase2Groups": [
+      "Grupo A",
+      "Grupo B",
+      "Grupo C",
+      "Grupo D"
+    ],
+    "teamGroups": {}
+  },
   "addedGames": [
     {
       "teamId": "scd_hispania",
@@ -33813,5 +33832,6 @@
   "customNotes": {
     "teams": {},
     "players": {}
-  }
+  },
+  "archivedSeasons": []
 }
