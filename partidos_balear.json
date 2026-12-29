@@ -2,7 +2,7 @@
   "version": 3,
   "leagueId": "balear",
   "season": "2026-27",
-  "updatedAt": "2026-12-29T17:09:57.589Z",
+  "updatedAt": "2026-12-29T17:11:15.473Z",
   "adminPin": "2026",
   "protectEditsWithPin": true,
   "phaseConfig": {
@@ -15,7 +15,8 @@
     ],
     "phase2Groups": [
       "Primera Balear",
-      "Segunda Balear"
+      "Grupo B",
+      "Grupo C"
     ],
     "teamGroups": {
       "bal_cd_alcazar": {
