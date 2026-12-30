@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <title>Scouting Táctico Baleares v4.1.1 · Insular & Balear</title>
+  <title>Scouting Táctico Baleares v4.2 · Insular & Balear</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
@@ -51,12 +51,12 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
               <h1 id="header-main-title" class="text-sm sm:text-lg font-extrabold tracking-tight text-white truncate">
-                SCOUTING TÁCTICO <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1.1</span>
+                SCOUTING TÁCTICO <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.2</span>
               </h1>
               <span id="header-club-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">CB PLA</span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-400 truncate">
-              <span class="sm:hidden" id="mobile-header-subtitle">Scouting Baleares · v4.1.1</span>
+              <span class="sm:hidden" id="mobile-header-subtitle">Scouting Baleares · v4.2</span>
               <span class="hidden sm:inline" id="desktop-header-subtitle">Multi-Liga (Insular & Balear) · Club Actual · Histórico & Doblados · ON/OFF · Estrategia 5v5</span>
             </p>
           </div>
@@ -83,7 +83,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ventaja</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Alerta</span>
       </div>
-      <div class="font-mono text-[11px] text-slate-500">v4.1.1 Multi-Liga · TOP+F2 · Explorador Pro · Auto-Detección Precisa · Carga por Jornadas</div>
+      <div class="font-mono text-[11px] text-slate-500">v4.2 Multi-Liga · Carga por Lotes (Semáforo) · Editor Simétrico · Partidos Base+Cargados · Guía Admin</div>
     </div>
   </footer>
   <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 safe-bottom"></nav>
@@ -98,6 +98,9 @@
   </div>
   <div id="pin-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4" onclick="handlePinModalBackdrop(event)">
     <div id="pin-modal-card" class="w-full max-w-xs bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl overflow-hidden sheet-enter"></div>
+  </div>
+  <div id="owner-guide-backdrop" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center bg-slate-950/85 backdrop-blur-sm sm:p-4" onclick="handleOwnerGuideBackdrop(event)">
+    <div id="owner-guide-card" class="w-full sm:max-w-3xl max-h-[92vh] bg-slate-900 border-t sm:border border-amber-500/45 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col"></div>
   </div>
   <div id="toast-box" class="fixed bottom-24 md:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 flex justify-center sm:justify-end">
     <div class="px-4 py-2.5 rounded-xl bg-slate-900 border border-amber-500/50 text-amber-200 text-xs font-semibold shadow-2xl flex items-center gap-2 max-w-md">
@@ -142,6 +145,8 @@
     const LEGACY_V2_KEY = 'supergrupoA_v2_custom_data_v1';
     const SYNC_CFG_KEY = 'supergrupoA_v3_gh_cfg';
     const ADMIN_SESSION_KEY = 'supergrupoA_v31_admin_unlocked';
+    const OWNER_PIN_KEY = 'cbpla_v42_owner_pin';
+    const OWNER_SESSION_KEY = 'cbpla_v42_owner_unlocked';
     const LAST_SESSION_KEY = 'cbpla_v4_last_session';
 
     let LIVE_TEAMS_RAW = [];
@@ -198,6 +203,18 @@
     }
     function setAdminUnlocked(val) {
       try { if (val) sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); else sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+    }
+    function getOwnerPin() {
+      try { const p = localStorage.getItem(OWNER_PIN_KEY); return /^\d{4}$/.test(String(p || '')) ? String(p) : '8888'; } catch (e) { return '8888'; }
+    }
+    function setOwnerPin(pin) {
+      try { localStorage.setItem(OWNER_PIN_KEY, String(pin)); } catch (e) {}
+    }
+    function isOwnerUnlocked() {
+      try { return sessionStorage.getItem(OWNER_SESSION_KEY) === '1'; } catch (e) { return false; }
+    }
+    function setOwnerUnlocked(val) {
+      try { if (val) sessionStorage.setItem(OWNER_SESSION_KEY, '1'); else sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (e) {}
     }
 
     function detectClubIdFromName(name) {
@@ -428,7 +445,7 @@
         const payload = loadCustomState(lg.id);
         payload.updatedAt = new Date().toISOString();
         const body = {
-          message: `Sync ${lg.shortName} v4.1.1 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
+          message: `Sync ${lg.shortName} v4.2 (${groupCustomGames(payload.addedGames).length} PJ extra) · ${new Date().toLocaleDateString('es-ES')}`,
           content: utf8ToBase64(JSON.stringify(payload, null, 2)),
           branch: cfg.branch
         };
@@ -980,7 +997,7 @@
         hasInsularLink: !!raw.hasInsularLink, febLink: raw.febLink || (raw.clubId && CLUB_REGISTRY[raw.clubId] ? CLUB_REGISTRY[raw.clubId].feb : null), febDirect: raw.febDirect !== undefined ? !!raw.febDirect : !!(raw.clubId && CLUB_REGISTRY[raw.clubId] && CLUB_REGISTRY[raw.clubId].febDirect),
         logo: TEAM_LOGOS[raw.id] || (raw.clubId && CLUB_REGISTRY[raw.clubId] && CLUB_REGISTRY[raw.clubId].logo) || '', pj, pjComp, record: `${w}-${l}`, recordComp: `${wComp}-${lComp}`,
         pf, pc: pcPts, difTotal, difComp, excludedCount, topWindowGroups: topWin ? topWin.groups : null, home, away, shooting, defense, quarters, metrics,
-        games: enrichedGames, roster: raw.roster, players,
+        games: enrichedGames, allGames: allRawGames.map((w, idx) => ({ ...w.merged, allIdx: idx, res: w.merged.pf > w.merged.pc ? 'W' : 'L', hasOverride: w.hasOverride, key: generateDynamicGameHeadline(w.merged, raw.roster) })), roster: raw.roster, players,
         staffNote: (customNotes.teams && customNotes.teams[raw.id]) || ''
       };
       Object.assign(teamObj, generateDynamicTeamScouting(teamObj));
@@ -1705,26 +1722,30 @@
 
     function detectMatchMetaFromText(rawText, fileName, pool) {
       const txt = String(rawText || '');
-      // Cortar antes de TIRS / Estadístiques para leer SOLO la cabecera del acta
       const cutIdx = (() => {
         const a = txt.search(/\bTIRS\b|Estadístiques|Estadisticas|Jugador\/a/i);
-        return a >= 0 ? Math.min(a, 700) : Math.min(txt.length, 500);
+        return a >= 0 ? Math.min(a, 750) : Math.min(txt.length, 550);
       })();
       const preText = txt.slice(0, cutIdx);
       let detectedJ = null;
       const jm = preText.match(/JORNADA\s*(\d{1,2})/i) || preText.match(/\bJ\s*(\d{1,2})\b/i) || String(fileName || '').match(/\bJ(\d{1,2})\b/i);
       if (jm) detectedJ = `J${parseInt(jm[1], 10)}`;
 
-      let hdrA = null, hdrB = null;
+      let hdrA = null, hdrB = null, hdrPfA = null, hdrPfB = null, hdrRawLine = '';
       const preLines = preText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       for (const ln of preLines) {
-        // Formato: "JORNADA 2: CD ALCAZAR MENORCA 113 - 33 BASQUET SANT ANTONI" o "EQUIPO A vs EQUIPO B"
         const cleanLn = ln.replace(/^JORNADA\s*\d+\s*[:\-–]?\s*/i, '').trim();
         let leftTxt = '', rightTxt = '';
-        const mScore = cleanLn.match(/^(.+?)\s+\d{1,3}\s*[-–]\s*\d{1,3}\s+(.+)$/);
+        const mScore = cleanLn.match(/^(.+?)\s+(\d{1,3})\s*[-–]\s*(\d{1,3})\s+(.+)$/);
         const mVs = !mScore ? cleanLn.match(/^(.+?)\s+vs\.?\s+(.+)$/i) : null;
-        if (mScore) { leftTxt = mScore[1]; rightTxt = mScore[2]; }
-        else if (mVs) { leftTxt = mVs[1]; rightTxt = mVs[2]; }
+        if (mScore) {
+          leftTxt = mScore[1]; rightTxt = mScore[4];
+          hdrPfA = parseInt(mScore[2], 10); hdrPfB = parseInt(mScore[3], 10);
+          hdrRawLine = cleanLn;
+        } else if (mVs) {
+          leftTxt = mVs[1]; rightTxt = mVs[2];
+          hdrRawLine = cleanLn;
+        }
         if (leftTxt && rightTxt) {
           const a = matchSideTextToTeam(leftTxt, pool);
           const b = matchSideTextToTeam(rightTxt, pool);
@@ -1732,7 +1753,6 @@
         }
       }
 
-      // Fallback al nombre del archivo subido (ej: "J2-01 ALCAZAR vs SANT ANTONI.txt")
       if ((!hdrA || !hdrB) && fileName) {
         const base = String(fileName).replace(/\.txt$/i, '').replace(/^J\d+(?:[-_]\d+)?\s*/i, '').trim();
         const mFn = base.match(/^(.+?)\s+vs\.?\s+(.+)$/i);
@@ -1742,7 +1762,112 @@
         }
       }
 
-      return { hdrA, hdrB, detectedJ };
+      return { hdrA, hdrB, hdrPfA, hdrPfB, hdrRawLine, detectedJ };
+    }
+
+    function splitRawTextIntoMatchChunks(rawText, fileName) {
+      const txt = String(rawText || '').trim();
+      if (!txt) return [];
+      const reTirs = /Estad[íi]stiques de tirs per equip/gi;
+      const starts = [];
+      let m;
+      while ((m = reTirs.exec(txt)) !== null) starts.push(m.index);
+      if (starts.length <= 1) return [{ fileName: fileName || 'Pegado manual', rawText: txt }];
+      const chunks = [];
+      for (let i = 0; i < starts.length; i++) {
+        const prevEnd = i === 0 ? 0 : starts[i - 1];
+        const preWin = txt.slice(prevEnd, starts[i]);
+        const mBack = [...preWin.matchAll(/(?:^|\n)\s*(?:BALEAR|INSULAR|JORNADA\s*\d+|J\d+\s*[:\-])/gi)];
+        const cutStart = i === 0 ? 0 : (mBack.length ? prevEnd + mBack[mBack.length - 1].index : Math.max(prevEnd, starts[i] - 350));
+        const nextEnd = i + 1 < starts.length ? starts[i + 1] : txt.length;
+        let cutEnd = nextEnd;
+        if (i + 1 < starts.length) {
+          const tailWin = txt.slice(starts[i], nextEnd);
+          const mNext = [...tailWin.matchAll(/(?:^|\n)\s*(?:BALEAR|INSULAR|JORNADA\s*\d+|J\d+\s*[:\-])/gi)];
+          if (mNext.length) cutEnd = starts[i] + mNext[mNext.length - 1].index;
+        }
+        chunks.push({ fileName: `${fileName || 'Lote'} (#${i + 1})`, rawText: txt.slice(cutStart, cutEnd).trim() });
+      }
+      return chunks;
+    }
+
+    function auditBatchItem(chunk, batchIdx, seenSigs) {
+      const rawText = chunk.rawText || '', fileName = chunk.fileName || `Acta #${batchIdx + 1}`;
+      const errors = [], warnings = [];
+      const tirs = parseFbibTirsJS(rawText);
+      if (!tirs) {
+        return {
+          uid: `bi_${Date.now()}_${batchIdx}_${Math.random().toString(36).slice(2, 6)}`,
+          fileName, rawText, status: 'error', selected: false,
+          errors: ['No se encontró la tabla "Estadístiques de tirs per equip" (TIRS).'], warnings: [],
+          teamIdA: null, teamIdB: null, pfA: 0, pfB: 0, j: 'J?', date: '', phase: Number(state.impPhase) === 2 ? 2 : 1, comp: !!state.impComp
+        };
+      }
+      const detA = detectTeamInPool(tirs.teamA, TEAMS), detB = detectTeamInPool(tirs.teamB, TEAMS);
+      const meta = detectMatchMetaFromText(rawText, fileName, TEAMS);
+      const hdrHits = detectTeamsByHeaderText(rawText, TEAMS);
+
+      const idA = meta.hdrA || (detA.teamId && detA.score >= 3 ? detA.teamId : (hdrHits[0] || null));
+      const idB = (meta.hdrB && meta.hdrB !== idA) ? meta.hdrB : ((detB.teamId && detB.score >= 3 && detB.teamId !== idA) ? detB.teamId : (hdrHits.find(id => id !== idA) || null));
+
+      const pfA = tirs.teamA.reduce((s, r) => s + r.pts, 0);
+      const pfB = tirs.teamB.reduce((s, r) => s + r.pts, 0);
+
+      if (!idA || !idB || idA === idB) {
+        errors.push('No se pudieron identificar ambos equipos (Local y Visitante) de forma inequívoca.');
+      }
+      if (meta.hdrPfA !== null && meta.hdrPfB !== null) {
+        if (meta.hdrPfA !== pfA || meta.hdrPfB !== pfB) {
+          errors.push(`Marcador cabecera (${meta.hdrPfA}–${meta.hdrPfB}) NO cuadra con TIRS (${pfA}–${pfB}). Posible acta mal pegada.`);
+        }
+      } else {
+        warnings.push('Sin marcador en cabecera para cruce doble (se verifica solo por TIRS + PBP).');
+      }
+      if (idA && detA.teamId && detA.score >= 4 && detA.teamId !== idA) {
+        errors.push(`Los jugadores locales coinciden con ${getTeamById(detA.teamId).shortName} en vez de ${getTeamById(idA).shortName}.`);
+      }
+      if (idB && detB.teamId && detB.score >= 4 && detB.teamId !== idB) {
+        errors.push(`Los jugadores visitantes coinciden con ${getTeamById(detB.teamId).shortName} en vez de ${getTeamById(idB).shortName}.`);
+      }
+
+      let pv = null;
+      if (idA && idB && idA !== idB) {
+        pv = analyzeFullFbibImport(rawText, { mode: 'dual', teamIdA: idA, teamIdB: idB });
+        if (!pv || !pv.ok) {
+          errors.push((pv && pv.error) || 'Error al analizar el acta.');
+        } else {
+          if (!pv.sideA.hasPbp || !pv.sideB.hasPbp) errors.push('Falta la cronología JUGADES (sin PBP no hay +/- ni sinergias).');
+          else if (!pv.sideA.auditOk || !pv.sideB.auditOk) {
+            errors.push(`Descuadre PBP (Local Δ${pv.sideA.auditDiff}, Visitante Δ${pv.sideB.auditDiff}).`);
+          }
+          if (pv.sideA.duplicateGame || pv.sideB.duplicateGame) {
+            errors.push(`Partido ya cargado previamente (${pv.sideA.duplicateGame || pv.sideB.duplicateGame}).`);
+          }
+          const sig = `${idA}|${idB}|${pfA}|${pfB}|${tirs.dateShort || ''}`;
+          if (seenSigs.has(sig)) errors.push('Duplicado dentro de este mismo lote.');
+          else seenSigs.add(sig);
+
+          if (pv.sideA.noMissFG || pv.sideB.noMissFG) warnings.push('Acta con 100% FG detectado (se excluirá de % de tiro).');
+          if (pv.sideA.noMissFT || pv.sideB.noMissFT) warnings.push('Acta con 100% TL detectado.');
+          if ((pv.sideA.warnings || []).length > 0 || (pv.sideB.warnings || []).length > 0) {
+            warnings.push(`Aviso menor de quinteto en PBP (${(pv.sideA.warnings || []).length + (pv.sideB.warnings || []).length} instantes).`);
+          }
+        }
+      }
+
+      const jVal = meta.detectedJ || (idA ? `J${(getTeamById(idA).allPhaseGamesCount || 0) + 1}` : 'J1');
+      const status = errors.length > 0 ? 'error' : (warnings.length > 0 ? 'warn' : 'ok');
+      return {
+        uid: `bi_${Date.now()}_${batchIdx}_${Math.random().toString(36).slice(2, 6)}`,
+        fileName, rawText, status,
+        selected: status === 'ok',
+        errors, warnings,
+        teamIdA: idA, teamIdB: idB, pfA, pfB,
+        j: jVal, date: tirs.dateShort || '',
+        phase: Number(state.impPhase) === 2 ? 2 : 1,
+        comp: !!state.impComp,
+        hdrPfA: meta.hdrPfA, hdrPfB: meta.hdrPfB
+      };
     }
 
     function detectTeamsByHeaderText(rawText, pool) {
@@ -1975,11 +2100,11 @@
       exSplit: 'all', exSearch: '', exTeam: 'ALL', exMinPj: 1, exMinMinPg: 0, exMinPtsPg: 0,
       exPreset: 'ALL', exSortBy: 'pmComp', exSortDir: 'desc', exShowFilters: false,
       // Pestaña 7: Carga Dual + Rivales Externos + Sync GitHub + Seguridad PIN
-      impMode: 'single', impTeamIdA: 'cb_pla', impTeamIdB: 'cb_nord_b', impSide: 'A',
+      impMode: 'dual', impTeamIdA: 'cb_pla', impTeamIdB: 'cb_nord_b', impSide: 'A',
       impExtTeamId: 'AUTO', impSaveExt: true,
       impJ: 'J10', impDate: '', impRival: '', impComp: true, impPhase: 1, impKey: '', impRawText: '', impFileName: '',
       impManualMapA: {}, impManualMapB: {}, impOverrideNoMissA: {}, impOverrideNoMissB: {},
-      impPreview: null, ghShowToken: false, ghShowPanel: false, secShowPanel: false, seasonsShowPanel: false, groupsShowPanel: false, grpAdminSearch: '', planShowAllRivals: false, expShowAllLeague: false, cargaPhaseFilter: 'ALL', cargaJornadaFilter: 'ALL', cargaSearch: '', cargaOpenJornadas: {}
+      impPreview: null, ghShowToken: false, ghShowPanel: false, secShowPanel: false, seasonsShowPanel: false, groupsShowPanel: false, grpAdminSearch: '', planShowAllRivals: false, expShowAllLeague: false, cargaPhaseFilter: 'ALL', cargaJornadaFilter: 'ALL', cargaSourceFilter: 'ALL', cargaSearch: '', cargaOpenJornadas: {}, impViewMode: 'single', impBatchItems: [], impHeaderScoreWarn: '', ownerGuideOpen: false, ownerPinInput: '', ownerPinError: '', ownerGuideSearch: ''
     };
 
     function updateHeaderStatus() {
@@ -1991,7 +2116,7 @@
       if (crestEl && userTm) crestEl.innerHTML = crestImg(userTm.id, 'w-9 h-9 sm:w-10 sm:h-10 border-2 border-amber-400/80 shadow-lg shadow-amber-500/20');
       const titleEl = document.getElementById('header-main-title');
       if (titleEl) {
-        titleEl.innerHTML = `${escapeHtml(lg.shortName.toUpperCase())} <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING</span> <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.1.1</span>`;
+        titleEl.innerHTML = `${escapeHtml(lg.shortName.toUpperCase())} <span class="hidden sm:inline text-blue-400 font-bold">· SCOUTING</span> <span class="text-amber-400 font-mono text-xs sm:text-sm ml-0.5">v4.2</span>`;
       }
       const badgeEl = document.getElementById('header-club-badge');
       if (badgeEl && userTm) badgeEl.textContent = `${userTm.shortName.toUpperCase()} · STAFF`;
@@ -2256,7 +2381,7 @@
             <div class="text-center space-y-2.5">
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-[11px] font-mono font-bold">
                 <span>🏀 SCOUTING TÁCTICO BALEARES</span>
-                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px]">v4.1.1</span>
+                <span class="px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px]">v4.2</span>
               </div>
               <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Selecciona Competición</h1>
               <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">Elige la liga y después tu club para abrir el centro de scouting adaptado, con cruce automático de clubes y jugadores doblados entre Insular y Balear.</p>
@@ -2531,7 +2656,7 @@
         <div class="space-y-4 sm:space-y-6">
           <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4">
-              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v4.1.1</span></div>
+              <div class="flex items-center justify-between gap-1"><span class="text-[10px] sm:text-[11px] uppercase tracking-wider font-semibold text-slate-400">Cobertura</span><span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">v4.2</span></div>
               <div class="mt-1.5 flex items-baseline gap-1.5"><span class="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-emerald-400">${teamsWithGames.length}/${scopeTeams.length}</span><span class="text-[11px] text-slate-400 truncate">${escapeHtml(grpLabel)}</span></div>
               <p class="mt-1 text-[10px] sm:text-[11px] text-slate-500">${phaseLbl} · ${totalGames} PJ · ${scopePlayers.length} fichas</p>
             </div>
@@ -4139,28 +4264,97 @@
         </div>`;
     }
 
+    function collectAllLeagueMatchesForAdmin() {
+      const byKey = new Map();
+      const visitedPairs = new Set();
+
+      const findMirrorInAll = (team, g) => {
+        if (g.batchId) {
+          for (const ot of TEAMS) {
+            if (ot.id === team.id) continue;
+            const found = (ot.allGames || []).find(og => og.batchId && og.batchId === g.batchId);
+            if (found) return { team: ot, game: found };
+          }
+        }
+        const rivRaw = resolveRivalRawInLeague(g.rival, TEAMS);
+        if (rivRaw && rivRaw.id !== team.id) {
+          const found = (rivRaw.allGames || []).find(og => og.pf === g.pc && og.pc === g.pf && og.loc !== g.loc && (!g.date || !og.date || og.date === g.date));
+          if (found) return { team: rivRaw, game: found };
+        }
+        for (const ot of TEAMS) {
+          if (ot.id === team.id) continue;
+          const found = (ot.allGames || []).find(og => og.pf === g.pc && og.pc === g.pf && og.loc !== g.loc && (!g.date || !og.date || og.date === g.date));
+          if (found) return { team: ot, game: found };
+        }
+        return null;
+      };
+
+      TEAMS.forEach(team => {
+        (team.allGames || []).forEach(g => {
+          const mySig = `${team.id}::${g.ovKey}`;
+          if (visitedPairs.has(mySig)) return;
+          const mirror = findMirrorInAll(team, g);
+          visitedPairs.add(mySig);
+          if (mirror) visitedPairs.add(`${mirror.team.id}::${mirror.game.ovKey}`);
+
+          const isHomeThis = g.loc === 'C';
+          const homeSide = isHomeThis ? { team, game: g } : (mirror ? { team: mirror.team, game: mirror.game } : { team: null, name: g.rival, game: null });
+          const awaySide = isHomeThis ? (mirror ? { team: mirror.team, game: mirror.game } : { team: null, name: g.rival, game: null }) : { team, game: g };
+          const primary = homeSide.game ? homeSide : awaySide;
+          const pg = primary.game;
+          const ph = Number(pg.phase) === 2 ? 2 : 1;
+          const jClean = String(pg.j || 'Sin J').trim().toUpperCase();
+          const jNum = parseJornadaNum(jClean);
+          const jKey = `F${ph}::${jClean}`;
+          const customIds = [g.customId, mirror && mirror.game ? mirror.game.customId : null].filter(Boolean);
+          const isBase = customIds.length === 0;
+          const isEdited = !!(g.hasOverride || (mirror && mirror.game && mirror.game.hasOverride));
+          const homeName = homeSide.team ? homeSide.team.shortName : (homeSide.name || 'Local');
+          const awayName = awaySide.team ? awaySide.team.shortName : (awaySide.name || 'Visitante');
+          const pfHome = homeSide.game ? homeSide.game.pf : (awaySide.game ? awaySide.game.pc : 0);
+          const pfAway = awaySide.game ? awaySide.game.pf : (homeSide.game ? homeSide.game.pc : 0);
+          const titleStr = `${homeName} ${pfHome}–${pfAway} ${awayName}`;
+          const key = g.batchId ? `batch::${g.batchId}` : `match::${primary.team.id}::${pg.ovKey}`;
+
+          byKey.set(key, {
+            key, primary, homeSide, awaySide, pfHome, pfAway, homeName, awayName, titleStr,
+            ph, jClean, jNum, jKey, date: pg.date || '', comp: !!pg.comp,
+            noMissFG: !!(pg.noMissFG || (mirror && mirror.game && mirror.game.noMissFG)),
+            isBase, isEdited, customIds
+          });
+        });
+      });
+
+      return [...byKey.values()];
+    }
+
     function renderCarga() {
       if (!isAdminUnlocked()) {
         return `
-          <div class="max-w-sm mx-auto mt-4 sm:mt-8 bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl">
-            ${renderPinKeypad(state.pinTabInput, state.pinTabError, 'tapTabPinDigit', 'delTabPinDigit', 'clearTabPinDigit', 'Introduce el PIN de 4 dígitos para acceder a Carga, Sync y Configuración.')}
+          <div class="max-w-md mx-auto my-6 sm:my-10 bg-slate-900 border border-amber-500/40 rounded-3xl p-6 sm:p-8 shadow-2xl">
+            ${renderPinKeypad(state.pinTabInput, state.pinTabError, 'tapTabPinDigit', 'delTabPinDigit', 'clearTabPinDigit', 'Introduce tu PIN de 4 dígitos para cargar partidos, publicar en GitHub o gestionar la liga.')}
           </div>`;
       }
-
       const lg = getLeagueCfg(state.activeLeagueId);
       const custom = loadCustomState(lg.id), cfg = loadGhConfig(), dirty = isLocalDirty(lg.id), pv = state.impPreview, sm = getSyncMeta(lg.id);
-      const overridesCount = Object.keys(custom.gameOverrides || {}).length;
-      const selectedExtObj = EXT_TEAMS.find(e => e.id === state.impExtTeamId);
+      const allMatches = collectAllLeagueMatchesForAdmin();
+      const loadedMatchesCount = allMatches.filter(m => !m.isBase).length;
+      const editedMatchesCount = allMatches.filter(m => m.isEdited).length;
+
+      const bItems = state.impBatchItems || [];
+      const bOkCnt = bItems.filter(x => x.status === 'ok').length;
+      const bWarnCnt = bItems.filter(x => x.status === 'warn').length;
+      const bErrCnt = bItems.filter(x => x.status === 'error').length;
+      const bSelCnt = bItems.filter(x => x.selected && x.status !== 'error').length;
 
       return `
         <div class="space-y-4 sm:space-y-6">
-          <!-- BARRA ADMIN, SYNC GITHUB & SEGURIDAD PIN -->
           <section class="bg-slate-900 border ${dirty ? 'border-amber-500/55' : 'border-blue-500/35'} rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${dirty ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-slate-950'} uppercase">Admin Desbloqueado</span>
-                  <h2 class="text-sm sm:text-base font-extrabold text-white">Sync GitHub · ${escapeHtml(lg.shortName)} (${escapeHtml(lg.livePath)})</h2>
+                  <h2 class="text-sm sm:text-base font-extrabold text-white">Sync GitHub · ${escapeHtml(lg.shortName)} <span class="text-slate-400 font-mono text-xs">(${escapeHtml(lg.livePath)})</span></h2>
                 </div>
                 <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
                   ${dirty ? 'Tienes cambios locales sin publicar. Pulsa <strong>«Publicar para todos»</strong> para propagarlos.' : `Estado: <strong class="text-emerald-400">${sm.message || 'Listo'}</strong>${custom.updatedAt ? ` · ${new Date(custom.updatedAt).toLocaleString('es-ES')}` : ''}`}
@@ -4169,12 +4363,20 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button type="button" onclick="publishToGitHubAndRefresh()" class="px-3.5 py-2 rounded-xl ${dirty ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg' : 'bg-blue-500 hover:bg-blue-400 text-slate-950'} text-xs font-extrabold">☁ Publicar para todos</button>
                 <button type="button" onclick="triggerManualSync()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700">🔄 Sincronizar</button>
-                <button type="button" onclick="toggleGhPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold ${cfg.token ? 'text-emerald-300 border-emerald-500/35' : 'text-amber-300 border-amber-500/45'} border">⚙ ${cfg.token ? 'Token OK' : 'Token'}</button>
-                <button type="button" onclick="toggleGroupsPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-emerald-300 border border-emerald-500/35">🏆 Fases & Grupos</button>
-                <button type="button" onclick="toggleSeasonsPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-amber-300 border border-amber-500/35">📅 Temporadas</button>
-                <button type="button" onclick="toggleSecPanel()" class="px-3 py-2 rounded-xl bg-slate-950 text-xs font-bold text-blue-300 border border-blue-500/35">🔐 Seguridad & PIN</button>
-                <button type="button" onclick="lockAdminSession()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-xs font-bold text-rose-300 border border-rose-500/35">🔒 Bloquear</button>
+                <button type="button" onclick="lockAdminSession()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-300 border border-rose-500/35">🔒 Bloquear</button>
               </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/90 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="toggleGroupsPanel()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${state.groupsShowPanel ? 'text-slate-950 bg-emerald-400 border-emerald-400' : 'bg-slate-950 hover:bg-slate-800 text-emerald-300 border-emerald-500/35'}">🏆 Fases & Grupos</button>
+                <button type="button" onclick="toggleSeasonsPanel()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${state.seasonsShowPanel ? 'text-slate-950 bg-amber-400 border-amber-400' : 'bg-slate-950 hover:bg-slate-800 text-amber-300 border-amber-500/35'}">📅 Temporadas</button>
+                <button type="button" onclick="toggleGhPanel()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-[11px] font-bold ${cfg.token ? 'text-emerald-300 border-emerald-500/35' : 'text-amber-300 border-amber-500/45'} border">⚙ ${cfg.token ? 'Token OK' : 'Token'}</button>
+                <button type="button" onclick="toggleSecPanel()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${state.secShowPanel ? 'text-slate-950 bg-blue-400 border-blue-400' : 'bg-slate-950 hover:bg-slate-800 text-blue-300 border-blue-500/35'}">🔐 Seguridad & PIN</button>
+                <button type="button" onclick="exportCustomBackup()" class="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-[11px] font-bold text-slate-300 border border-slate-700">⬇ Respaldo JSON</button>
+                <label class="px-2.5 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-[11px] font-bold text-slate-300 border border-slate-700 cursor-pointer">⬆ Restaurar<input type="file" accept=".json" onchange="importCustomBackup(this)" class="hidden" /></label>
+              </div>
+              <button type="button" onclick="openOwnerGuide()" class="px-2.5 py-1.5 rounded-xl bg-slate-950/90 hover:bg-amber-500/15 text-[11px] font-bold text-slate-400 hover:text-amber-300 border border-slate-800 hover:border-amber-500/40 transition-colors" title="Manual privado del propietario (requiere clave propia)">📖 Guía Admin</button>
             </div>
 
             ${state.groupsShowPanel ? (() => {
@@ -4186,7 +4388,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
                   <div>
                     <div class="text-xs font-extrabold text-emerald-300 uppercase">🏆 Configuración de Fases & Grupos (${escapeHtml(lg.name)})</div>
-                    <div class="text-[11px] text-slate-400">Ajusta el número y nombre de grupos de cada fase (sirve para esta temporada y las futuras) y asigna cada club a su grupo. Al entrar, cada entrenador verá su grupo directamente.</div>
+                    <div class="text-[11px] text-slate-400">Ajusta el número y nombre de grupos de cada fase y asigna cada club a su grupo. Al entrar, cada entrenador verá su grupo directamente.</div>
                   </div>
                   <div class="shrink-0">
                     <label class="block text-[9px] font-bold uppercase text-slate-400 mb-1">Fase activa al abrir liga</label>
@@ -4197,7 +4399,6 @@
                     </select>
                   </div>
                 </div>
-
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
                   ${[
                     { key: '1', field: 'phase1Groups', title: 'Grupos Fase 1', accent: 'text-blue-300', border: 'border-blue-500/30', list: pc.phase1Groups },
@@ -4220,7 +4421,6 @@
                       </div>
                     </div>`).join('')}
                 </div>
-
                 <div class="space-y-2">
                   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span class="text-xs font-extrabold text-white">Asignación de Equipos (${filteredTeams.length}/${TEAMS.length})</span>
@@ -4252,13 +4452,12 @@
                 <p class="text-[10px] text-slate-500">Los cambios se aplican al instante. Pulsa <strong>«Publicar para todos»</strong> para sincronizar los grupos con todo el staff.</p>
               </div>`;
             })() : ''}
+
             ${state.seasonsShowPanel ? `
               <div class="p-4 rounded-xl bg-slate-950 border border-amber-500/35 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800">
-                  <div>
-                    <div class="text-xs font-extrabold text-amber-300 uppercase">📅 Gestión de Temporadas & Archivo Histórico (${escapeHtml(lg.name)})</div>
-                    <div class="text-[11px] text-slate-400">Temporada activa: <strong class="text-white">${escapeHtml(custom.season || '2026-27')}</strong> · Al archivar se congela un histórico completo por jugador (visible en la ficha de cada jugador año tras año) y se abre la temporada siguiente limpia.</div>
-                  </div>
+                <div class="pb-3 border-b border-slate-800">
+                  <div class="text-xs font-extrabold text-amber-300 uppercase">📅 Gestión de Temporadas & Archivo Histórico (${escapeHtml(lg.name)})</div>
+                  <div class="text-[11px] text-slate-400">Temporada activa: <strong class="text-white">${escapeHtml(custom.season || '2026-27')}</strong> · Al archivar se congela un histórico completo por jugador y se abre la temporada siguiente limpia.</div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                   <div class="sm:col-span-2">
@@ -4283,6 +4482,7 @@
                 </div>
               </div>
             ` : ''}
+
             ${state.secShowPanel ? `
               <div class="p-4 rounded-xl bg-slate-950 border border-blue-500/35 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
@@ -4321,140 +4521,174 @@
             ` : ''}
           </section>
 
-          <!-- CARGA DE PARTIDOS (DUAL + AUTO-DETECCIÓN RIVALES EXTERNOS PRECARGADOS) -->
           <section class="bg-slate-900 border border-emerald-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-800 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
-                <div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500 text-slate-950 uppercase">Carga Dual + Externos</span><h2 class="text-base sm:text-lg font-extrabold text-white">Cargar Partido FBIB (TIRS + JUGADES)</h2></div>
-                <p class="text-xs text-slate-400 mt-1">En <strong>${escapeHtml(lg.name)}</strong> detecta duelos directos entre los ${TEAMS.length} equipos de la liga${EXT_TEAMS.length ? ` y los ${EXT_TEAMS.length} rivales externos` : ''} (por jugadores o por nombre del club).</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-white">Cargar Partidos FBIB (TIRS + JUGADES)</h2>
+                <p class="text-xs text-slate-400 mt-0.5">Auto-detecta <strong>Local y Visitante</strong> entre los ${TEAMS.length} clubes de <strong>${escapeHtml(lg.name)}</strong> y guarda ambos equipos a la vez.</p>
               </div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" onclick="exportCustomBackup()" class="px-3 py-2 sm:py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700">⬇ Respaldo JSON</button>
-                <label class="px-3 py-2 sm:py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-200 border border-slate-700 cursor-pointer">⬆ Restaurar<input type="file" accept=".json" onchange="importCustomBackup(this)" class="hidden" /></label>
+              <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs font-bold shrink-0">
+                <button type="button" onclick="setImpViewMode('single')" class="px-3 py-1.5 rounded-lg ${state.impViewMode !== 'batch' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}">1 Partido</button>
+                <button type="button" onclick="setImpViewMode('batch')" class="px-3 py-1.5 rounded-lg ${state.impViewMode === 'batch' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}">📦 Lote múltiple (.txt)${bItems.length ? ` (${bItems.length})` : ''}</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-7 space-y-3">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                  <label class="text-xs font-bold uppercase text-slate-300">1. Pegar texto o subir .txt</label>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <button type="button" onclick="pasteFromClipboard()" class="px-3 py-2 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/35 text-xs font-bold">📋 Pegar</button>
-                    <label class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold cursor-pointer">📂 .txt<input type="file" accept=".txt,text/plain" onchange="handleImportFileUpload(this)" class="hidden" /></label>
-                    <button type="button" onclick="clearImportForm()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-400">Limpiar</button>
+            ${state.impViewMode === 'batch' ? `
+              <div class="space-y-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center p-4 rounded-2xl bg-slate-950 border border-dashed border-amber-500/45">
+                  <div class="lg:col-span-6 space-y-1.5">
+                    <div class="text-xs font-extrabold text-amber-300 uppercase">📦 Importador por Lotes con Semáforo (5 controles automáticos)</div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">Selecciona varios archivos <strong>.txt</strong> a la vez (o un .txt con varios partidos). Solo los <strong>🟢 Verificados</strong> (equipos válidos, marcador cabecera = TIRS, PBP exacto, sin duplicados ni cruce de plantillas) quedan pre-marcados para entrar en 1 clic.</p>
                   </div>
-                </div>
-                <textarea id="imp-raw-textarea" rows="8" oninput="setImpField('impRawText', this.value)" placeholder="Pega aquí las pestañas TIRS y JUGADES de la web FBIB (o sube el .txt)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500">${escapeHtml(state.impRawText)}</textarea>
-                <button type="button" onclick="runImportAutoDetectAndPreview()" class="w-full sm:w-auto px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20">🔍 Analizar, Auto-Detectar Equipos y Auditar</button>
-              </div>
-
-              <div class="lg:col-span-5 p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-bold uppercase text-slate-300">2. Modo de Carga</span>
-                  <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px] font-bold">
-                    <button type="button" onclick="setImpMode('single')" class="px-2.5 py-1 rounded-md ${state.impMode === 'single' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">1 Equipo + Rival Ext</button>
-                    <button type="button" onclick="setImpMode('dual')" class="px-2.5 py-1 rounded-md ${state.impMode === 'dual' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Duelo Liga (2)</button>
-                  </div>
-                </div>
-
-                ${state.impMode === 'dual' ? `
-                  <div class="grid grid-cols-1 gap-2">
-                    <div><label class="block text-[10px] font-bold uppercase text-blue-300 mb-1">Local (1.ª tabla · Casa)</label><select onchange="setImpDualTeam('A', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdA ? 'selected' : ''}>${t.shortName} (${t.group})</option>`).join('')}</select></div>
-                    <div><label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Visitante (2.ª tabla · Fuera)</label><select onchange="setImpDualTeam('B', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdB ? 'selected' : ''}>${t.shortName} (${t.group})</option>`).join('')}</select></div>
-                  </div>
-                ` : `
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Equipo de ${escapeHtml(lg.shortName)}</label><select onchange="setImpSingleTeam(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdA ? 'selected' : ''}>${t.shortName} (${t.group} · ${t.pj} PJ)</option>`).join('')}</select></div>
-                  <div class="grid grid-cols-2 gap-2">
-                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Condición</label><select onchange="setImpSide(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white"><option value="A" ${state.impSide === 'A' ? 'selected' : ''}>Local (Casa)</option><option value="B" ${state.impSide === 'B' ? 'selected' : ''}>Visitante (Fuera)</option></select></div>
-                    <div>
-                      <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Rival Externo (Precargado)</label>
-                      <select onchange="setImpExtRival(this.value)" class="w-full bg-slate-900 border border-amber-500/40 rounded-lg px-2.5 py-2 text-xs font-bold text-white">
-                        <option value="NEW" ${state.impExtTeamId === 'NEW' ? 'selected' : ''}>+ Nuevo rival externo...</option>
-                        ${EXT_TEAMS.map(e => `<option value="${e.id}" ${state.impExtTeamId === e.id ? 'selected' : ''}>${escapeHtml(e.shortName)} (${e.group} · ${e.pj} PJ)</option>`).join('')}
-                      </select>
-                    </div>
-                  </div>
-                  ${state.impExtTeamId === 'NEW' ? `<div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nombre del nuevo rival</label><input type="text" value="${escapeHtml(state.impRival)}" oninput="setImpField('impRival', this.value)" placeholder="Ej: CB Nuevo Rival" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" /></div>` : ''}
-                  <div class="flex items-center justify-between p-2 rounded-lg bg-slate-900 border border-slate-800 text-[11px]">
-                    <span class="text-slate-300">Guardar también stats de <strong class="text-amber-300">${escapeHtml(selectedExtObj ? selectedExtObj.shortName : (state.impRival || 'rival'))}</strong> en H2H/Explorador</span>
-                    <input type="checkbox" ${state.impSaveExt ? 'checked' : ''} onchange="setImpSaveExt(this.checked)" class="w-4 h-4 accent-amber-500 shrink-0 ml-2" />
-                  </div>
-                `}
-
-                <div class="grid grid-cols-3 gap-2">
-                  <div>
-                    <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
-                    <select onchange="setImpPhase(this.value)" class="w-full bg-slate-900 border border-amber-500/45 rounded-lg px-2 py-2 text-xs font-bold text-white">
+                  <div class="lg:col-span-6 flex flex-wrap items-center justify-end gap-2">
+                    <select onchange="setImpPhase(this.value)" class="bg-slate-900 border border-amber-500/40 rounded-xl px-3 py-2 text-xs font-bold text-white">
                       <option value="1" ${Number(state.impPhase) === 1 ? 'selected' : ''}>Fase 1</option>
                       <option value="2" ${Number(state.impPhase) === 2 ? 'selected' : ''}>Fase 2</option>
                     </select>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-200 cursor-pointer">
+                      <input type="checkbox" ${state.impComp ? 'checked' : ''} onchange="setImpComp(this.checked)" class="w-4 h-4 accent-emerald-500" />
+                      Comp
+                    </label>
+                    <label class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer shadow-lg">
+                      📂 Seleccionar .txt (múltiple)
+                      <input type="file" multiple accept=".txt,text/plain" onchange="handleBatchFilesUpload(this)" class="hidden" />
+                    </label>
+                    ${bItems.length ? `<button type="button" onclick="clearBatchQueue()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Vaciar cola</button>` : ''}
                   </div>
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input type="text" value="${escapeHtml(state.impJ)}" oninput="setImpField('impJ', this.value)" placeholder="J10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
-                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label><input type="text" value="${escapeHtml(state.impDate)}" oninput="setImpField('impDate', this.value)" placeholder="22/11" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
                 </div>
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <div><div class="text-xs font-bold text-slate-200">Base Competitiva</div><div class="text-[10px] text-slate-500">Desactivar si es zona baja</div></div>
-                  <input type="checkbox" ${state.impComp ? 'checked' : ''} onchange="setImpComp(this.checked)" class="w-5 h-5 accent-emerald-500" />
-                </div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nota opcional del partido</label><input type="text" value="${escapeHtml(state.impKey)}" oninput="setImpField('impKey', this.value)" placeholder="Vacío = resumen automático vivo" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" /></div>
-              </div>
-            </div>
 
-            ${pv ? (pv.ok ? `
-              <div class="space-y-3 pt-2 border-t border-slate-800">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl ${pv.mode === 'dual' ? 'bg-emerald-500/15 border border-emerald-500/45' : 'bg-slate-950 border border-slate-800'}">
-                  <div>
-                    <div class="text-sm font-extrabold text-white">
-                      ${pv.mode === 'dual'
-                        ? `⚡ DUELO DIRECTO SGA: ${getTeamById(pv.sideA.teamId).shortName} ${pv.sideA.pf}–${pv.sideB.pf} ${getTeamById(pv.sideB.teamId).shortName}`
-                        : `Previsualización: ${getTeamById(pv.sideA.teamId).shortName} ${pv.sideA.pf}–${pv.sideA.pc} ${escapeHtml(selectedExtObj ? selectedExtObj.shortName : (state.impRival || pv.suggestedRival || 'Rival'))}`}
+                ${bItems.length > 0 ? `
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="flex items-center gap-2 flex-wrap text-xs font-mono">
+                      <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 font-bold">🟢 ${bOkCnt} Verificados</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-500/35 font-bold">🟡 ${bWarnCnt} Con aviso</span>
+                      <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/35 font-bold">🔴 ${bErrCnt} Bloqueados</span>
                     </div>
-                    <div class="text-[11px] text-slate-300">
-                      ${pv.mode === 'dual'
-                        ? 'Se integrarán AMBOS equipos del Súper Grupo A con un solo clic.'
-                        : (state.impSaveExt ? `Se integrará el equipo SGA y se actualizará el rival externo (${selectedExtObj ? 'unificado' : 'nuevo'}) en H2H y Explorador.` : 'Se integrará solo en el equipo del Súper Grupo A.')}
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <button type="button" onclick="selectAllValidBatch()" class="px-3 py-2 rounded-xl bg-slate-800 text-[11px] font-bold text-slate-200">Marcar solo 🟢 (${bOkCnt})</button>
+                      <button type="button" onclick="commitBatchImport()" ${bSelCnt === 0 ? 'disabled' : ''} class="px-4 py-2 rounded-xl ${bSelCnt > 0 ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg' : 'bg-slate-800 text-slate-500 cursor-not-allowed'} text-xs font-extrabold">⚡ Integrar ${bSelCnt} ${bSelCnt === 1 ? 'partido' : 'partidos'}</button>
                     </div>
                   </div>
-                  <button type="button" onclick="commitImportedGame()" class="px-5 py-3 sm:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg shrink-0">
-                    ${pv.mode === 'dual' ? '⚡ Integrar Ambos Equipos' : '⚡ Integrar Partido y Recalcular'}
-                  </button>
-                </div>
-                ${renderPreviewSideCard(pv.sideA, 'A', pv.mode === 'dual' ? 'LOCAL (CASA)' : (pv.sideA.loc === 'C' ? 'CASA' : 'FUERA'))}
-                ${pv.mode === 'dual' && pv.sideB ? renderPreviewSideCard(pv.sideB, 'B', 'VISITANTE (FUERA)') : ''}
+
+                  <div class="space-y-2 max-h-[52vh] overflow-y-auto pr-0.5">
+                    ${bItems.map(item => {
+                      const tmA = item.teamIdA ? getTeamById(item.teamIdA) : null;
+                      const tmB = item.teamIdB ? getTeamById(item.teamIdB) : null;
+                      const borderCls = item.status === 'ok' ? 'border-emerald-500/40 bg-emerald-500/5' : (item.status === 'warn' ? 'border-amber-500/45 bg-amber-500/5' : 'border-rose-500/45 bg-rose-500/5');
+                      const badgeHtml = item.status === 'ok'
+                        ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[10px] font-bold">🟢 VERIFICADO</span>'
+                        : (item.status === 'warn'
+                          ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">🟡 AVISO</span>'
+                          : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px] font-bold">🔴 BLOQUEADO</span>');
+                      return `
+                        <div class="p-3 rounded-xl border ${borderCls} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div class="flex items-start gap-2.5 min-w-0">
+                            <input type="checkbox" ${item.selected ? 'checked' : ''} ${item.status === 'error' ? 'disabled' : ''} onchange="toggleBatchItemSelect('${item.uid}', this.checked)" class="w-4 h-4 mt-1 accent-emerald-500 shrink-0 ${item.status === 'error' ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer'}" />
+                            <div class="min-w-0 space-y-1">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                ${badgeHtml}
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 font-mono text-[10px] font-bold">F${item.phase} · ${escapeHtml(item.j)}</span>
+                                ${item.date ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtml(item.date)}</span>` : ''}
+                                <span class="text-[10px] font-mono text-slate-500 truncate max-w-[220px]">${escapeHtml(item.fileName)}</span>
+                              </div>
+                              <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-white flex-wrap">
+                                ${tmA ? crestImg(tmA.id, 'w-5 h-5') : ''}<span>${tmA ? escapeHtml(tmA.shortName) : 'Local ?'}</span>
+                                <span class="font-mono text-amber-300">${item.pfA} – ${item.pfB}</span>
+                                <span>${tmB ? escapeHtml(tmB.shortName) : 'Visitante ?'}</span>${tmB ? crestImg(tmB.id, 'w-5 h-5') : ''}
+                              </div>
+                              ${item.errors.map(err => `<div class="text-[11px] text-rose-300 font-semibold">✕ ${escapeHtml(err)}</div>`).join('')}
+                              ${item.warnings.map(w => `<div class="text-[11px] text-amber-200">⚠ ${escapeHtml(w)}</div>`).join('')}
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                            <button type="button" onclick="inspectBatchItemInSingle('${item.uid}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-500 hover:text-slate-950 text-[11px] font-bold text-slate-200">Revisar en 1 Partido</button>
+                            <button type="button" onclick="removeBatchItem('${item.uid}')" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-500/30 text-slate-400 hover:text-rose-300 text-xs font-bold">✕</button>
+                          </div>
+                        </div>`;
+                    }).join('')}
+                  </div>
+                ` : ''}
               </div>
-            ` : `<div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300 font-semibold">⚠ ${escapeHtml(pv.error)}</div>`) : ''}
+            ` : `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 space-y-3">
+                  <div class="flex items-center justify-between flex-wrap gap-2">
+                    <label class="text-xs font-bold uppercase text-slate-300">1. Pegar texto o subir .txt</label>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <button type="button" onclick="pasteFromClipboard()" class="px-3 py-2 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/35 text-xs font-bold">📋 Pegar</button>
+                      <label class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 text-xs font-bold cursor-pointer">📂 .txt<input type="file" accept=".txt,text/plain" onchange="handleImportFileUpload(this)" class="hidden" /></label>
+                      <button type="button" onclick="clearImportForm()" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-400">Limpiar</button>
+                    </div>
+                  </div>
+                  <textarea id="imp-raw-textarea" rows="8" oninput="setImpField('impRawText', this.value)" placeholder="Pega aquí las pestañas TIRS y JUGADES de la web FBIB (o sube el .txt)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-200 focus:outline-none focus:border-emerald-500">${escapeHtml(state.impRawText)}</textarea>
+                  <button type="button" onclick="runImportAutoDetectAndPreview()" class="w-full sm:w-auto px-4 py-3 sm:py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20">🔍 Analizar, Auto-Detectar Equipos y Auditar</button>
+                </div>
+
+                <div class="lg:col-span-5 p-3.5 sm:p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold uppercase text-slate-300">2. Equipos y Datos del Encuentro</span>
+                    <button type="button" onclick="swapImpDualTeams()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[10px] font-bold text-blue-300">⇄ Invertir</button>
+                  </div>
+                  <div class="grid grid-cols-1 gap-2">
+                    <div><label class="block text-[10px] font-bold uppercase text-blue-300 mb-1">Equipo Local (1.ª tabla)</label><select onchange="setImpDualTeam('A', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdA ? 'selected' : ''}>${escapeHtml(t.shortName)} (${escapeHtml(t.group)})</option>`).join('')}</select></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Equipo Visitante (2.ª tabla)</label><select onchange="setImpDualTeam('B', this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-bold text-white">${TEAMS.map(t => `<option value="${t.id}" ${t.id === state.impTeamIdB ? 'selected' : ''}>${escapeHtml(t.shortName)} (${escapeHtml(t.group)})</option>`).join('')}</select></div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
+                      <select onchange="setImpPhase(this.value)" class="w-full bg-slate-900 border border-amber-500/45 rounded-lg px-2 py-2 text-xs font-bold text-white">
+                        <option value="1" ${Number(state.impPhase) === 1 ? 'selected' : ''}>Fase 1</option>
+                        <option value="2" ${Number(state.impPhase) === 2 ? 'selected' : ''}>Fase 2</option>
+                      </select>
+                    </div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input type="text" value="${escapeHtml(state.impJ)}" oninput="setImpField('impJ', this.value)" placeholder="J10" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
+                    <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha</label><input type="text" value="${escapeHtml(state.impDate)}" oninput="setImpField('impDate', this.value)" placeholder="22/11" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white" /></div>
+                  </div>
+                  <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+                    <div><div class="text-xs font-bold text-slate-200">${Number(state.impPhase) === 2 ? 'Incluir en estadísticas' : 'Base Competitiva'}</div><div class="text-[10px] text-slate-500">${Number(state.impPhase) === 2 ? 'Desactivar para ocultar rival -60' : 'Desactivar si es zona baja'}</div></div>
+                    <input type="checkbox" ${state.impComp ? 'checked' : ''} onchange="setImpComp(this.checked)" class="w-5 h-5 accent-emerald-500" />
+                  </div>
+                  <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nota opcional del partido</label><input type="text" value="${escapeHtml(state.impKey)}" oninput="setImpField('impKey', this.value)" placeholder="Vacío = resumen automático vivo" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" /></div>
+                </div>
+              </div>
+
+              ${state.impHeaderScoreWarn ? `<div class="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/50 text-xs text-rose-200 font-bold">🚨 ${escapeHtml(state.impHeaderScoreWarn)}</div>` : ''}
+
+              ${pv ? (pv.ok ? `
+                <div class="space-y-3 pt-2 border-t border-slate-800">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/45">
+                    <div class="flex items-center gap-2.5">
+                      <div class="flex items-center -space-x-2">${crestImg(pv.sideA.teamId, 'w-8 h-8')}${pv.sideB ? crestImg(pv.sideB.teamId, 'w-8 h-8') : ''}</div>
+                      <div>
+                        <div class="text-sm font-extrabold text-white">${escapeHtml(getTeamById(pv.sideA.teamId).shortName)} ${pv.sideA.pf}–${pv.sideB ? pv.sideB.pf : pv.sideA.pc} ${pv.sideB ? escapeHtml(getTeamById(pv.sideB.teamId).shortName) : ''}</div>
+                        <div class="text-[11px] text-slate-300">Se integrará automáticamente en <strong>ambos equipos</strong> (${escapeHtml(state.impJ)} · Fase ${Number(state.impPhase) === 2 ? 2 : 1}).</div>
+                      </div>
+                    </div>
+                    <button type="button" onclick="commitImportedGame()" class="px-5 py-3 sm:py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold shadow-lg shrink-0">⚡ Integrar Partido</button>
+                  </div>
+                  ${renderPreviewSideCard(pv.sideA, 'A', 'EQUIPO LOCAL')}
+                  ${pv.sideB ? renderPreviewSideCard(pv.sideB, 'B', 'EQUIPO VISITANTE') : ''}
+                </div>
+              ` : `<div class="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/40 text-xs text-rose-300 font-semibold">⚠ ${escapeHtml(pv.error)}</div>`) : ''}
+            `}
           </section>
 
-          <!-- PARTIDOS CARGADOS AGRUPADOS POR JORNADA (NO POR FECHA) Y AJUSTES -->
           ${(() => {
-            const grouped = groupCustomGames(custom.addedGames);
-            const enriched = grouped.map(gr => {
-              const pAg = gr.primary, pTeam = getTeamById(pAg.teamId);
-              const gIdx = pTeam.games.findIndex(x => x.customId === pAg.game.customId);
-              const g = gIdx >= 0 ? pTeam.games[gIdx] : pAg.game;
-              const hAg = gr.homeSide, aAg = gr.awaySide;
-              const hTeam = getTeamById(hAg.teamId), aTeam = aAg ? getTeamById(aAg.teamId) : null;
-              const ph = Number(g.phase) === 2 ? 2 : 1;
-              const jClean = String(g.j || 'Sin J').trim().toUpperCase();
-              const jNum = parseJornadaNum(jClean);
-              const jKey = `F${ph}::${jClean}`;
-              const titleStr = aTeam
-                ? `${hTeam.shortName} ${hAg.game.pf}–${hAg.game.pc} ${aTeam.shortName}`
-                : `${hTeam.shortName} ${g.pf}–${g.pc} ${g.rival}`;
-              return { gr, pAg, pTeam, gIdx, g, hAg, aAg, hTeam, aTeam, ph, jClean, jNum, jKey, titleStr };
-            });
-
             const allJMap = new Map();
-            enriched.forEach(item => {
+            allMatches.forEach(item => {
               if (state.cargaPhaseFilter !== 'ALL' && String(item.ph) !== state.cargaPhaseFilter) return;
+              if (state.cargaSourceFilter === 'LOADED' && item.isBase) return;
+              if (state.cargaSourceFilter === 'EDITED' && !item.isEdited) return;
               if (!allJMap.has(item.jKey)) allJMap.set(item.jKey, { jKey: item.jKey, ph: item.ph, jClean: item.jClean, jNum: item.jNum, count: 0 });
               allJMap.get(item.jKey).count++;
             });
             const allJList = [...allJMap.values()].sort((a, b) => (b.ph - a.ph) || (b.jNum - a.jNum) || b.jClean.localeCompare(a.jClean));
 
             const qSearch = (state.cargaSearch || '').trim().toLowerCase();
-            const filtered = enriched.filter(item => {
+            const filtered = allMatches.filter(item => {
               if (state.cargaPhaseFilter !== 'ALL' && String(item.ph) !== state.cargaPhaseFilter) return false;
+              if (state.cargaSourceFilter === 'LOADED' && item.isBase) return false;
+              if (state.cargaSourceFilter === 'EDITED' && !item.isEdited) return false;
               if (state.cargaJornadaFilter !== 'ALL' && item.jKey !== state.cargaJornadaFilter) return false;
               if (qSearch && !item.titleStr.toLowerCase().includes(qSearch) && !item.jClean.toLowerCase().includes(qSearch)) return false;
               return true;
@@ -4466,37 +4700,44 @@
               bucketsMap.get(item.jKey).items.push(item);
             });
             const buckets = [...bucketsMap.values()].sort((a, b) => (b.ph - a.ph) || (b.jNum - a.jNum) || b.jClean.localeCompare(a.jClean));
-            const forceExpandAll = !!qSearch || state.cargaJornadaFilter !== 'ALL';
+            const forceExpandAll = !!qSearch || state.cargaJornadaFilter !== 'ALL' || state.cargaSourceFilter === 'EDITED';
 
             return `
           <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <div><h3 class="text-sm font-extrabold text-white">Partidos Cargados por Jornada (${grouped.length}) · Ajustes (${overridesCount})</h3><p class="text-[11px] text-slate-400">Agrupados por <strong>Fase y Jornada</strong> (independiente de fechas aplazadas). Cada registro actualiza y borra ambos equipos a la vez.</p></div>
-              <div class="flex items-center gap-2">
-                ${(custom.addedPlayers || []).length > 0 ? `<button type="button" onclick="cleanOrphanPlayersAction()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-500/20 text-xs font-bold text-blue-300 border border-slate-700" title="Elimina jugadores sobrantes de partidos borrados sin afectar a ningún acta">🧹 Limpiar 0 PJ</button>` : ''}
-                ${overridesCount > 0 ? `<button type="button" onclick="clearAllGameOverrides()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 border border-slate-700">Resetear ajustes (${overridesCount})</button>` : ''}
-                ${grouped.length > 0 ? `<button type="button" onclick="resetAllCustomGames()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-xs font-bold text-rose-300 border border-rose-500/35">Limpiar cargados</button>` : ''}
+              <div>
+                <h3 class="text-sm font-extrabold text-white">Partidos de la Liga por Jornada (${allMatches.length})</h3>
+                <p class="text-[11px] text-slate-400">Incluye partidos base y cargados, agrupados por <strong>Fase y Jornada</strong>. Toca cualquier encuentro para ver su <strong>TIRS</strong> o pulsa <strong>⚙</strong> para editar ambos equipos a la vez.</p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${(custom.addedPlayers || []).length > 0 ? `<button type="button" onclick="cleanOrphanPlayersAction()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-blue-500/20 text-xs font-bold text-blue-300 border border-slate-700" title="Elimina fichas sobrantes con 0 PJ de partidos borrados">🧹 Limpiar 0 PJ</button>` : ''}
+                ${loadedMatchesCount > 0 ? `<button type="button" onclick="resetAllCustomGames()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs font-bold text-rose-300 border border-rose-500/35">Limpiar cargados (${loadedMatchesCount})</button>` : ''}
               </div>
             </div>
 
-            ${grouped.length > 0 ? `
-              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
-                <div class="sm:col-span-4 inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px] font-bold">
-                  ${[['ALL', 'Todas'], ['1', 'Fase 1'], ['2', 'Fase 2']].map(([val, lbl]) => `<button type="button" onclick="setCargaPhaseFilter('${val}')" class="flex-1 py-1.5 rounded-md ${state.cargaPhaseFilter === val ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">${lbl}</button>`).join('')}
+            ${allMatches.length > 0 ? `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="lg:col-span-3 inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px] font-bold">
+                  ${[['ALL', 'Todas'], ['1', 'F1'], ['2', 'F2']].map(([val, lbl]) => `<button type="button" onclick="setCargaPhaseFilter('${val}')" class="flex-1 py-1.5 rounded-md ${state.cargaPhaseFilter === val ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">${lbl}</button>`).join('')}
                 </div>
-                <div class="sm:col-span-4">
+                <div class="lg:col-span-4 inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800 text-[11px] font-bold">
+                  <button type="button" onclick="setCargaSourceFilter('ALL')" class="flex-1 py-1.5 rounded-md ${state.cargaSourceFilter === 'ALL' ? 'bg-blue-500 text-slate-950' : 'text-slate-400'}">Todos (${allMatches.length})</button>
+                  <button type="button" onclick="setCargaSourceFilter('LOADED')" class="flex-1 py-1.5 rounded-md ${state.cargaSourceFilter === 'LOADED' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400'}">Cargados (${loadedMatchesCount})</button>
+                  <button type="button" onclick="setCargaSourceFilter('EDITED')" class="flex-1 py-1.5 rounded-md ${state.cargaSourceFilter === 'EDITED' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}">Editados (${editedMatchesCount})</button>
+                </div>
+                <div class="lg:col-span-3">
                   <select onchange="setCargaJornadaFilter(this.value)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
                     <option value="ALL" ${state.cargaJornadaFilter === 'ALL' ? 'selected' : ''}>Todas las jornadas (${allJList.length})</option>
                     ${allJList.map(j => `<option value="${escapeAttr(j.jKey)}" ${state.cargaJornadaFilter === j.jKey ? 'selected' : ''}>Fase ${j.ph} · ${escapeHtml(j.jClean)} (${j.count} PJ)</option>`).join('')}
                   </select>
                 </div>
-                <div class="sm:col-span-4">
-                  <input id="carga-search-input" type="text" value="${escapeHtml(state.cargaSearch)}" oninput="onCargaSearchInput(this.value)" placeholder="Buscar equipo..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-400" />
+                <div class="lg:col-span-2">
+                  <input id="carga-search-input" type="text" value="${escapeHtml(state.cargaSearch)}" oninput="onCargaSearchInput(this.value)" placeholder="Buscar club..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-400" />
                 </div>
               </div>
             ` : ''}
 
-            ${grouped.length === 0 ? `<div class="p-4 rounded-xl bg-slate-950 border border-dashed border-slate-800 text-xs text-slate-500 text-center">Aún no hay partidos adicionales cargados en ${escapeHtml(lg.shortName)}.</div>`
+            ${allMatches.length === 0 ? `<div class="p-4 rounded-xl bg-slate-950 border border-dashed border-slate-800 text-xs text-slate-500 text-center">Aún no hay partidos registrados en ${escapeHtml(lg.shortName)}.</div>`
               : (buckets.length === 0 ? `<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-500 text-center">Ningún partido coincide con el filtro actual.</div>` : `
               <div class="space-y-2.5">
                 ${buckets.map((bk, bkIdx) => {
@@ -4513,26 +4754,28 @@
                     </button>
                     ${isOpen ? `
                       <div class="p-2.5 border-t border-slate-800/80 grid grid-cols-1 md:grid-cols-2 gap-2">
-                        ${bk.items.map(({ gr, pAg, gIdx, g, hAg, aTeam, ph, titleStr }) => {
-                          const kindBadge = gr.kind === 'dual'
-                            ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono font-bold">Duelo Liga (2 eq)</span>'
-                            : (gr.kind === 'sga_ext' ? '<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono font-bold">2 equipos</span>' : '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 text-[9px] font-mono font-bold">1 equipo</span>');
-                          const idsCsv = escapeAttr(gr.customIds.join(','));
-                          const statusTag = !g.comp ? (ph === 2 ? ' · EXCLUIDO' : ' · BAJA') : '';
-                          return `<div class="p-2.5 rounded-xl bg-slate-950 border ${!g.comp ? 'border-rose-500/35' : 'border-emerald-500/30'} flex items-center justify-between gap-2">
+                        ${bk.items.map(it => {
+                          const idsCsv = escapeAttr(it.customIds.join(','));
+                          const originBadge = it.isBase
+                            ? '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[9px] font-mono font-bold">BASE</span>'
+                            : '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-mono font-bold">CARGADO</span>';
+                          const editBadge = it.isEdited ? '<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono font-bold">EDITADO</span>' : '';
+                          const statusBadge = !it.comp ? `<span class="px-1.5 py-0.5 rounded ${it.ph === 2 ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'} text-[9px] font-mono font-bold">${it.ph === 2 ? 'EXCLUIDO' : 'BAJA'}</span>` : '';
+                          const borderStyle = !it.comp ? 'border-rose-500/35' : (it.isEdited ? 'border-blue-500/45' : (it.isBase ? 'border-slate-800' : 'border-emerald-500/30'));
+                          return `<div onclick="openGameByOvKey('${it.primary.team.id}', '${escapeAttr(it.primary.game.ovKey)}', false)" class="cursor-pointer p-2.5 rounded-xl bg-slate-950 hover:bg-slate-900 border ${borderStyle} flex items-center justify-between gap-2 transition-colors">
                             <div class="flex items-center gap-2 min-w-0">
-                              <div class="flex items-center -space-x-2 shrink-0">${crestImg(hAg.teamId, 'w-7 h-7')}${aTeam ? crestImg(gr.awaySide.teamId, 'w-7 h-7') : ''}</div>
+                              <div class="flex items-center -space-x-2 shrink-0">${it.homeSide.team ? crestImg(it.homeSide.team.id, 'w-7 h-7') : ''}${it.awaySide.team ? crestImg(it.awaySide.team.id, 'w-7 h-7') : ''}</div>
                               <div class="min-w-0">
-                                <div class="text-xs font-extrabold text-white truncate">${escapeHtml(titleStr)}</div>
+                                <div class="text-xs font-extrabold text-white truncate">${escapeHtml(it.titleStr)}</div>
                                 <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono text-slate-400 mt-0.5">
-                                  ${kindBadge}
-                                  <span>${g.date ? `${escapeHtml(g.date)}` : 'Sin fecha'}${statusTag}${g.noMissFG ? ' · 100% FG' : ''}</span>
+                                  ${originBadge}${editBadge}${statusBadge}
+                                  <span>${it.date ? escapeHtml(it.date) : 'Sin fecha'}${it.noMissFG ? ' · 100% FG' : ''}</span>
                                 </div>
                               </div>
                             </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                              ${gIdx >= 0 ? `<button type="button" onclick="openGameBoxModal('${pAg.teamId}', ${gIdx}, true)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-500 hover:text-slate-950 text-slate-200 text-xs font-bold" title="Editar partido">⚙</button>` : ''}
-                              <button type="button" onclick="deleteCustomMatch('${idsCsv}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-300 text-xs font-bold">Eliminar</button>
+                            <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                              <button type="button" onclick="openGameByOvKey('${it.primary.team.id}', '${escapeAttr(it.primary.game.ovKey)}', true)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-blue-500 hover:text-slate-950 text-slate-200 text-xs font-bold" title="Editar partido">⚙</button>
+                              ${!it.isBase ? `<button type="button" onclick="deleteCustomMatch('${idsCsv}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500 hover:text-white text-rose-300 text-xs font-bold">Eliminar</button>` : ''}
                             </div>
                           </div>`;
                         }).join('')}
@@ -4771,61 +5014,120 @@
     // MODAL 2: ACTA TIRS DEL PARTIDO + EDITOR COMPLETO DE PARTIDO (J1–J9 Y J10+)
     // =========================================================================
     function findMirrorGameForRival(team, g) {
+      if (g && g.batchId) {
+        for (const ot of ALL_TEAMS) {
+          if (ot.id === team.id) continue;
+          const pool = ot.allGames || ot.games || [];
+          const found = pool.find(og => og.batchId && og.batchId === g.batchId);
+          if (found) return { team: ot, game: found };
+        }
+      }
+      const rivTeam = g ? resolveRivalRawInLeague(g.rival, ALL_TEAMS) : null;
+      if (rivTeam && rivTeam.id !== team.id) {
+        const pool = rivTeam.allGames || rivTeam.games || [];
+        const found = pool.find(og => og.pf === g.pc && og.pc === g.pf && og.loc !== g.loc && (!g.date || !og.date || og.date === g.date));
+        if (found) return { team: rivTeam, game: found };
+      }
       for (const ot of ALL_TEAMS) {
         if (ot.id === team.id) continue;
-        const found = ot.games.find(og => og.pf === g.pc && og.pc === g.pf && og.loc !== g.loc && (!g.date || !og.date || og.date === g.date));
+        const pool = ot.allGames || ot.games || [];
+        const found = pool.find(og => og.pf === g.pc && og.pc === g.pf && og.loc !== g.loc && (!g.date || !og.date || og.date === g.date));
         if (found) return { team: ot, game: found };
       }
       return null;
     }
 
+    function resolveGameModalSides(ctx) {
+      const team = getTeamById(ctx.teamId);
+      const g = ctx.ovKey
+        ? ((team.allGames || []).find(x => x.ovKey === ctx.ovKey) || team.games[ctx.gameIdx])
+        : team.games[ctx.gameIdx];
+      if (!g) return null;
+      const mirror = findMirrorGameForRival(team, g);
+      const isHomeThis = g.loc === 'C';
+      const home = isHomeThis
+        ? { team, game: g, name: team.shortName, fullName: team.name, pf: g.pf }
+        : (mirror
+            ? { team: mirror.team, game: mirror.game, name: mirror.team.shortName, fullName: mirror.team.name, pf: mirror.game.pf }
+            : { team: null, game: null, name: g.rival, fullName: g.rival, pf: g.pc });
+      const away = isHomeThis
+        ? (mirror
+            ? { team: mirror.team, game: mirror.game, name: mirror.team.shortName, fullName: mirror.team.name, pf: mirror.game.pf }
+            : { team: null, game: null, name: g.rival, fullName: g.rival, pf: g.pc })
+        : { team, game: g, name: team.shortName, fullName: team.name, pf: g.pf };
+      let quartersHV = null;
+      if (home.game && Array.isArray(home.game.q)) quartersHV = home.game.q;
+      else if (away.game && Array.isArray(away.game.q)) quartersHV = away.game.q.map(p => [p[1], p[0]]);
+      const customIds = [home.game && home.game.customId, away.game && away.game.customId].filter(Boolean);
+      const hasAnyOverride = !!((home.game && home.game.hasOverride) || (away.game && away.game.hasOverride));
+      return { origTeam: team, origGame: g, mirror, home, away, quartersHV, customIds, hasAnyOverride };
+    }
+
     function renderGameModalContent() {
       if (!state.gameModalCtx) return;
-      const { teamId, gameIdx, viewSide, editMode } = state.gameModalCtx;
-      const team = getTeamById(teamId), g = team.games[gameIdx];
-      if (!g) return;
+      const resolved = resolveGameModalSides(state.gameModalCtx);
+      if (!resolved) return;
+      const { home, away, quartersHV, customIds, hasAnyOverride } = resolved;
+      const { viewSide, editMode } = state.gameModalCtx;
       const lockIcon = canEditProtected() ? '' : '🔒 ';
-      const mirror = findMirrorGameForRival(team, g);
-      const hasOppTab = !!(mirror || (Array.isArray(g.oppBox) && g.oppBox.length > 0));
-      const showingOpp = viewSide === 'opp' && hasOppTab;
+      const refG = home.game || away.game;
+      const ph = Number(refG.phase) === 2 ? 2 : 1;
+      const compUi = ph === 1;
 
-      let rows = [], activeTeamName = team.name, showPm = g.hasPbp, noMissFG = !!g.noMissFG;
-      if (!showingOpp) {
-        rows = (g.box || []).map(b => {
-          const pl = team.players[b[0]];
-          return { num: pl ? pl.num : '#—', name: pl ? pl.name : `Jugador ${b[0]}`, clickableTeamId: team.id, min: b[1], pts: b[2], tlm: b[3], tla: b[4], t2m: b[5], t2a: b[6], t3m: b[7], t3a: b[8], fc: b[9], pm: b[10] };
+      const activeSlot = viewSide === 'away' ? 'away' : 'home';
+      const activeObj = activeSlot === 'home' ? home : away;
+      const oppObj = activeSlot === 'home' ? away : home;
+
+      let rows = [], activeTeamName = activeObj.fullName, showPm = false, noMissFG = false;
+      const activeDiff = activeObj.pf - oppObj.pf;
+      if (activeObj.team && activeObj.game) {
+        showPm = !!activeObj.game.hasPbp;
+        noMissFG = !!activeObj.game.noMissFG;
+        rows = (activeObj.game.box || []).map(b => {
+          const pl = activeObj.team.players[b[0]];
+          return { num: pl ? pl.num : '#—', name: pl ? pl.name : `Jugador ${b[0]}`, clickableTeamId: activeObj.team.id, min: b[1], pts: b[2], tlm: b[3], tla: b[4], t2m: b[5], t2a: b[6], t3m: b[7], t3a: b[8], fc: b[9], pm: b[10] };
         }).sort((a, b) => b.pts - a.pts || b.min - a.min);
-      } else if (mirror) {
-        activeTeamName = mirror.team.name; showPm = mirror.game.hasPbp; noMissFG = !!mirror.game.noMissFG;
-        rows = (mirror.game.box || []).map(b => {
-          const pl = mirror.team.players[b[0]];
-          return { num: pl ? pl.num : '#—', name: pl ? pl.name : `Jugador ${b[0]}`, clickableTeamId: mirror.team.id, min: b[1], pts: b[2], tlm: b[3], tla: b[4], t2m: b[5], t2a: b[6], t3m: b[7], t3a: b[8], fc: b[9], pm: b[10] };
-        }).sort((a, b) => b.pts - a.pts || b.min - a.min);
-      } else {
-        activeTeamName = g.rival; showPm = false;
-        rows = g.oppBox.map(b => ({ num: b[0], name: b[1], clickableTeamId: null, min: b[2], pts: b[3], tlm: b[4], tla: b[5], t2m: b[6], t2a: b[7], t3m: b[8], t3a: b[9], fc: b[10], pm: null })).sort((a, b) => b.pts - a.pts || b.min - a.min);
+      } else if (oppObj.game && Array.isArray(oppObj.game.oppBox)) {
+        rows = oppObj.game.oppBox.map(b => ({ num: b[0], name: b[1], clickableTeamId: null, min: b[2], pts: b[3], tlm: b[4], tla: b[5], t2m: b[6], t2a: b[7], t3m: b[8], t3a: b[9], fc: b[10], pm: null })).sort((a, b) => b.pts - a.pts || b.min - a.min);
       }
 
       const tot = rows.reduce((a, r) => ({ min: a.min + r.min, pts: a.pts + r.pts, tlm: a.tlm + r.tlm, tla: a.tla + r.tla, t2m: a.t2m + r.t2m, t2a: a.t2a + r.t2a, t3m: a.t3m + r.t3m, t3a: a.t3a + r.t3a, fc: a.fc + r.fc, pm: a.pm + (r.pm || 0) }), { min: 0, pts: 0, tlm: 0, tla: 0, t2m: 0, t2a: 0, t3m: 0, t3a: 0, fc: 0, pm: 0 });
+      const homeWon = home.pf > away.pf, awayWon = away.pf > home.pf;
+      const swapPending = !!state.gameModalCtx.swapHome;
+      const dispHome = swapPending ? away : home;
+      const dispAway = swapPending ? home : away;
+
+      const statusChip = !refG.comp
+        ? `<span class="px-1.5 py-0.5 rounded ${ph === 2 ? 'bg-rose-500/20 text-rose-300' : 'bg-amber-500/20 text-amber-300'} font-bold">${ph === 2 ? 'EXCLUIDO' : 'BAJA'}</span>`
+        : (compUi ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">COMP</span>' : '');
 
       document.getElementById('game-modal-card').innerHTML = `
         <div class="sm:hidden pt-2.5 pb-1 flex justify-center bg-slate-950/90"><div class="w-10 h-1 rounded-full bg-slate-700"></div></div>
         <div class="px-4 sm:px-5 pb-3.5 pt-2 sm:pt-4 border-b border-slate-800 bg-slate-950/90 flex items-start justify-between gap-3">
-          <div class="flex items-start gap-3 min-w-0">
-            ${crestImg(team.id, 'w-11 h-11 mt-0.5')}
-            <div class="min-w-0 space-y-1">
-              <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono">
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-bold">${escapeHtml(g.j)}</span>
-                <span class="px-1.5 py-0.5 rounded ${g.loc === 'C' ? 'bg-blue-500/20 text-blue-300' : 'bg-slate-800 text-slate-400'} font-bold">${g.loc === 'C' ? 'CASA' : 'FUERA'}</span>
-                <span class="px-1.5 py-0.5 rounded ${g.comp ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'} font-bold">${g.comp ? 'COMP' : 'BAJA'}</span>
-                <span class="text-slate-400">${escapeHtml(g.date || '')}</span>
-                ${g.noMissFG ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">100% FG excl.</span>' : ''}
-              </div>
-              <h3 class="text-base sm:text-xl font-extrabold text-white tracking-tight">
-                ${escapeHtml(team.shortName)} <span class="font-mono ${g.res === 'W' ? 'text-emerald-400' : 'text-rose-400'}">${g.pf} – ${g.pc}</span> ${escapeHtml(g.rival)}
-              </h3>
-              ${g.q ? `<div class="flex items-center gap-1.5 flex-wrap font-mono text-[10px]">${g.q.map((pair, i) => `<span class="px-1.5 py-0.5 rounded border ${pair[0] > pair[1] ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : (pair[0] < pair[1] ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-slate-800 text-slate-300 border-slate-700')}">Q${i + 1} <strong>${pair[0]}-${pair[1]}</strong></span>`).join('')}</div>` : ''}
+          <div class="min-w-0 space-y-1.5 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-mono">
+              <span class="px-1.5 py-0.5 rounded ${ph === 2 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/35' : 'bg-blue-500/20 text-blue-300 border border-blue-500/35'} font-bold">F${ph}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-bold">${escapeHtml(refG.j)}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-300 border border-slate-700">🏟 Local: <strong class="text-white">${escapeHtml(home.name)}</strong></span>
+              ${statusChip}
+              ${refG.date ? `<span class="text-slate-400">${escapeHtml(refG.date)}</span>` : ''}
             </div>
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <div class="flex items-center gap-2 min-w-0">
+                ${home.team ? crestImg(home.team.id, 'w-9 h-9 sm:w-10 sm:h-10') : ''}
+                <span class="text-sm sm:text-lg font-extrabold ${homeWon ? 'text-white' : 'text-slate-300'} truncate">${escapeHtml(home.name)}</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono tabular-nums text-base sm:text-xl font-black flex items-center gap-1.5 shrink-0">
+                <span class="${homeWon ? 'text-emerald-400' : 'text-slate-400'}">${home.pf}</span>
+                <span class="text-slate-600 text-sm">–</span>
+                <span class="${awayWon ? 'text-emerald-400' : 'text-slate-400'}">${away.pf}</span>
+              </div>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm sm:text-lg font-extrabold ${awayWon ? 'text-white' : 'text-slate-300'} truncate">${escapeHtml(away.name)}</span>
+                ${away.team ? crestImg(away.team.id, 'w-9 h-9 sm:w-10 sm:h-10') : ''}
+              </div>
+            </div>
+            ${quartersHV ? `<div class="flex items-center gap-1.5 flex-wrap font-mono text-[10px]">${quartersHV.map((pair, i) => `<span class="px-2 py-0.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400">Q${i + 1} <strong class="${pair[0] > pair[1] ? 'text-emerald-300' : 'text-slate-300'}">${pair[0]}</strong>-<strong class="${pair[1] > pair[0] ? 'text-emerald-300' : 'text-slate-300'}">${pair[1]}</strong></span>`).join('')}</div>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="toggleGameModalEditMode()" class="px-2.5 py-2 rounded-xl ${editMode ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-300 border border-slate-700'} text-xs font-bold">${editMode ? 'Ver TIRS' : `${lockIcon}⚙ Editar`}</button>
@@ -4835,67 +5137,84 @@
 
         ${editMode ? `
           <div class="p-4 sm:p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-            <div class="p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-xs text-blue-200">
-              Edita cualquier parámetro del partido (funciona en partidos base J1–J9 como <strong>BC Santanyí</strong> y en partidos nuevos). Todo el dashboard se recalcula al guardar.
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Equipo Rival</label>
-                <input id="eg-rival" type="text" list="all-rivals-datalist" value="${escapeHtml(g.rival)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-                <datalist id="all-rivals-datalist">${ALL_TEAMS.map(t => `<option value="${escapeHtml(t.shortName)}"></option>`).join('')}</datalist>
+            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Equipos del Encuentro (los cambios se aplican a ambos)</span>
+                <button type="button" onclick="toggleEditSwapHome()" class="px-2.5 py-1 rounded-lg ${swapPending ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-blue-300'} text-[10px] font-bold">⇄ Invertir sede${swapPending ? ' (invertido)' : ''}</button>
               </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="p-2.5 rounded-xl bg-slate-900 border border-blue-500/35 flex items-center gap-2.5">
+                  ${dispHome.team ? crestImg(dispHome.team.id, 'w-8 h-8') : ''}
+                  <div class="min-w-0">
+                    <div class="text-[9px] font-bold uppercase text-blue-300">Equipo Local</div>
+                    <div class="text-xs font-extrabold text-white truncate">${escapeHtml(dispHome.fullName)}</div>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-900 border border-amber-500/35 flex items-center gap-2.5">
+                  ${dispAway.team ? crestImg(dispAway.team.id, 'w-8 h-8') : ''}
+                  <div class="min-w-0">
+                    <div class="text-[9px] font-bold uppercase text-amber-300">Equipo Visitante</div>
+                    <div class="text-xs font-extrabold text-white truncate">${escapeHtml(dispAway.fullName)}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Condición (Local / Visitante)</label>
-                <select id="eg-loc" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
-                  <option value="C" ${g.loc === 'C' ? 'selected' : ''}>CASA (Local)</option>
-                  <option value="F" ${g.loc === 'F' ? 'selected' : ''}>FUERA (Visitante)</option>
+                <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
+                <select id="eg-phase" class="w-full bg-slate-950 border border-amber-500/45 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                  <option value="1" ${ph !== 2 ? 'selected' : ''}>Fase 1</option>
+                  <option value="2" ${ph === 2 ? 'selected' : ''}>Fase 2</option>
                 </select>
               </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-amber-300 mb-1">Fase</label>
-                  <select id="eg-phase" class="w-full bg-slate-950 border border-amber-500/45 rounded-xl px-2.5 py-2 text-xs font-bold text-white">
-                    <option value="1" ${Number(g.phase) !== 2 ? 'selected' : ''}>Fase 1</option>
-                    <option value="2" ${Number(g.phase) === 2 ? 'selected' : ''}>Fase 2</option>
-                  </select>
-                </div>
-                <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input id="eg-j" type="text" value="${escapeHtml(g.j)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Jornada</label><input id="eg-j" type="text" value="${escapeHtml(refG.j)}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha (dd/mm)</label><input id="eg-date" type="text" value="${escapeHtml(refG.date || '')}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" /></div>
+            </div>
+
+            <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-emerald-500/30 cursor-pointer">
+              <div>
+                <div class="text-xs font-bold text-emerald-300">${ph === 2 ? 'Incluir encuentro en estadísticas' : 'Partido Competitivo (ambos equipos)'}</div>
+                <div class="text-[10px] text-slate-400">${ph === 2 ? 'Si lo desmarcas, se oculta de las métricas de ambos equipos en Fase 2 y TOP+F2.' : 'Desmarcar = Zona Baja (no cuenta en Comp ni en TOP+F2).'}</div>
               </div>
-              <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Fecha (dd/mm)</label><input id="eg-date" type="text" value="${escapeHtml(g.date || '')}" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white" /></div>
+              <input id="eg-comp" type="checkbox" ${refG.comp ? 'checked' : ''} class="w-5 h-5 accent-emerald-500 shrink-0 ml-3" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="text-[10px] font-bold uppercase text-blue-300">Tiros sin fallos · ${escapeHtml(home.name)} (Local)</div>
+                <div class="flex items-center gap-4 text-xs">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-300 font-semibold"><input id="eg-nomissfg-home" type="checkbox" ${home.game && home.game.noMissFG ? 'checked' : ''} class="w-4 h-4 accent-amber-500" /> Excluir T2/T3</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300 font-semibold"><input id="eg-nomissft-home" type="checkbox" ${home.game && home.game.noMissFT ? 'checked' : ''} class="w-4 h-4 accent-slate-400" /> Excluir TL</label>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                <div class="text-[10px] font-bold uppercase text-amber-300">Tiros sin fallos · ${escapeHtml(away.name)} (Visitante)</div>
+                <div class="flex items-center gap-4 text-xs">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-amber-300 font-semibold"><input id="eg-nomissfg-away" type="checkbox" ${away.game && away.game.noMissFG ? 'checked' : ''} class="w-4 h-4 accent-amber-500" /> Excluir T2/T3</label>
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-300 font-semibold"><input id="eg-nomissft-away" type="checkbox" ${away.game && away.game.noMissFT ? 'checked' : ''} class="w-4 h-4 accent-slate-400" /> Excluir TL</label>
+                </div>
+              </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-                <div><div class="text-xs font-bold text-emerald-300">${Number(g.phase) === 2 ? 'Incluir en estadísticas' : 'Partido Competitivo'}</div><div class="text-[10px] text-slate-500">${Number(g.phase) === 2 ? 'Desmarcar = Ocultar datos de este partido' : 'Desmarcar = Zona Baja (excluido en TOP+F2)'}</div></div>
-                <input id="eg-comp" type="checkbox" ${g.comp ? 'checked' : ''} class="w-5 h-5 accent-emerald-500" />
-              </label>
-              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-                <div><div class="text-xs font-bold text-amber-300">Excluir T2/T3 (100% FG)</div><div class="text-[10px] text-slate-500">Acta sin fallos de campo</div></div>
-                <input id="eg-nomissfg" type="checkbox" ${g.noMissFG ? 'checked' : ''} class="w-5 h-5 accent-amber-500" />
-              </label>
-              <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-                <div><div class="text-xs font-bold text-slate-300">Excluir TL (100% TL)</div><div class="text-[10px] text-slate-500">Acta sin fallos de libres</div></div>
-                <input id="eg-nomissft" type="checkbox" ${g.noMissFT ? 'checked' : ''} class="w-5 h-5 accent-amber-500" />
-              </label>
-            </div>
+
             <div>
-              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nota personalizada (vacío = automática viva)</label>
-              <input id="eg-note" type="text" value="${escapeHtml(g.customNote || '')}" placeholder="Resumen o detalle táctico..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Nota personalizada del encuentro (vacío = automática viva)</label>
+              <input id="eg-note" type="text" value="${escapeHtml(refG.customNote || '')}" placeholder="Resumen o detalle táctico..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
             </div>
+
             <div class="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-800">
               <div class="flex items-center gap-2">
-                ${g.hasOverride ? `<button type="button" onclick="resetSingleGameOverride('${escapeAttr(g.ovKey)}')" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Restaurar original</button>` : ''}
-                ${g.customId ? `<button type="button" onclick="deleteCustomGame('${g.customId}'); closeGameBoxModal();" class="px-3 py-2 rounded-xl bg-rose-500/20 text-xs font-bold text-rose-300">Eliminar partido</button>` : ''}
+                ${hasAnyOverride ? `<button type="button" onclick="resetMatchOverridesFromModal()" class="px-3 py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-300">Restaurar original</button>` : ''}
+                ${customIds.length > 0 ? `<button type="button" onclick="deleteCustomMatch('${escapeAttr(customIds.join(','))}'); closeGameBoxModal();" class="px-3 py-2 rounded-xl bg-rose-500/20 text-xs font-bold text-rose-300">Eliminar partido</button>` : ''}
               </div>
-              <button type="button" onclick="saveGameEditFromModal('${escapeAttr(g.ovKey)}')" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Guardar cambios y recalcular</button>
+              <button type="button" onclick="saveGameEditFromModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Guardar cambios en ambos equipos</button>
             </div>
           </div>
         ` : `
-          ${hasOppTab ? `
-            <div class="px-4 sm:px-5 py-2 bg-slate-950/70 border-b border-slate-800 flex items-center gap-2">
-              <button type="button" onclick="setGameModalSide('main')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${!showingOpp ? 'bg-blue-500 text-slate-950' : 'bg-slate-900 text-slate-400 border border-slate-800'}">TIRS ${escapeHtml(team.shortName)}</button>
-              <button type="button" onclick="setGameModalSide('opp')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${showingOpp ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-400 border border-slate-800'}">TIRS ${escapeHtml(mirror ? mirror.team.shortName : g.rival)}</button>
-            </div>
-          ` : ''}
+          <div class="px-4 sm:px-5 py-2 bg-slate-950/70 border-b border-slate-800 flex items-center gap-2">
+            <button type="button" onclick="setGameModalSide('home')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${activeSlot === 'home' ? 'bg-blue-500 text-slate-950' : 'bg-slate-900 text-slate-400 border border-slate-800'}"><span>TIRS ${escapeHtml(home.name)}</span><span class="font-mono text-[10px] opacity-80">(${home.pf})</span></button>
+            <button type="button" onclick="setGameModalSide('away')" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 ${activeSlot === 'away' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-400 border border-slate-800'}"><span>TIRS ${escapeHtml(away.name)}</span><span class="font-mono text-[10px] opacity-80">(${away.pf})</span></button>
+          </div>
           <div class="p-3 sm:p-5 max-h-[72vh] overflow-y-auto space-y-3">
             <div class="flex items-center justify-between text-xs px-1">
               <span class="font-bold text-slate-300">Hoja de Tiros (TIRS) · <strong class="text-white">${escapeHtml(activeTeamName)}</strong></span>
@@ -4930,14 +5249,206 @@
                     <td class="py-2.5 px-2 text-right">${fmtShot(tot.t3m, tot.t3a, calcPct(tot.t3m, tot.t3a))}</td>
                     <td class="py-2.5 px-2 text-right text-blue-300">${noMissFG ? '—' : fmtPct(calcEFG(tot.t2m, tot.t2a, tot.t3m, tot.t3a))}</td>
                     <td class="py-2.5 px-2 text-right text-slate-300">${tot.fc}</td>
-                    ${showPm ? `<td class="py-2.5 px-2.5 text-right ${pmColor(tot.pm)}">${fmtSigned(tot.pm)}</td>` : ''}
+                    ${showPm ? `<td class="py-2 px-2.5 text-right leading-tight"><div class="font-extrabold ${pmColor(activeDiff)}">${fmtSigned(activeDiff)}</div><div class="text-[9px] text-slate-500 font-normal">∑${fmtSigned(tot.pm)}</div></td>` : ''}
                   </tr>
                 </tfoot>
               </table>
             </div>
-            ${noMissFG ? `<p class="text-[11px] text-amber-300/90 px-1">* Partido marcado como 100 % FG sin fallos registrados: T2 y T3 quedan excluidos de los promedios acumulados.</p>` : ''}
+            ${noMissFG ? `<p class="text-[11px] text-amber-300/90 px-1">* Partido marcado como 100 % FG sin fallos registrados: T2 y T3 quedan excluidos de los promedios acumulados de este equipo.</p>` : ''}
           </div>
-        `}`;
+        `}
+      `;
+    }
+
+    // =========================================================================
+    // MANUAL PRIVADO DEL ADMINISTRADOR (2.ª CAPA DE SEGURIDAD: PIN PROPIETARIO)
+    // =========================================================================
+    const ADMIN_MANUAL_SECTIONS = [
+      {
+        cat: 'Mantenimiento y Copias de Seguridad',
+        tone: 'amber',
+        items: [
+          {
+            btn: '🧹 Limpiar 0 PJ',
+            what: 'Elimina las fichas de jugadores añadidos manualmente (addedPlayers) que tienen 0 partidos jugados en la liga activa.',
+            when: 'Úsalo si tras borrar partidos erróneos o reasignar un equipo sospechas que quedaron jugadores "fantasma" sin actas. Remapea automáticamente los índices internos para no romper ningún partido válido. Después pulsa «Publicar para todos».'
+          },
+          {
+            btn: '⬇ Respaldo JSON',
+            what: 'Descarga en tu dispositivo un archivo JSON completo de la liga activa (partidos.json en Insular o partidos_balear.json en Balear) con todos los partidos cargados, configuración de Fases y Grupos, ajustes de partidos, apuntes tácticos y temporadas archivadas.',
+            when: 'Haz un respaldo antes de una gran carga de jornada o antes de cambiar de temporada. Es tu copia de seguridad offline por si algún día quieres volver atrás.'
+          },
+          {
+            btn: '⬆ Restaurar',
+            what: 'Carga en tu navegador un archivo .json exportado previamente con «Respaldo JSON», reemplazando el estado local de la liga activa.',
+            when: 'Úsalo para recuperar una copia anterior o pasar tus datos a otro dispositivo sin GitHub. Ojo: restaura solo en local; pulsa «Publicar para todos» si quieres subir esa copia a GitHub.'
+          },
+          {
+            btn: 'Limpiar cargados (N)',
+            what: 'Borra todos los partidos adicionales cargados (y sus jugadores añadidos) únicamente de la liga activa. Pide confirmación explícita antes de ejecutarse.',
+            when: 'En Insular conserva la base oficial J1–J9; en Balear deja la liga vacía (0 PJ). Nunca borra tu configuración de Fases & Grupos ni toca la otra liga.'
+          }
+        ]
+      },
+      {
+        cat: 'Sincronización con GitHub y Acceso',
+        tone: 'blue',
+        items: [
+          {
+            btn: '☁ Publicar para todos',
+            what: 'Sube los cambios de la liga activa directamente a GitHub (partidos.json o partidos_balear.json) usando tu Fine-grained Token.',
+            when: 'Siempre que añadas partidos, edites grupos, modifiques un partido o cambies el PIN. En ~1 minuto todos los dispositivos reciben la actualización.'
+          },
+          {
+            btn: '🔄 Sincronizar',
+            what: 'Descarga a la fuerza la última versión publicada en GitHub, descartando cualquier cambio local no publicado.',
+            when: 'Útil si has publicado desde el PC y quieres forzar al instante la descarga en el móvil, o si hiciste pruebas locales que prefieres deshacer.'
+          },
+          {
+            btn: '⚙ Token OK / Token',
+            what: 'Guarda únicamente en TU navegador (nunca se sube a GitHub) el Fine-grained Personal Access Token con permiso Contents: Read & Write sobre ivan8bk/cbpla-scout.',
+            when: 'Solo cuando caduque (cada 90 días) o al configurar un dispositivo nuevo desde el que quieras publicar.'
+          },
+          {
+            btn: '🔒 Bloquear',
+            what: 'Cierra la sesión de administrador activa (y también la del Manual Propietario) devolviendo la app a modo lectura protegida.',
+            when: 'Al terminar de trabajar si vas a prestar el móvil o enseñar la pantalla a jugadores/entrenadores.'
+          }
+        ]
+      },
+      {
+        cat: 'Estructura de Competición y Seguridad',
+        tone: 'emerald',
+        items: [
+          {
+            btn: '🏆 Fases & Grupos',
+            what: 'Permite elegir la fase por defecto al abrir la liga (Fase 1, Fase 2 o TOP + F2), añadir/renombrar/quitar el número de grupos de cada fase y asignar cada club a su grupo F1 y F2.',
+            when: 'Al inicio de cada fase o temporada. Además alimenta la ventana automática de TOP + F2 (1 grupo arriba y 1 abajo en grupos intermedios; 2 grupos contiguos en extremos como Grupo A → A, B, C).'
+          },
+          {
+            btn: '📅 Temporadas',
+            what: 'Congela toda la temporada actual (partidos, grupos y estadísticas históricas por jugador) dentro de un archivo histórico y abre una temporada nueva limpia (p. ej. 2027-28).',
+            when: 'Una vez al año al terminar la liga. Las estadísticas archivadas se consultan en el desplegable superior y dentro de la ficha de cada jugador (bloque Histórico).'
+          },
+          {
+            btn: '🔐 Seguridad & PIN',
+            what: 'Cambia el PIN de 4 dígitos de Administrador (compartido entre Insular y Balear) y activa/desactiva si «Editar partido» y «Apuntes tácticos» piden PIN al staff.',
+            when: 'Si compartes el PIN de Admin con otro entrenador (p. ej. Balear) para que cargue actas, esta Guía Admin sigue protegida aparte por tu PIN de Propietario.'
+          }
+        ]
+      },
+      {
+        cat: 'Carga de Partidos (1 Partido y Lote Múltiple)',
+        tone: 'emerald',
+        items: [
+          {
+            btn: '1 Partido · Auto-Detectar y Auditar',
+            what: 'Lee el texto pegado o .txt de la FBIB (TIRS + JUGADES), identifica automáticamente Local, Visitante, Jornada y Fecha, audita el +/- (5 × Dif = ∑+/-) y cruza el marcador de cabecera con el TIRS.',
+            when: 'Ideal para un partido suelto o para revisar un acta con algún aviso o jugador nuevo.'
+          },
+          {
+            btn: '📦 Lote múltiple (.txt) — Semáforo 🟢🟡🔴',
+            what: 'Permite subir 10–15 .txt a la vez (o un .txt con varios partidos). Cada partido pasa 5 controles estrictos: (1) Local y Visitante inequívocos, (2) Marcador cabecera == suma TIRS, (3) PBP exacto en ambos bandos, (4) Sin duplicados en liga ni en el lote, (5) Coherencia con plantillas activas.',
+            when: 'Para cargar jornadas enteras en segundos. Solo los 🟢 Verificados se pre-marcan; los 🟡 (ej. 100% FG) y 🔴 (bloqueados) nunca entran sin tu visto bueno y tienen botón «Revisar en 1 Partido».'
+          },
+          {
+            btn: '⇄ Invertir / Base Competitiva',
+            what: '«Invertir» intercambia Local y Visitante antes de integrar. «Base Competitiva» en Fase 1 distingue partidos competitivos de zona baja; en Fase 2 controla si el encuentro se incluye o se oculta de las estadísticas.',
+            when: 'Desmarca en Fase 2 si un equipo descolgado encaja palizas de -60 y distorsiona las medias.'
+          }
+        ]
+      },
+      {
+        cat: 'Partidos de la Liga y Editor Simétrico (⚙)',
+        tone: 'blue',
+        items: [
+          {
+            btn: 'Filtros: Todos | Cargados | Editados (N)',
+            what: 'Muestra todos los encuentros de la liga agrupados por Fase y Jornada (incluidos los BASE J1–J9 en Insular). «Editados» lista exactamente los partidos que tienen modificaciones manuales guardadas (overrides).',
+            when: 'Para localizar rápido cualquier partido entre +100 actas, revisar qué partidos has modificado a mano o abrir cualquier TIRS en 1 toque.'
+          },
+          {
+            btn: '⚙ Editor Simétrico (Local / Visitante + ⇄ Invertir sede)',
+            what: 'Al guardar Fase, Jornada, Fecha, Competitivo/Incluir o Nota personalizada, actualiza automáticamente a AMBOS equipos del partido para que nunca queden desincronizados.',
+            when: 'Los interruptores «Excluir T2/T3 (100% FG)» y «Excluir TL» sí son independientes por equipo, porque a veces la mesa solo olvidó anotar fallos en uno de los dos bandos.'
+          },
+          {
+            btn: 'Restaurar original / Eliminar partido',
+            what: '«Restaurar original» revierte tus cambios manuales (overrides) en ambos equipos de ese partido concreto. «Eliminar partido» borra un partido CARGADO de ambos equipos y purga fichas 0 PJ.',
+            when: 'Los partidos BASE (J1–J9) son editables y restaurables, pero no borrables por seguridad.'
+          }
+        ]
+      }
+    ];
+
+    function renderOwnerGuideModal() {
+      const card = document.getElementById('owner-guide-card');
+      if (!card) return;
+      if (!isOwnerUnlocked()) {
+        card.innerHTML = `
+          <div class="p-6 sm:p-7 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[10px] font-mono font-bold uppercase">Capa Privada Propietario</span>
+              <button type="button" onclick="closeOwnerGuide()" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-bold flex items-center justify-center">✕</button>
+            </div>
+            ${renderPinKeypad(state.ownerPinInput, state.ownerPinError, 'tapOwnerPinDigit', 'delOwnerPinDigit', 'clearOwnerPinDigit', 'Introduce tu PIN exclusivo de Propietario (4 dígitos) para abrir la Guía Admin.')}
+          </div>`;
+        return;
+      }
+      const q = (state.ownerGuideSearch || '').trim().toLowerCase();
+      const filteredSections = ADMIN_MANUAL_SECTIONS.map(sec => ({
+        ...sec,
+        items: sec.items.filter(it => !q || it.btn.toLowerCase().includes(q) || it.what.toLowerCase().includes(q) || it.when.toLowerCase().includes(q) || sec.cat.toLowerCase().includes(q))
+      })).filter(sec => sec.items.length > 0);
+
+      card.innerHTML = `
+        <div class="px-5 py-4 border-b border-slate-800 bg-slate-950/90 flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500 text-slate-950 text-[10px] font-mono font-extrabold uppercase">Solo Propietario</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-white">📖 Manual Completo del Administrador (v4.2)</h3>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Referencia rápida de cada botón, filtro y ajuste técnico de la Pestaña 7 y del Editor de Partidos.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="lockOwnerGuide()" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/35 text-[11px] font-bold">🔒 Cerrar clave</button>
+            <button type="button" onclick="closeOwnerGuide()" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 font-bold text-lg flex items-center justify-center">✕</button>
+          </div>
+        </div>
+        <div class="px-5 py-3 bg-slate-950/60 border-b border-slate-800">
+          <input id="owner-guide-search" type="text" value="${escapeHtml(state.ownerGuideSearch)}" oninput="onOwnerGuideSearch(this.value)" placeholder="Buscar botón o función (ej: Limpiar 0 PJ, Respaldo, TOP, Lote)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+          ${filteredSections.length === 0 ? `<div class="text-center text-xs text-slate-500 py-8">Sin resultados para «${escapeHtml(state.ownerGuideSearch)}».</div>` : filteredSections.map(sec => `
+            <div class="space-y-2.5">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider ${sec.tone === 'amber' ? 'text-amber-300' : (sec.tone === 'emerald' ? 'text-emerald-300' : 'text-blue-300')}">${escapeHtml(sec.cat)}</h4>
+              <div class="space-y-2">
+                ${sec.items.map(it => `
+                  <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
+                    <div class="text-xs sm:text-sm font-extrabold text-white">${escapeHtml(it.btn)}</div>
+                    <p class="text-xs text-slate-200 leading-relaxed"><strong class="text-blue-300">Qué hace:</strong> ${escapeHtml(it.what)}</p>
+                    <p class="text-[11px] text-slate-400 leading-relaxed"><strong class="text-amber-300">Cuándo usarlo:</strong> ${escapeHtml(it.when)}</p>
+                  </div>`).join('')}
+              </div>
+            </div>`).join('')}
+
+          <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1.5 text-xs text-slate-200">
+            <div class="font-extrabold text-emerald-300 uppercase text-[11px]">Flujo semanal recomendado (sin errores)</div>
+            <p>1. Sube los .txt en <strong>📦 Lote múltiple</strong> → revisa si hay algún 🟡 o 🔴 → pulsa <strong>Integrar</strong>.</p>
+            <p>2. Si necesitas marcar algún partido de zona baja o excluir un -60 en Fase 2, hazlo desde <strong>⚙</strong> (actualiza ambos equipos).</p>
+            <p>3. Pulsa <strong>☁ Publicar para todos</strong> y, de vez en cuando, descarga un <strong>⬇ Respaldo JSON</strong> en tu PC.</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
+            <div class="text-xs font-extrabold text-amber-300 uppercase">Cambiar PIN de Propietario (solo guardado en este dispositivo)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+              <div><label class="block text-[10px] text-slate-400 mb-1">PIN Actual</label><input id="op-cur" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">Nuevo PIN</label><input id="op-new" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <div><label class="block text-[10px] text-slate-400 mb-1">Confirmar</label><input id="op-new2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white" /></div>
+              <button type="button" onclick="saveNewOwnerPin()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Guardar PIN</button>
+            </div>
+          </div>
+        </div>`;
     }
 
     // =========================================================================
@@ -5044,14 +5555,19 @@
     window.delModalPinDigit = () => { state.pinModalInput = state.pinModalInput.slice(0, -1); state.pinModalError = ''; renderPinModal(); };
     window.clearModalPinDigit = () => { state.pinModalInput = ''; state.pinModalError = ''; renderPinModal(); };
     window.lockAdminSession = () => {
-      setAdminUnlocked(false); state.expEditingTeamNote = false; state.modalEditingNote = false;
+      setAdminUnlocked(false); setOwnerUnlocked(false); state.expEditingTeamNote = false; state.modalEditingNote = false;
       if (state.gameModalCtx) state.gameModalCtx.editMode = false;
       updateHeaderStatus(); renderApp(); showToast('Sesión de administrador bloqueada.');
     };
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { window.closePlayerModal(); window.closeGameBoxModal(); window.closeMoreSheet(); window.closePinModal(); return; }
+      if (e.key === 'Escape') { window.closePlayerModal(); window.closeGameBoxModal(); window.closeMoreSheet(); window.closePinModal(); window.closeOwnerGuide(); return; }
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement?.tagName || ''))) return;
+      if (state.ownerGuideOpen && !isOwnerUnlocked()) {
+        if (/^\d$/.test(e.key)) window.tapOwnerPinDigit(e.key);
+        else if (e.key === 'Backspace') window.delOwnerPinDigit();
+        return;
+      }
       if (state.pinModalOpen) {
         if (/^\d$/.test(e.key)) window.tapModalPinDigit(e.key);
         else if (e.key === 'Backspace') window.delModalPinDigit();
@@ -5164,7 +5680,19 @@
     window.handleModalBackdropClick = (e) => { if (e.target && e.target.id === 'player-modal-backdrop') window.closePlayerModal(); };
 
     window.openGameBoxModal = (teamId, gameIdx, startEdit = false) => {
-      state.gameModalCtx = { teamId, gameIdx: Number(gameIdx), viewSide: 'main', editMode: !!startEdit };
+      const tm = getTeamById(teamId);
+      const g = tm && tm.games ? tm.games[Number(gameIdx)] : null;
+      const viewSide = g && g.loc === 'F' ? 'away' : 'home';
+      state.gameModalCtx = { teamId, gameIdx: Number(gameIdx), ovKey: g ? g.ovKey : null, viewSide, editMode: !!startEdit, swapHome: false };
+      renderGameModalContent();
+      const bd = document.getElementById('game-modal-backdrop'); bd.classList.remove('hidden'); bd.classList.add('flex');
+    };
+    window.openGameByOvKey = (teamId, ovKey, startEdit = false) => {
+      const tm = getTeamById(teamId);
+      const g = tm && tm.allGames ? tm.allGames.find(x => x.ovKey === ovKey) : null;
+      const gIdx = tm && tm.games ? tm.games.findIndex(x => x.ovKey === ovKey) : -1;
+      const viewSide = g && g.loc === 'F' ? 'away' : 'home';
+      state.gameModalCtx = { teamId, gameIdx: gIdx >= 0 ? gIdx : 0, ovKey, viewSide, editMode: !!startEdit, swapHome: false };
       renderGameModalContent();
       const bd = document.getElementById('game-modal-backdrop'); bd.classList.remove('hidden'); bd.classList.add('flex');
     };
@@ -5173,30 +5701,68 @@
     };
     window.toggleGameModalEditMode = () => {
       if (!state.gameModalCtx) return;
-      if (state.gameModalCtx.editMode) { state.gameModalCtx.editMode = false; renderGameModalContent(); return; }
-      requireEditAccess('PIN para configurar los datos del partido.', () => { state.gameModalCtx.editMode = true; renderGameModalContent(); });
+      if (state.gameModalCtx.editMode) { state.gameModalCtx.editMode = false; state.gameModalCtx.swapHome = false; renderGameModalContent(); return; }
+      requireEditAccess('PIN para configurar los datos del partido.', () => { state.gameModalCtx.editMode = true; state.gameModalCtx.swapHome = false; renderGameModalContent(); });
+    };
+    window.toggleEditSwapHome = () => {
+      if (!state.gameModalCtx) return;
+      state.gameModalCtx.swapHome = !state.gameModalCtx.swapHome;
+      renderGameModalContent();
     };
     window.setGameModalSide = (side) => { if (state.gameModalCtx) { state.gameModalCtx.viewSide = side; renderGameModalContent(); } };
     window.closeGameBoxModal = () => { state.gameModalCtx = null; const bd = document.getElementById('game-modal-backdrop'); bd.classList.add('hidden'); bd.classList.remove('flex'); };
     window.handleGameModalBackdropClick = (e) => { if (e.target && e.target.id === 'game-modal-backdrop') window.closeGameBoxModal(); };
 
-    window.saveGameEditFromModal = (ovKey) => {
+    window.saveGameEditFromModal = () => {
+      if (!state.gameModalCtx) return;
+      const resolved = resolveGameModalSides(state.gameModalCtx);
+      if (!resolved) return;
+      const { home, away } = resolved;
+      const swap = !!state.gameModalCtx.swapHome;
       const custom = loadCustomState();
-      const rival = (document.getElementById('eg-rival')?.value || '').trim();
-      const loc = document.getElementById('eg-loc')?.value === 'F' ? 'F' : 'C';
       const phase = Number(document.getElementById('eg-phase')?.value) === 2 ? 2 : 1;
       const j = (document.getElementById('eg-j')?.value || '').trim();
       const date = (document.getElementById('eg-date')?.value || '').trim();
       const comp = !!document.getElementById('eg-comp')?.checked;
-      const noMissFG = !!document.getElementById('eg-nomissfg')?.checked;
-      const noMissFT = !!document.getElementById('eg-nomissft')?.checked;
       const customNote = (document.getElementById('eg-note')?.value || '').trim();
-      custom.gameOverrides[ovKey] = { ...(rival ? { rival } : {}), loc, phase, ...(j ? { j } : {}), date, comp, noMissFG, noMissFT, customNote };
+      const fgHome = !!document.getElementById('eg-nomissfg-home')?.checked;
+      const ftHome = !!document.getElementById('eg-nomissft-home')?.checked;
+      const fgAway = !!document.getElementById('eg-nomissfg-away')?.checked;
+      const ftAway = !!document.getElementById('eg-nomissft-away')?.checked;
+
+      if (home.game) {
+        const prev = custom.gameOverrides[home.game.ovKey] || {};
+        custom.gameOverrides[home.game.ovKey] = {
+          ...prev, loc: swap ? 'F' : 'C',
+          phase, ...(j ? { j } : {}), date, comp, customNote,
+          noMissFG: fgHome, noMissFT: ftHome, noMissOppFG: fgAway, noMissOppFT: ftAway
+        };
+      }
+      if (away.game) {
+        const prev = custom.gameOverrides[away.game.ovKey] || {};
+        custom.gameOverrides[away.game.ovKey] = {
+          ...prev, loc: swap ? 'C' : 'F',
+          phase, ...(j ? { j } : {}), date, comp, customNote,
+          noMissFG: fgAway, noMissFT: ftAway, noMissOppFG: fgHome, noMissOppFT: ftHome
+        };
+      }
       saveCustomState(custom, true);
       rebuildData();
-      if (state.gameModalCtx) state.gameModalCtx.editMode = false;
+      if (state.gameModalCtx) { state.gameModalCtx.editMode = false; state.gameModalCtx.swapHome = false; }
       renderApp(); renderGameModalContent();
-      showToast('Partido actualizado y métricas recalculadas. Publica en la Pestaña 7 para sincronizar.');
+      showToast('Cambios guardados en ambos equipos y métricas recalculadas. Publica para sincronizar.');
+    };
+    window.resetMatchOverridesFromModal = () => {
+      if (!state.gameModalCtx) return;
+      const resolved = resolveGameModalSides(state.gameModalCtx);
+      if (!resolved) return;
+      const custom = loadCustomState();
+      if (resolved.home.game) delete custom.gameOverrides[resolved.home.game.ovKey];
+      if (resolved.away.game) delete custom.gameOverrides[resolved.away.game.ovKey];
+      saveCustomState(custom, true); rebuildData();
+      if (state.gameModalCtx) { state.gameModalCtx.editMode = false; state.gameModalCtx.swapHome = false; }
+      renderApp(); renderGameModalContent();
+      showToast('Restaurados los datos originales en ambos equipos.');
     };
     window.resetSingleGameOverride = (ovKey) => {
       const custom = loadCustomState();
@@ -5417,16 +5983,21 @@
       reader.readAsText(file, 'utf-8');
     };
     window.clearImportForm = () => {
-      state.impRawText = ''; state.impFileName = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
+      state.impRawText = ''; state.impFileName = ''; state.impHeaderScoreWarn = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
       state.impOverrideNoMissA = {}; state.impOverrideNoMissB = {}; state.impRival = ''; state.impDate = ''; state.impKey = ''; state.impExtTeamId = 'AUTO'; renderApp();
     };
     window.runImportAutoDetectAndPreview = () => {
       if (!state.impRawText.trim()) { showToast('Pega el texto de TIRS y JUGADES o sube un .txt primero.'); return; }
       const tirs = parseFbibTirsJS(state.impRawText);
       let detectedJFromHdr = null, mismatchWarn = '';
+      state.impHeaderScoreWarn = '';
       if (tirs) {
         const detA = detectTeamInPool(tirs.teamA, TEAMS), detB = detectTeamInPool(tirs.teamB, TEAMS);
         const meta = detectMatchMetaFromText(state.impRawText, state.impFileName, TEAMS);
+        const pfTirsA = tirs.teamA.reduce((s, r) => s + r.pts, 0), pfTirsB = tirs.teamB.reduce((s, r) => s + r.pts, 0);
+        if (meta.hdrPfA !== null && meta.hdrPfB !== null && (meta.hdrPfA !== pfTirsA || meta.hdrPfB !== pfTirsB)) {
+          state.impHeaderScoreWarn = `¡ATENCIÓN! El marcador en la cabecera (${meta.hdrPfA}–${meta.hdrPfB}) NO coincide con la suma de las tablas TIRS (${pfTirsA}–${pfTirsB}). Revisa que no hayas pegado el acta de otro partido.`;
+        }
         detectedJFromHdr = meta.detectedJ;
         const hdrHits = detectTeamsByHeaderText(state.impRawText, TEAMS);
 
@@ -5559,7 +6130,7 @@
         saveCustomState(custom, true); rebuildData(); state.expTeamId = pv.sideA.teamId;
         showToast(`¡Partido integrado en ${mainTeam.shortName}${state.impSaveExt ? ` y rival ${rivalLabel}` : ''}! Pulsa «Publicar para todos».`);
       }
-      state.impRawText = ''; state.impFileName = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
+      state.impRawText = ''; state.impFileName = ''; state.impHeaderScoreWarn = ''; state.impPreview = null; state.impManualMapA = {}; state.impManualMapB = {};
       state.impOverrideNoMissA = {}; state.impOverrideNoMissB = {}; state.impRival = ''; state.impKey = ''; state.impExtTeamId = 'AUTO';
       renderApp();
     };
@@ -5648,9 +6219,12 @@
       showToast('Partido unificado eliminado (y jugadores sin PJ limpiados). Pulsa «Publicar para todos».');
     };
     window.resetAllCustomGames = () => {
-      const cur = loadCustomState();
-      saveCustomState({ ...cur, addedGames: [], addedPlayers: [], addedExternalTeams: [] }, true); rebuildData(); renderApp();
-      showToast('Restaurada la base oficial J9.');
+      const lg = getLeagueCfg(state.activeLeagueId);
+      const cur = loadCustomState(lg.id);
+      const cnt = groupCustomGames(cur.addedGames).length;
+      if (!confirm(`¿Seguro que quieres borrar los ${cnt} partidos cargados en ${lg.name}?\n\nSe conservarán los grupos de Fases, los partidos base (si existen) y la otra liga.`)) return;
+      saveCustomState({ ...cur, addedGames: [], addedPlayers: [], addedExternalTeams: [] }, true, lg.id); rebuildData(); renderApp();
+      showToast(`Eliminados los partidos cargados de ${lg.shortName}. Pulsa «Publicar para todos».`);
     };
     window.exportCustomBackup = async () => {
       const data = JSON.stringify(loadCustomState(), null, 2);
@@ -5658,7 +6232,7 @@
       const fn = getLeagueCfg(state.activeLeagueId).livePath;
       const file = new File([blob], fn, { type: 'application/json' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: 'Respaldo Scouting Baleares v4.1.1' }); return; } catch (e) {}
+        try { await navigator.share({ files: [file], title: 'Respaldo Scouting Baleares v4.2' }); return; } catch (e) {}
       }
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = fn; a.click(); URL.revokeObjectURL(url);
@@ -5672,6 +6246,147 @@
         catch (err) { showToast('Archivo JSON no válido.'); }
       };
       reader.readAsText(file, 'utf-8');
+    };
+
+    // =========================================================================
+    // CONTROLADORES v4.2: LOTE MÚLTIPLE (SEMÁFORO) + GUÍA PRIVADA PROPIETARIO
+    // =========================================================================
+    window.setImpViewMode = (m) => { state.impViewMode = m === 'batch' ? 'batch' : 'single'; renderApp(); };
+    window.swapImpDualTeams = () => {
+      [state.impTeamIdA, state.impTeamIdB] = [state.impTeamIdB, state.impTeamIdA];
+      state.impManualMapA = {}; state.impManualMapB = {};
+      refreshImpPreview(); renderApp();
+    };
+    window.setCargaSourceFilter = (v) => { state.cargaSourceFilter = v || 'ALL'; state.cargaJornadaFilter = 'ALL'; renderApp(); };
+
+    window.handleBatchFilesUpload = async (input) => {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      input.value = '';
+      const chunks = [];
+      for (const f of files) {
+        try {
+          const text = await f.text();
+          chunks.push(...splitRawTextIntoMatchChunks(text, f.name));
+        } catch (e) {}
+      }
+      const seenSigs = new Set();
+      (state.impBatchItems || []).forEach(it => {
+        if (it.teamIdA && it.teamIdB) seenSigs.add(`${it.teamIdA}|${it.teamIdB}|${it.pfA}|${it.pfB}|${it.date || ''}`);
+      });
+      const audited = chunks.map((ch, idx) => auditBatchItem(ch, idx, seenSigs));
+      audited.sort((a, b) => (a.phase - b.phase) || (parseJornadaNum(a.j) - parseJornadaNum(b.j)) || a.fileName.localeCompare(b.fileName));
+      state.impBatchItems = [...(state.impBatchItems || []), ...audited];
+      const okN = audited.filter(x => x.status === 'ok').length;
+      const errN = audited.filter(x => x.status === 'error').length;
+      renderApp();
+      showToast(`Auditados ${audited.length} partidos: 🟢 ${okN} verificados${errN ? ` · 🔴 ${errN} bloqueados` : ''}.`);
+    };
+    window.toggleBatchItemSelect = (uid, checked) => {
+      const it = (state.impBatchItems || []).find(x => x.uid === uid);
+      if (it && it.status !== 'error') it.selected = !!checked;
+      renderApp();
+    };
+    window.selectAllValidBatch = () => {
+      (state.impBatchItems || []).forEach(it => { it.selected = (it.status === 'ok'); });
+      renderApp();
+    };
+    window.removeBatchItem = (uid) => {
+      state.impBatchItems = (state.impBatchItems || []).filter(x => x.uid !== uid);
+      renderApp();
+    };
+    window.clearBatchQueue = () => { state.impBatchItems = []; renderApp(); showToast('Cola de lote vaciada.'); };
+    window.inspectBatchItemInSingle = (uid) => {
+      const it = (state.impBatchItems || []).find(x => x.uid === uid);
+      if (!it) return;
+      state.impViewMode = 'single';
+      state.impRawText = it.rawText;
+      state.impFileName = it.fileName;
+      state.impPhase = it.phase;
+      state.impComp = it.comp;
+      state.impBatchItems = (state.impBatchItems || []).filter(x => x.uid !== uid);
+      window.runImportAutoDetectAndPreview();
+    };
+    window.commitBatchImport = () => {
+      const toCommit = (state.impBatchItems || []).filter(it => it.selected && it.status !== 'error' && it.teamIdA && it.teamIdB);
+      if (!toCommit.length) { showToast('No hay partidos seleccionados para integrar.'); return; }
+      toCommit.sort((a, b) => (a.phase - b.phase) || (parseJornadaNum(a.j) - parseJornadaNum(b.j)));
+      const savedIds = new Set();
+      let okCount = 0;
+      const origPhase = state.impPhase, origJ = state.impJ, origDate = state.impDate, origComp = state.impComp, origKey = state.impKey;
+      toCommit.forEach((it, stepIdx) => {
+        const freshPv = analyzeFullFbibImport(it.rawText, { mode: 'dual', teamIdA: it.teamIdA, teamIdB: it.teamIdB });
+        if (!freshPv || !freshPv.ok || !freshPv.sideB) return;
+        const custom = loadCustomState();
+        state.impPhase = it.phase;
+        state.impJ = it.j;
+        state.impDate = it.date || freshPv.dateShort || '';
+        state.impComp = it.comp;
+        state.impKey = '';
+        const batchId = `dual_${Date.now()}_${stepIdx}`;
+        buildAndStoreOneSide(custom, freshPv.sideA, getTeamById(freshPv.sideB.teamId).shortName, batchId, freshPv.sideA.teamId, true);
+        buildAndStoreOneSide(custom, freshPv.sideB, getTeamById(freshPv.sideA.teamId).shortName, batchId, freshPv.sideB.teamId, true);
+        saveCustomState(custom, true);
+        rebuildData();
+        savedIds.add(it.uid);
+        okCount++;
+      });
+      state.impPhase = origPhase; state.impJ = origJ; state.impDate = origDate; state.impComp = origComp; state.impKey = origKey;
+      const remaining = (state.impBatchItems || []).filter(x => !savedIds.has(x.uid));
+      const seenRem = new Set();
+      state.impBatchItems = remaining.map((it, idx) => auditBatchItem({ fileName: it.fileName, rawText: it.rawText }, idx, seenRem));
+      renderApp();
+      showToast(`¡${okCount} ${okCount === 1 ? 'partido integrado' : 'partidos integrados'} con auditoría exacta! Pulsa «Publicar para todos».`);
+    };
+
+    window.openOwnerGuide = () => {
+      state.ownerGuideOpen = true;
+      state.ownerPinInput = ''; state.ownerPinError = '';
+      renderOwnerGuideModal();
+      const bd = document.getElementById('owner-guide-backdrop');
+      if (bd) { bd.classList.remove('hidden'); bd.classList.add('flex'); }
+    };
+    window.closeOwnerGuide = () => {
+      state.ownerGuideOpen = false;
+      state.ownerPinInput = ''; state.ownerPinError = '';
+      const bd = document.getElementById('owner-guide-backdrop');
+      if (bd) { bd.classList.add('hidden'); bd.classList.remove('flex'); }
+    };
+    window.handleOwnerGuideBackdrop = (e) => { if (e.target && e.target.id === 'owner-guide-backdrop') window.closeOwnerGuide(); };
+    window.lockOwnerGuide = () => { setOwnerUnlocked(false); state.ownerPinInput = ''; renderOwnerGuideModal(); showToast('Guía Propietario bloqueada.'); };
+    window.tapOwnerPinDigit = (d) => {
+      if (state.ownerPinInput.length >= 4) return;
+      state.ownerPinInput += d; state.ownerPinError = '';
+      if (state.ownerPinInput.length === 4) {
+        if (state.ownerPinInput === getOwnerPin()) {
+          setOwnerUnlocked(true); state.ownerPinInput = '';
+          renderOwnerGuideModal(); showToast('Guía Privada desbloqueada.');
+        } else {
+          state.ownerPinError = 'Clave de Propietario incorrecta.'; state.ownerPinInput = '';
+          renderOwnerGuideModal();
+        }
+        return;
+      }
+      renderOwnerGuideModal();
+    };
+    window.delOwnerPinDigit = () => { state.ownerPinInput = state.ownerPinInput.slice(0, -1); renderOwnerGuideModal(); };
+    window.clearOwnerPinDigit = () => { state.ownerPinInput = ''; state.ownerPinError = ''; renderOwnerGuideModal(); };
+    window.onOwnerGuideSearch = (v) => {
+      state.ownerGuideSearch = v;
+      renderOwnerGuideModal();
+      const inp = document.getElementById('owner-guide-search');
+      if (inp) { inp.focus(); inp.setSelectionRange(v.length, v.length); }
+    };
+    window.saveNewOwnerPin = () => {
+      const cur = (document.getElementById('op-cur')?.value || '').trim();
+      const n1 = (document.getElementById('op-new')?.value || '').trim();
+      const n2 = (document.getElementById('op-new2')?.value || '').trim();
+      if (cur !== getOwnerPin()) { showToast('El PIN de Propietario actual no es correcto.'); return; }
+      if (!/^\d{4}$/.test(n1)) { showToast('El nuevo PIN debe tener exactamente 4 dígitos.'); return; }
+      if (n1 !== n2) { showToast('Los dos nuevos PIN no coinciden.'); return; }
+      setOwnerPin(n1);
+      renderOwnerGuideModal();
+      showToast('PIN de Propietario actualizado en este dispositivo.');
     };
 
     // =========================================================================
