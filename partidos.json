@@ -2,7 +2,7 @@
   "version": 3,
   "leagueId": "insular",
   "season": "2026-27",
-  "updatedAt": "2027-01-02T18:35:59.640Z",
+  "updatedAt": "2027-01-02T18:37:37.140Z",
   "adminPin": "2026",
   "protectEditsWithPin": true,
   "phaseConfig": {
@@ -20,7 +20,17 @@
       "Grupo C",
       "Grupo D"
     ],
-    "teamGroups": {}
+    "teamGroups": {
+      "esporles_bc": {
+        "p2": "Grupo B"
+      },
+      "ext_cbj_llucmajor": {
+        "p2": "Grupo A"
+      },
+      "ext_basquet_capdepera": {
+        "p2": "Grupo A"
+      }
+    }
   },
   "addedGames": [
     {
