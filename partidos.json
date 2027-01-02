@@ -2,7 +2,7 @@
   "version": 3,
   "leagueId": "insular",
   "season": "2026-27",
-  "updatedAt": "2027-01-02T18:37:37.140Z",
+  "updatedAt": "2027-01-02T18:43:32.823Z",
   "adminPin": "2026",
   "protectEditsWithPin": true,
   "phaseConfig": {
@@ -29,6 +29,75 @@
       },
       "ext_basquet_capdepera": {
         "p2": "Grupo A"
+      },
+      "ext_sa_indioteria": {
+        "p2": "Grupo B"
+      },
+      "ext_ciutat_inca": {
+        "p2": "Grupo B"
+      },
+      "ext_llosetina_b": {
+        "p2": "Grupo B"
+      },
+      "ext_joventut_mariana": {
+        "p2": "Grupo B"
+      },
+      "ext_bc_de_la_cruz": {
+        "p2": "Grupo B"
+      },
+      "ext_cbpc": {
+        "p2": "Grupo B"
+      },
+      "ext_son_servera": {
+        "p2": "Grupo B"
+      },
+      "ext_cbsm": {
+        "p2": "Grupo C"
+      },
+      "ext_cb_cide": {
+        "p2": "Grupo C"
+      },
+      "ext_santa_monica": {
+        "p2": "Grupo C"
+      },
+      "ext_sa_cabaneta": {
+        "p2": "Grupo C"
+      },
+      "ext_bc_santanyi": {
+        "p2": "Grupo C"
+      },
+      "ext_cb_campos": {
+        "p2": "Grupo C"
+      },
+      "ext_cb_pollenca": {
+        "p2": "Grupo C"
+      },
+      "ext_sa_pobla_b": {
+        "p2": "Grupo C"
+      },
+      "ext_son_cotoner": {
+        "p2": "Grupo D"
+      },
+      "ext_cb_nord_a": {
+        "p2": "Grupo D"
+      },
+      "ext_sant_francesc_llops": {
+        "p2": "Grupo D"
+      },
+      "ext_basquet_sineu": {
+        "p2": "Grupo D"
+      },
+      "ext_cb_joan_capo": {
+        "p2": "Grupo D"
+      },
+      "ext_basquet_arta": {
+        "p2": "Grupo D"
+      },
+      "ext_sa_pobla_a": {
+        "p2": "Grupo D"
+      },
+      "ext_cb_molinar": {
+        "p2": "Grupo D"
       }
     }
   },
